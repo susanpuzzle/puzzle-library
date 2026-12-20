@@ -2,7 +2,7 @@
 
 Calm, ad-free puzzle games for friends, made by Susan with Claude.
 
-**Play:** the games are online at this repository's GitHub Pages link (see the "About" box on the right of the repository page).
+**Play:** https://puzzle-library.susan-andrews.workers.dev (hosted on Cloudflare, which updates itself from this repository's main branch).
 
 ## Games
 

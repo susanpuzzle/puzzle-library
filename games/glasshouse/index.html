@@ -4,78 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glasshouse</title>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE calm, grown-up, quiet, like Assort: no sounds, no pop-ups
-   IDEA a Victorian glasshouse in watercolour: copper ironwork, arched glass, a seedling to rescue
-   PICTURE one bay of the glasshouse with its front glass taken away, filling the first screen
-   COLOUR leather-brown chrome and brass buttons shared with Assort; the bay itself is cream paper, misty greens, copper
-   TYPE Marcellus + Figtree */
-:root{color-scheme:dark;--bg:#140f0c;--ink:#f3eadb;--muted:#c9baa3;--panel:#1e1713;--panel2:#2b211b;--line:rgba(243,234,219,.14);--brass:#c9a45c;--brass2:#ecd296;--leaf:#8fb36a}
+/* VOICE calm, unhurried, a Victorian glasshouse on a summer afternoon
+   PICTURE the glasshouse scene itself, painted in code, filling the first screen
+   COLOUR deep conservatory green chrome, cream plant-label panels, copper and brass
+   TYPE IM Fell English (old botanical printing) + Figtree */
+:root{color-scheme:dark;--bg:#16211b;--bg2:#1e2c24;--ink:#f1ead8;--muted:#bfc6b4;--cream:#efe6cf;--label:#3a2c1c;--copper:#b8703f;--brass:#d4ad5c;--leaf:#8fb36a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
-.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(3vw,16px);background:linear-gradient(#251c17,#1a1411);border-bottom:1px solid #000}
-.brand{font:400 28px/1 Marcellus,Georgia,serif;letter-spacing:.02em;margin-right:auto;color:inherit;text-decoration:none}
-.home{color:var(--muted);text-decoration:none;font-size:14px}
-.home:hover{color:var(--brass2)}
-.plaque{display:flex;gap:10px;align-items:baseline;padding:6px 14px;border-radius:4px;background:linear-gradient(#d9b874,#a9843f);color:#2a1d0c;font-family:Marcellus,Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.5),inset 0 -1px rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.5)}
-.plaque b{font-weight:400;font-size:19px}
-.plaque span{font-size:15px}
+.bar{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding:10px max(3vw,16px);background:linear-gradient(#22332a,#16211b);border-bottom:1px solid #0b120e}
+.brand{font:400 32px/1 "IM Fell English",Georgia,serif;letter-spacing:.01em;margin-right:auto;color:inherit;text-decoration:none}
+.tag{position:relative;display:flex;gap:10px;align-items:baseline;padding:6px 16px 6px 26px;background:var(--cream);color:var(--label);font-family:"IM Fell English",Georgia,serif;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.tag::before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#16211b}
+.tag b{font-weight:400;font-size:19px}
+.tag span{font-style:italic;font-size:16px}
 .score{text-align:right;line-height:1.1}
 .score span{display:block;font-size:13px;color:var(--muted)}
-.score b{font:400 22px Marcellus,Georgia,serif;font-variant-numeric:tabular-nums}
-.room{position:relative;display:flex;justify-content:center;padding:clamp(14px,2.5vw,30px) max(2vw,10px);background:radial-gradient(ellipse 70% 60% at 50% 45%,#2c2a1c,#140f0c 75%)}
-.stage{position:relative;width:min(100%,760px,calc((100vh - 190px) * var(--ar,1.4)));}
-canvas{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.6);touch-action:manipulation;cursor:default}
+.score b{font:400 24px "IM Fell English",Georgia,serif;font-variant-numeric:tabular-nums}
+.room{position:relative;display:flex;justify-content:center;padding:clamp(10px,2vw,22px) max(1.5vw,8px);background:radial-gradient(ellipse 80% 70% at 50% 40%,#2c4134,#16211b 75%)}
+.stage{position:relative;width:min(100%,1280px,calc((100vh - 170px) * 1.4545))}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1280/880;border-radius:4px;box-shadow:0 0 0 6px #4a3322,0 0 0 8px #2a1c12,0 20px 40px rgba(0,0,0,.55);touch-action:manipulation}
 canvas.over{cursor:pointer}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(3vw,16px);background:var(--panel);border-top:1px solid #000;border-bottom:1px solid var(--line)}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(3vw,16px);background:var(--bg2);border-top:1px solid #0b120e;border-bottom:1px solid rgba(241,234,216,.1)}
 .msg{flex:1 1 260px;margin:0;color:var(--muted);font-size:15px;min-height:1.5em}
 .msg strong{color:var(--ink);font-weight:600}
 .meter{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
-.gauge{position:relative;width:120px;height:10px;border-radius:5px;background:#120d0a;border:1px solid var(--line);overflow:visible}
-.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#6f9fbf,#a9d0e2);width:0;transition:width .2s}
-.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brass2);opacity:.8}
-.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid rgba(201,164,92,.5);background:linear-gradient(#33281f,#241c16);cursor:pointer;font-weight:500}
-.btn:hover{border-color:var(--brass2)}
+.gauge{position:relative;width:130px;height:10px;border-radius:5px;background:#0e1611;border:1px solid rgba(241,234,216,.18)}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#5f9cc9,#a8d4ea);width:0;transition:width .2s}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brass)}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid rgba(212,173,92,.55);background:linear-gradient(#2a3b31,#1d2a23);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--brass)}
 .btn:active{transform:translateY(1px)}
-.btn:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .btn[hidden]{display:none}
-.btn.gold{background:linear-gradient(#d9b874,#a9843f);color:#22170a;border-color:#e8cd8c}
-.win{position:absolute;inset:0;display:grid;place-items:start center;padding-top:6%;background:rgba(10,7,5,.35);border-radius:6px;z-index:3}
+.btn.gold{background:linear-gradient(#e2bf6e,#b08a3f);color:#1f170a;border-color:#ecd296}
+.win{position:absolute;inset:0;display:grid;place-items:start center;padding-top:5%;z-index:3;pointer-events:none}
 .win[hidden]{display:none}
-.card{background:var(--panel2);border:1px solid rgba(201,164,92,.5);border-radius:10px;padding:24px 28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);max-width:min(380px,90%)}
-.card h2{font:400 30px/1.1 Marcellus,Georgia,serif;margin:0 0 8px}
-.card p{margin:0 0 16px;color:var(--muted)}
-.leaves{display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
-.leaves svg{width:34px;height:34px}
+.card{pointer-events:auto;background:var(--cream);color:var(--label);border-radius:6px;padding:22px 30px;text-align:center;box-shadow:0 0 0 3px #b8703f,0 20px 50px rgba(0,0,0,.5);max-width:min(400px,90%)}
+.card h2{font:400 34px/1.1 "IM Fell English",Georgia,serif;margin:0 0 6px}
+.card p{margin:0 0 16px;color:#5a4a36}
+.card .btn{color:var(--ink)}
+.card .btn.gold{color:#1f170a}
+.leaves{display:flex;justify-content:center;gap:10px;margin:4px 0 12px}
+.leaves svg{width:36px;height:36px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-dialog{background:var(--panel2);color:var(--ink);border:1px solid rgba(201,164,92,.5);border-radius:10px;padding:22px 24px;max-width:min(560px,92vw)}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{font:400 28px/1.1 Marcellus,Georgia,serif;margin:0 0 14px}
+dialog{background:var(--cream);color:var(--label);border:0;border-radius:6px;padding:22px 24px;max-width:min(560px,92vw);box-shadow:0 0 0 3px #b8703f}
+dialog::backdrop{background:rgba(5,10,7,.65)}
+dialog h2{font:400 30px/1.1 "IM Fell English",Georgia,serif;margin:0 0 10px}
+dialog .btn{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-bottom:16px}
-.lv{min-height:64px;border-radius:6px;border:1px solid var(--line);background:#1e1713;cursor:pointer;display:grid;place-items:center;padding:6px}
-.lv b{font:400 20px Marcellus,Georgia,serif}
-.lv span{font-size:12px;color:var(--leaf);letter-spacing:2px}
-.lv:disabled{opacity:.35;cursor:default}
-.lv.cur{border-color:var(--brass)}
-.note{color:var(--muted);font-size:14px;margin:0 0 14px}
-.about{max-width:760px;margin:0 auto;padding:22px max(3vw,16px) 40px;color:var(--muted);font-size:15px}
-.about h2{font:400 22px Marcellus,Georgia,serif;color:var(--ink);margin:0 0 6px}
+.lv{min-height:64px;border-radius:6px;border:1px solid rgba(58,44,28,.3);background:#f8f2e2;color:var(--label);cursor:pointer;display:grid;place-items:center;padding:6px}
+.lv b{font:400 22px "IM Fell English",Georgia,serif}
+.lv span{font-size:13px;color:#4f7a36;letter-spacing:2px}
+.lv:disabled{opacity:.4;cursor:default}
+.lv.cur{border:2px solid var(--copper)}
+.note{color:#6b5a44;font-size:14px;margin:0 0 14px}
+.about{max-width:820px;margin:0 auto;padding:22px max(3vw,16px) 40px;color:var(--muted);font-size:15px}
+.about h2{font:400 26px "IM Fell English",Georgia,serif;color:var(--ink);margin:0 0 6px}
 .about ul{padding-left:20px;margin:6px 0}
-.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
-@media(max-width:600px){.brand{font-size:24px}.plaque b{font-size:17px}.gauge{width:80px}}
+.about li{margin:4px 0}
+.key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.home{color:var(--muted)}
+.home:hover{color:var(--brass)}
+@media(max-width:600px){.brand{font-size:26px}.tag b{font-size:17px}.gauge{width:84px}}
 </style>
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="../../">Glasshouse</a>
-  <div class="plaque"><b id="lvl">Level 1</b><span id="lname"></span></div>
+  <div class="tag"><b id="lvl">No. 1</b><span id="lname"></span></div>
   <div class="score"><span>Leaves</span><b id="score">0</b></div>
 </header>
 <section class="room">
   <div class="stage" id="stage">
-    <canvas id="cv" aria-label="The glasshouse bay. Tap a brass pin to pull it out."></canvas>
+    <canvas id="cv" width="1280" height="880" aria-label="Inside the glasshouse. Tap a brass ring or peg to pull it, or a wooden flap to open it."></canvas>
     <div class="win" id="win" hidden>
       <div class="card"><h2 id="wtitle"></h2><div class="leaves" id="wleaves"></div><p id="wtext"></p>
         <div class="row"><button class="btn" id="wagain">Try again</button><button class="btn gold" id="wnext">Next level</button></div></div>
@@ -84,7 +88,7 @@ dialog h2{font:400 28px/1.1 Marcellus,Georgia,serif;margin:0 0 14px}
 </section>
 <div class="controls">
   <p id="msg" class="msg" aria-live="polite"></p>
-  <div class="meter" title="Water the plant has drunk"><span>Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
+  <div class="meter" title="Water the plant has taken in"><span>Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
   <button class="btn gold" id="finish" hidden>Finish</button>
   <button class="btn" id="restart">Restart</button>
   <button class="btn" id="levels">Levels</button>
@@ -92,10 +96,11 @@ dialog h2{font:400 28px/1.1 Marcellus,Georgia,serif;margin:0 0 14px}
 <section class="about">
   <h2>How to play</h2>
   <ul>
-    <li>Tap a brass pin to pull it out. Things fall, and the order you pull them in matters. Copper trapdoors swing open and shut each time you tap them.</li>
-    <li>Get enough water to the seedling, and keep stones and neat fertiliser off it.</li>
-    <li><span class="key" style="background:#6f9fbf"></span>Water <span class="key" style="background:#8a6242"></span>Soil, which soaks up water and passes it on <span class="key" style="background:#3b2a1e"></span>Compost, which feeds the plant <span class="key" style="background:#e9dcc4"></span>Fertiliser, which burns if neat but turns soil into compost <span class="key" style="background:#8c8a84"></span>Stones</li>
-    <li>Leaves: one for saving the plant, one for watering it well, one for feeding it so it blooms.</li>
+    <li>Tap a brass ring to pull its pin. A peg by a watering can, bottle, bucket or sack tips it over to pour. Wooden flaps swing open and shut each time you tap them.</li>
+    <li>Get water into the plant’s pot, and keep pebbles and neat feed off the plant. The order you do things in matters.</li>
+    <li><span class="key" style="background:#609cc9"></span>Water <span class="key" style="background:#b05c12"></span>Liquid feed, which scorches if neat <span class="key" style="background:#9ab046"></span>Plant food: feed mixed with as much water <span class="key" style="background:#3b2a1e"></span>Compost <span class="key" style="background:#8c867a"></span>Pebbles</li>
+    <li>Netting and fork tines let water through but stop pebbles. An empty flowerpot drips from the hole in its bottom.</li>
+    <li>Leaves: one for saving the plant, one for watering it well, one for feeding it so it flowers.</li>
   </ul>
   <p><a class="home" href="../../">&larr; Back to the Puzzle Library</a></p>
 </section>
@@ -107,333 +112,138 @@ dialog h2{font:400 28px/1.1 Marcellus,Georgia,serif;margin:0 0 14px}
 </dialog>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
+<script src="art.js"></script>
 <script>
 'use strict';
-const { T, S, World, LEVELS } = window.Glasshouse;
+{
+const { W, H, World, LEVELS } = window.Glasshouse;
+const A = window.GlasshouseArt, C = A.C;
 const KEY = 'glasshouse-v1';            // never rename: it holds friends' saved progress
-const CP = 14;                          // canvas pixels per cell
-const STEPS = 2;                        // simulation steps per frame
+const STEPS = 4;                        // simulation steps per frame
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d');
-let save = load(), world = null, bg = null, anims = [], ended = false, hover = null, started = 0;
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = A.SW * dpr; cv.height = A.SH * dpr;
+const sprites = A.makeSprites(dpr);
+const buf = document.createElement('canvas'); buf.width = W * 2; buf.height = H * 2;
+const bctx = buf.getContext('2d');
+let save = load(), world = null, scene = null, ended = false, hover = null;
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 1) return d; } catch (e) {}
-  return { v: 1, level: 1, open: 1, best: {} };
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 2) return d; } catch (e) {}
+  return { v: 2, level: 1, open: 1, best: {} };
 }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
-function totalLeaves() { return Object.values(save.best).reduce((a, b) => a + b, 0); }
+const totalLeaves = () => Object.values(save.best).reduce((a, b) => a + b, 0);
 
-/* ---------- colours ---------- */
-function shades(r, g, b, spread) {
-  const out = [];
-  for (let k = 0; k < 8; k++) { const f = 1 + (k - 3.5) / 3.5 * spread; out.push(`rgb(${Math.min(255, r * f) | 0},${Math.min(255, g * f) | 0},${Math.min(255, b * f) | 0})`); }
-  return out;
-}
-const PAL = {
-  [T.SOIL]: shades(138, 98, 66, .14), soilWet: shades(96, 66, 44, .14),
-  [T.STONE]: shades(140, 138, 132, .2),
-  [T.COMPOST]: shades(62, 44, 31, .2), compWet: shades(44, 31, 22, .2),
-  [T.FERT]: shades(236, 222, 196, .06)
-};
-const LIQ = { [T.WATER]: [92, 150, 192], [T.FEED]: [146, 168, 84] };
-
-/* ---------- painting the bay (once per level) ---------- */
-function paintBackground(w) {
-  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
-  const g = c.getContext('2d'), Wp = c.width, Hp = c.height, r = mulberry(w.level.seed || 3);
-  g.fillStyle = '#f2e8d2'; g.fillRect(0, 0, Wp, Hp);
-  // misty garden through the glass
-  g.filter = 'blur(18px)';
-  for (let k = 0; k < 70; k++) {
-    const x = r() * Wp, y = Hp * (.15 + r() * .9), rad = 30 + r() * 90, hue = r();
-    g.fillStyle = hue < .7 ? `rgba(${110 + r() * 40},${150 + r() * 30},${90 + r() * 30},${.10 + r() * .14})` : hue < .85 ? 'rgba(200,120,110,.10)' : 'rgba(230,215,170,.18)';
-    g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
-  }
-  g.filter = 'none';
-  // paper grain
-  for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(90,70,40,${r() * .035})`; g.fillRect(r() * Wp, r() * Hp, 2, 2); }
-  // glazing bars behind, with arched tops
-  const bay = S * CP * 5;
-  g.strokeStyle = 'rgba(150,95,55,.28)'; g.lineWidth = 3;
-  for (let x = bay; x < Wp; x += bay) { g.beginPath(); g.moveTo(x, bay * .9); g.lineTo(x, Hp); g.stroke(); }
-  for (let x = 0; x < Wp; x += bay) { g.beginPath(); g.moveTo(x, bay * .9); g.quadraticCurveTo(x + bay / 2, bay * .05, x + bay, bay * .9); g.stroke(); }
-  g.strokeStyle = 'rgba(150,95,55,.16)'; g.lineWidth = 2;
-  for (let y = bay * 1.6; y < Hp; y += bay * .8) { g.beginPath(); g.moveTo(0, y); g.lineTo(Wp, y); g.stroke(); }
-  // ironwork: the frame and shelves
-  const B = S * CP, m = w.level.map, isW = (x, y) => (m[y] || '')[x] === '#';
-  for (let y = 0; y < w.ch; y++) for (let x = 0; x < w.cw; x++) {
-    if (!isW(x, y)) continue;
-    const gr = g.createLinearGradient(0, y * B, 0, y * B + B);
-    gr.addColorStop(0, '#7a4e33'); gr.addColorStop(1, '#5a3824');
-    g.fillStyle = gr; g.fillRect(x * B, y * B, B + .5, B + .5);
-  }
-  g.lineCap = 'round';
-  for (let y = 0; y < w.ch; y++) for (let x = 0; x < w.cw; x++) {
-    if (!isW(x, y)) continue;
-    const X = x * B, Y = y * B;
-    g.strokeStyle = '#c98a52'; g.lineWidth = 3;      // copper edge where iron meets air
-    if (!isW(x, y - 1) && y > 0) line(g, X, Y + 1.5, X + B, Y + 1.5);
-    if (!isW(x - 1, y) && x > 0) line(g, X + 1.5, Y, X + 1.5, Y + B);
-    if (!isW(x + 1, y) && x < w.cw - 1) line(g, X + B - 1.5, Y, X + B - 1.5, Y + B);
-    g.strokeStyle = 'rgba(30,15,8,.5)'; g.lineWidth = 2;
-    if (!isW(x, y + 1) && y < w.ch - 1) line(g, X, Y + B - 1, X + B, Y + B - 1);
-    if ((x + y) % 3 === 0) { g.fillStyle = 'rgba(232,180,120,.55)'; g.beginPath(); g.arc(X + B / 2, Y + B / 2, 2.2, 0, 7); g.fill(); }
-  }
-  // drains: a gap in the floor
-  for (let x = 0; x < w.cw; x++) if (!isW(x, w.ch - 1) && m[w.ch - 1][x] === '.') {
-    g.fillStyle = 'rgba(40,25,15,.25)'; g.fillRect(x * B, Hp - B * .4, B, B * .4);
-  }
-  return c;
-}
-function line(g, a, b, c, d) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
-function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
-/* ---------- drawing each frame ---------- */
-const liq = document.createElement('canvas'), lctx = liq.getContext('2d');
-function draw(now) {
-  const w = world, W = w.W, H = w.H;
-  ctx.drawImage(bg, 0, 0);
-  // liquids: one pixel per cell, scaled up smoothly for a watercolour wash
-  const img = lctx.createImageData(W, H), d = img.data;
-  for (let i = 0; i < W * H; i++) {
-    const m = w.t[i];
-    if (m === T.WATER || m === T.FEED) {
-      const c = LIQ[m], k = (w.tone[i] - 128) / 128 * 10, o = i * 4;
-      d[o] = c[0] + k; d[o + 1] = c[1] + k; d[o + 2] = c[2] + k; d[o + 3] = 235;
-    }
-  }
-  lctx.putImageData(img, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.globalAlpha = .9; ctx.drawImage(liq, 0, 0, W * CP, H * CP); ctx.globalAlpha = 1;
-  // grains
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, m = w.t[i];
-    if (m < 6 || m > 9) continue;
-    const tone = w.tone[i] >> 5;
-    let pal = PAL[m];
-    if (w.wet[i]) pal = m === T.SOIL ? PAL.soilWet : PAL.compWet;
-    ctx.fillStyle = pal[tone];
-    const jx = ((w.tone[i] * 7) % 5 - 2) * .6, jy = ((w.tone[i] * 13) % 5 - 2) * .6;
-    ctx.beginPath(); ctx.arc(x * CP + CP / 2 + jx, y * CP + CP / 2 + jy, CP * (m === T.STONE ? .66 : .78), 0, 7); ctx.fill();
-    if (m === T.FERT && (w.tone[i] & 3) === 0) { ctx.fillStyle = '#e39a6b'; ctx.fillRect(x * CP + 4, y * CP + 4, 5, 5); }
-  }
-  drawPlant(w, now);
-  for (const d of w.traps) drawTrap(d, now);
-  for (const p of w.pins) drawPin(p, now);
-}
-
-function brass(g, x0, y0, x1, y1, horiz) {
-  const gr = horiz ? g.createLinearGradient(0, y0, 0, y1) : g.createLinearGradient(x0, 0, x1, 0);
-  gr.addColorStop(0, '#f4dc9c'); gr.addColorStop(.45, '#c9a14f'); gr.addColorStop(1, '#7c5a22');
-  return gr;
-}
-function drawPin(p, now) {
-  const B = S * CP;
-  let off = 0, alpha = 1;
-  if (p.pulled) { const k = Math.min(1, (now - p.at) / 450); if (k >= 1) return; off = k * k * B * 4; alpha = 1 - k; }
-  const th = B * .42, hl = hover === p && !p.pulled;
-  ctx.save(); ctx.globalAlpha = alpha;
-  if (hl) { ctx.shadowColor = 'rgba(255,230,160,.95)'; ctx.shadowBlur = 14; }
-  if (p.horiz) {
-    const y = p.y0 * B + B / 2, xa = p.x0 * B + off * p.end, xb = (p.x1 + 1) * B + off * p.end;
-    ctx.fillStyle = brass(ctx, 0, y - th / 2, 0, y + th / 2, true);
-    roundRect(xa, y - th / 2, xb - xa, th, th / 2); ctx.fill();
-    const kx = p.end < 0 ? xa - B * .1 : xb + B * .1;
-    knob(kx, y, B);
-  } else {
-    const x = p.x0 * B + B / 2, ya = p.y0 * B + off * p.end, yb = (p.y1 + 1) * B + off * p.end;
-    ctx.fillStyle = brass(ctx, x - th / 2, 0, x + th / 2, 0, false);
-    roundRect(x - th / 2, ya, th, yb - ya, th / 2); ctx.fill();
-    knob(x, p.end < 0 ? ya - B * .1 : yb + B * .1, B);
-  }
-  ctx.restore();
-}
-function knob(x, y, B) {
-  const r = B * .36, gr = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-  gr.addColorStop(0, '#fff2c4'); gr.addColorStop(.5, '#d6ae5c'); gr.addColorStop(1, '#6e4d1b');
-  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-  ctx.fillStyle = '#5a3e14'; ctx.beginPath(); ctx.arc(x, y, r * .25, 0, 7); ctx.fill();
-}
-function drawTrap(d, now) {
-  const B = S * CP;
-  let k = d.open ? 1 : 0;
-  if (d.at) { const f = Math.min(1, (now - d.at) / 300); k = d.open ? f : 1 - f; }
-  const ang = k * Math.PI / 2 * 0.96;
-  const hl = hover === d;
-  ctx.save();
-  if (hl) { ctx.shadowColor = 'rgba(255,200,140,.95)'; ctx.shadowBlur = 14; }
-  const th = B * .5;
-  if (d.horiz) {
-    const len = (d.x1 - d.x0 + 1) * B, y = d.y0 * B + B / 2;
-    const hx = d.end < 0 ? d.x0 * B : (d.x1 + 1) * B;
-    ctx.translate(hx, y); ctx.rotate(d.end < 0 ? ang : -ang);
-    const x0 = d.end < 0 ? 0 : -len;
-    plank(x0, -th / 2, len, th, true);
-    ctx.fillStyle = '#3d2616'; ctx.beginPath(); ctx.arc(0, 0, th * .45, 0, 7); ctx.fill();
-  } else {
-    const len = (d.y1 - d.y0 + 1) * B, x = d.x0 * B + B / 2;
-    const hy = d.end < 0 ? d.y0 * B : (d.y1 + 1) * B;
-    ctx.translate(x, hy); ctx.rotate(d.end < 0 ? -ang : ang);
-    plank(-th / 2, d.end < 0 ? 0 : -len, th, len, false);
-    ctx.fillStyle = '#3d2616'; ctx.beginPath(); ctx.arc(0, 0, th * .45, 0, 7); ctx.fill();
-  }
-  ctx.restore();
-}
-function plank(x, y, w, h, horiz) {
-  const gr = horiz ? ctx.createLinearGradient(0, y, 0, y + h) : ctx.createLinearGradient(x, 0, x + w, 0);
-  gr.addColorStop(0, '#e0a06a'); gr.addColorStop(.5, '#b06a3c'); gr.addColorStop(1, '#6d3c1e');
-  ctx.fillStyle = gr; roundRect(x, y, w, h, 3); ctx.fill();
-  ctx.strokeStyle = 'rgba(60,30,12,.6)'; ctx.lineWidth = 1.5;
-  const n = Math.max(2, Math.round((horiz ? w : h) / (S * CP)));
-  for (let k = 1; k < n; k++) { ctx.beginPath(); if (horiz) { ctx.moveTo(x + w * k / n, y + 2); ctx.lineTo(x + w * k / n, y + h - 2); } else { ctx.moveTo(x + 2, y + h * k / n); ctx.lineTo(x + w - 2, y + h * k / n); } ctx.stroke(); }
-}
-function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-
-function drawPlant(w, now) {
-  const B = S * CP, pb = w.plantBox, p = w.plant, L = w.level;
-  const x0 = pb.x0 * B, x1 = (pb.x1 + 1) * B, y0 = pb.y0 * B, y1 = (pb.y1 + 1) * B, cx = (x0 + x1) / 2, bw = x1 - x0, bh = y1 - y0;
-  // pot
-  const pt = y1 - bh * .34;
-  ctx.fillStyle = '#b5623b';
-  ctx.beginPath(); ctx.moveTo(x0 + bw * .12, pt); ctx.lineTo(x1 - bw * .12, pt); ctx.lineTo(x1 - bw * .22, y1); ctx.lineTo(x0 + bw * .22, y1); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#cf7a4c'; ctx.fillRect(x0 + bw * .08, pt - bh * .06, bw * .84, bh * .08);
-  ctx.fillStyle = '#4a3122'; ctx.fillRect(x0 + bw * .14, pt - bh * .075, bw * .72, bh * .03);
-  if (p.harm === 'crushed') {
-    ctx.fillStyle = '#6f7d3f';
-    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(cx + (k - 1.5) * bw * .17, pt - 6, bw * .13, 4, (k - 1.5) * .3, 0, 7); ctx.fill(); }
-    return;
-  }
-  const thirst = Math.max(0, 1 - p.water / L.need);
-  const sway = Math.sin(now / 1400) * .03;
-  const droop = p.harm ? 1 : thirst * .9;
-  const green = p.harm === 'scorched' ? [130, 92, 50] : mix([150, 160, 80], [86, 140, 62], 1 - thirst * .8);
-  const hgt = bh * (.62 - droop * .12);
-  // stem
-  ctx.strokeStyle = `rgb(${green.map(v => v * .8 | 0)})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  const tipX = cx + droop * bw * .22 + sway * bw, tipY = pt - hgt;
-  ctx.beginPath(); ctx.moveTo(cx, pt - 4); ctx.quadraticCurveTo(cx - bw * .05, pt - hgt * .6, tipX, tipY); ctx.stroke();
-  // leaves
-  ctx.fillStyle = `rgb(${green.map(v => v | 0)})`;
-  const leaf = (t, side, size) => {
-    const lx = cx + (tipX - cx) * t * t, ly = pt - 4 - (pt - 4 - tipY) * t;
-    const a = side * (0.5 + droop * 1.1) + sway * 3;
-    ctx.save(); ctx.translate(lx, ly); ctx.rotate(side > 0 ? a : Math.PI + a);
-    ctx.beginPath(); ctx.ellipse(size * bw * .17, 0, size * bw * .17, size * bw * .07, 0, 0, 7); ctx.fill(); ctx.restore();
-  };
-  leaf(.35, 1, 1.1); leaf(.5, -1, 1.05); leaf(.7, 1, .9); leaf(.82, -1, .8);
-  // bud or bloom
-  const bloom = !p.harm && p.fed >= 1 && p.water >= L.need;
-  if (bloom) {
-    if (!w.bloomAt) w.bloomAt = now;
-    const k = Math.min(1, (now - w.bloomAt) / 900), r = bw * .12 * k + 3;
-    for (let a = 0; a < 6; a++) {
-      ctx.fillStyle = a % 2 ? '#c8432f' : '#de5a3c';
-      ctx.beginPath(); ctx.ellipse(tipX + Math.cos(a * 1.05) * r * .7, tipY + Math.sin(a * 1.05) * r * .7, r * .75, r * .5, a * 1.05, 0, 7); ctx.fill();
-    }
-    ctx.fillStyle = '#f2c15c'; ctx.beginPath(); ctx.arc(tipX, tipY, r * .35, 0, 7); ctx.fill();
-  } else {
-    ctx.fillStyle = p.harm ? '#7a5634' : '#9b4a34'; ctx.beginPath(); ctx.ellipse(tipX, tipY, 4, 6, droop * .8, 0, 7); ctx.fill();
-  }
-}
-function mix(a, b, k) { return a.map((v, i) => v + (b[i] - v) * k); }
-
-/* ---------- playing ---------- */
 function start(n) {
   save.level = n; store();
   const L = LEVELS[n - 1];
   world = new World(L);
-  cv.width = world.W * CP; cv.height = world.H * CP;
-  $('stage').style.setProperty('--ar', (world.W / world.H).toFixed(3));
-  liq.width = world.W; liq.height = world.H;
-  bg = paintBackground(world);
-  ended = false; hover = null; started = performance.now();
+  window.world = world;   // handy for testing from the console
+  scene = document.createElement('canvas'); scene.width = cv.width; scene.height = cv.height;
+  const g = scene.getContext('2d'); g.scale(dpr, dpr); A.paintScene(g, L);
+  ended = false; hover = null;
   $('win').hidden = true; $('finish').hidden = true;
-  $('lvl').textContent = 'Level ' + n; $('lname').textContent = L.name;
-  $('gneed').style.left = Math.min(100, L.need / L.well * 75) + '%';
-  $('gwell').style.left = '75%';
-  say(L.tip);
-  updateTop();
+  $('lvl').textContent = 'No. ' + n; $('lname').textContent = L.name;
+  $('gneed').style.left = (L.need / L.well * 75) + '%'; $('gwell').style.left = '75%';
+  say(L.tip); $('score').textContent = totalLeaves();
 }
-function say(html) { $('msg').innerHTML = html; }
-function updateTop() { $('score').textContent = totalLeaves(); }
+const say = html => { $('msg').innerHTML = html; };
 
+/* ---- what is under the pointer ---- */
 function itemAt(ev) {
-  const r = cv.getBoundingClientRect(), B = S * CP;
-  const px = (ev.clientX - r.left) * cv.width / r.width, py = (ev.clientY - r.top) * cv.height / r.height;
-  const cx = px / B, cy = py / B;
-  let best = null, bd = 1e9;
-  for (const it of [...world.pins.filter(p => !p.pulled), ...world.traps]) {
-    // distance from the tap to the pin, in blocks; the knob end gets extra reach
-    const nx = Math.max(it.x0 - (it.horiz && it.end < 0 ? .9 : 0), Math.min(cx - .5, it.x1 + (it.horiz && it.end > 0 ? .9 : 0)));
-    const ny = Math.max(it.y0 - (!it.horiz && it.end < 0 ? .9 : 0), Math.min(cy - .5, it.y1 + (!it.horiz && it.end > 0 ? .9 : 0)));
-    const dd = Math.hypot(cx - .5 - nx, cy - .5 - ny);
-    if (dd < .75 && dd < bd) { bd = dd; best = it; }
+  const r = cv.getBoundingClientRect();
+  const px = (ev.clientX - r.left) * A.SW / r.width, py = (ev.clientY - r.top) * A.SH / r.height;
+  let best = null, bd = 26;
+  const near = (it, x, y) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = it; } };
+  const nearSeg = (it, x0, y0, x1, y1) => {
+    const L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2, t = L2 ? Math.max(0, Math.min(1, ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / L2)) : 0;
+    near(it, x0 + t * (x1 - x0), y0 + t * (y1 - y0));
+  };
+  for (const p of world.pins) {
+    if (p.pulled) continue;
+    if (p.holds) {
+      near(p, p.x * C, p.y * C - 13); nearSeg(p, p.x * C, p.y * C - 4, p.x * C, p.y * C + 22);
+      for (const id of [].concat(p.holds)) { const v = world.vessels.find(v => v.id === id); if (v && px > v.x * C - 26 && px < v.x * C + 26 && py > v.y * C - 60 && py < v.y * C) { bd = 0; best = p; } }
+    } else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
+    else nearSeg(p, p.x * C - (p.end < 0 ? 12 : 0), p.y * C + 4, (p.x + p.len) * C + (p.end > 0 ? 12 : 0), p.y * C + 4);
   }
+  for (const f of world.flaps) nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4);
   return best;
 }
+function act(it) {
+  const now = performance.now();
+  if ('pulled' in it) { if (world.pull(it.id)) { it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next peg.' : 'Watch where it all ends up.'); } }
+  else if (world.toggle(it.id)) it.at = now;
+  else say('Something is lying on the flap, so it won’t close.');
+  $('finish').hidden = true;
+}
+window.glasshouseAct = id => { const it = world.pins.find(p => p.id === id) || world.flaps.find(f => f.id === id); if (it) act(it); };
 cv.addEventListener('pointermove', ev => { if (!world) return; hover = ended ? null : itemAt(ev); cv.classList.toggle('over', !!hover); });
 cv.addEventListener('pointerleave', () => { hover = null; cv.classList.remove('over'); });
-cv.addEventListener('click', ev => {
-  if (!world || ended) return;
-  const it = itemAt(ev);
-  if (!it) return;
-  const now = performance.now();
-  if ('pulled' in it) { if (world.pull(it.id)) it.at = now; }
-  else if (world.toggle(it.id)) it.at = now;
-  else say('Something is in the way, so the trapdoor won’t close.');
-  $('finish').hidden = true;
-});
+cv.addEventListener('click', ev => { if (!world || ended) return; const it = itemAt(ev); if (it) act(it); });
 
+/* ---- the loop ---- */
 function frame(now) {
   requestAnimationFrame(frame);
   if (!world) return;
   if (!ended) for (let k = 0; k < STEPS; k++) world.step();
-  draw(now);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
+  A.drawMatter(ctx, world, buf, bctx, sprites);
+  A.drawPlant(ctx, world, world.level, now);
+  for (const f of world.flaps) A.drawFlap(ctx, f, hover === f, now);
+  for (const p of world.pins) A.drawPin(ctx, p, hover === p, now);
   const L = world.level, p = world.plant;
   $('gfill').style.width = Math.min(100, p.water / L.well * 75) + '%';
   if (ended) return;
   if (p.harm) return finish(p.harm);
-  if (!world.settled()) return;
   const r = world.result();
+  // full marks end the level shortly after, without waiting for the last drips to stop
+  if (r.state === 'saved' && r.leaves === 3) {
+    world.fullAt = world.fullAt || world.tick;
+    if (world.tick - world.fullAt > 120) return finish('saved');
+  }
+  if (!world.settled()) return;
   if (r.state === 'saved') {
-    if (r.leaves === 3 || (!world.pinsLeft() && !world.traps.length)) return finish('saved');
+    if (r.leaves === 3 || (!world.pinsLeft() && !world.flaps.length)) return finish('saved');
     if ($('finish').hidden || world.shownLeaves !== r.leaves) {
       world.shownLeaves = r.leaves; $('finish').hidden = false;
       say(`The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
     }
-  } else if (!world.pinsLeft() && !world.traps.length && !world.shownThirst) {
-    world.shownThirst = true; say('The plant is still thirsty and there are no pins left. Try <strong>Restart</strong>.');
+  } else if (!world.pinsLeft() && !world.flaps.length && !world.shownThirst) {
+    world.shownThirst = true; say('The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
   }
 }
 function finish(why) {
-  ended = true; $('finish').hidden = true; hover = null; cv.classList.remove('over');
+  ended = true; hover = null; cv.classList.remove('over'); $('finish').hidden = true;
   const n = save.level, r = world.result();
   setTimeout(() => {
     if (why === 'saved') {
-      const leaves = r.leaves;
-      save.best[n] = Math.max(save.best[n] || 0, leaves);
+      save.best[n] = Math.max(save.best[n] || 0, r.leaves);
       save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
-      store(); updateTop();
-      $('wtitle').textContent = leaves === 3 ? 'In full bloom' : 'Saved';
-      $('wtext').textContent = leaves === 3 ? 'Watered well and fed.' : leaves === 2 ? 'Watered well. Feed it compost for the bloom.' : 'It will live, but more water and some compost would help it thrive.';
-      $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < leaves)).join('');
+      store(); $('score').textContent = totalLeaves();
+      $('wtitle').textContent = r.leaves === 3 ? 'In full flower' : 'Saved';
+      $('wtext').textContent = r.leaves === 3 ? 'Watered well and fed.' : r.leaves === 2 ? 'Watered well. Feed it for the flowers.' : 'It will live, but more water and some food would help it thrive.';
+      $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wagain').textContent = 'Try again';
-      say(n >= LEVELS.length ? 'That’s every level so far. More are on the way.' : '');
+      if (n >= LEVELS.length) say('That’s every level so far. More are on the way.');
     } else {
       $('wtitle').textContent = why === 'crushed' ? 'Flattened' : 'Scorched';
-      $('wtext').textContent = why === 'crushed' ? 'A stone landed on the seedling.' : 'Neat fertiliser burns. Mix it into soil first.';
-      $('wleaves').innerHTML = '';
-      $('wnext').hidden = true; $('wagain').textContent = 'Restart';
+      $('wtext').textContent = why === 'crushed' ? 'Pebbles landed on the plant.' : 'Neat feed burns. Mix it with water first.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Restart';
     }
     $('win').hidden = false;
     (why === 'saved' && !$('wnext').hidden ? $('wnext') : $('wagain')).focus();
-  }, why === 'saved' ? 400 : 900);
+  }, why === 'saved' ? 700 : 1000);
 }
 function leafSVG(on) {
-  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 C8 14 20 6 34 6 C34 22 26 32 8 32Z" fill="${on ? '#8fb36a' : 'none'}" stroke="${on ? '#cfe3a8' : '#6b5a48'}" stroke-width="2"/><path d="M8 32 L26 14" stroke="${on ? '#4f7a36' : '#6b5a48'}" stroke-width="2" fill="none"/></svg>`;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 C8 14 20 6 34 6 C34 22 26 32 8 32Z" fill="${on ? '#6f9a4b' : 'none'}" stroke="${on ? '#3f6a2a' : '#a8977c'}" stroke-width="2"/><path d="M8 32 L26 14" stroke="${on ? '#3f6a2a' : '#a8977c'}" stroke-width="2" fill="none"/></svg>`;
 }
-$('finish').onclick = () => { if (world && !ended && world.result().state === 'saved') { $('finish').hidden = true; finish('saved'); } };
+$('finish').onclick = () => { if (world && !ended && world.result().state === 'saved') finish('saved'); };
 $('restart').onclick = () => start(save.level);
 $('wagain').onclick = () => start(save.level);
 $('wnext').onclick = () => start(Math.min(LEVELS.length, save.level + 1));
@@ -449,6 +259,7 @@ $('dclose').onclick = () => $('dlg').close();
 
 start(Math.min(save.level, save.open, LEVELS.length));
 requestAnimationFrame(frame);
+}
 </script>
 </body>
 </html>

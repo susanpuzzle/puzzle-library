@@ -20,8 +20,8 @@ function replay(level, seq) {
 function check(n) {
   const level = LEVELS[n - 1];
   const base = new World(level);
-  const ids = base.pins.map(p => ['pull', p.id]).concat(base.traps.map(d => ['toggle', d.id]));
-  const maxLen = base.pins.length + base.traps.length * 2;
+  const ids = base.pins.map(p => ['pull', p.id]).concat(base.flaps.map(d => ['toggle', d.id]));
+  const maxLen = base.pins.length + base.flaps.length * 2;
   const outcomes = [];
   const seen = new Set();
   // depth-first over move sequences; each pin is pulled at most once, trapdoors may be toggled twice
@@ -50,11 +50,11 @@ function check(n) {
 }
 
 function draw(w) {
-  const ch = { 0: ' ', 1: '#', 2: '=', 3: '_', 4: 'P', 5: '~', 6: 's', 7: 'o', 8: 'c', 9: 'f', 10: '%' };
+  const ch = { 0: ' ', 1: '#', 2: '=', 3: '_', 4: 'P', 5: '~', 6: '!', 7: '%', 8: 'o', 9: 'c' };
   const out = [];
-  for (let y = 0; y < w.H; y += 1) {
+  for (let y = 0; y < 220; y += 2) {
     let row = '';
-    for (let x = 0; x < w.W; x++) row += ch[w.t[y * w.W + x]];
+    for (let x = 0; x < 320; x += 2) row += ch[w.t[y * 320 + x]];
     out.push(row);
   }
   return out.join('\n');
@@ -66,7 +66,7 @@ if (require.main === module) {
   if (arg && seqArg) {   // show the board after a sequence, e.g. node check-levels.js 3 21A
     const level = LEVELS[arg - 1];
     const w = new World(level);
-    const traps = new Set(w.traps.map(d => d.id));
+    const traps = new Set(w.flaps.map(d => d.id));
     const seq = [...seqArg].map(c => traps.has(c) ? ['toggle', c] : ['pull', c]);
     const r = replay(level, seq);
     console.log(draw(r)); console.log(r.plant, r.result(), 'lost', r.lost, 'ticks', r.tick);

@@ -1,189 +1,254 @@
-/* Glasshouse engine: the falling-material simulation and the levels.
-   No drawing here, so the same file runs in the browser and in the level checker (check-levels.js). */
+/* Glasshouse engine: the falling-material simulation and the greenhouse pieces.
+   No drawing here, so the same file runs in the browser and in the level checker (check-levels.js).
+   The world is a grid of small cells, 320 wide and 220 tall (one cell is 4 pixels on screen).
+   Scenery such as shelves, tables, trays and gutters is solid; water, plant feed and pebbles move
+   through the empty cells. Netting and fork tines let liquids through but stop pebbles and compost. */
 (function (root) {
 'use strict';
 
-/* ---------- Materials ---------- */
-const T = { EMPTY: 0, WALL: 1, PIN: 2, TRAP: 3, PLANT: 4, WATER: 5, SOIL: 6, STONE: 7, COMPOST: 8, FERT: 9, FEED: 10 };
-const S = 3;                       // each letter of a level map is S x S cells
-const solid = t => t >= 1 && t <= 4;
-const grain = t => t >= 6 && t <= 9;
-const liquid = t => t === 5 || t === 10;
-const earthy = t => t === 6 || t === 8;   // soil and compost hold moisture
-const CHAR = { '#': T.WALL, 'w': T.WATER, 's': T.SOIL, 'o': T.STONE, 'c': T.COMPOST, 'f': T.FERT };
+const W = 320, H = 220;
+const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9 };
+const solid = m => m >= 1 && m <= 4;
+const liquid = m => m >= 5 && m <= 7;
+const grain = m => m >= 8;
+const FLOOR = H - 8;          // top of the stone floor
+const VESSELS = ['can', 'bottle', 'bucket', 'sack', 'jug'];
+/* How each vessel tips, in screen pixels before scaling: it rocks over its front foot (pivot) by ang radians,
+   and pours from tip. The drawing in art.js uses the same numbers, so the stream leaves the real spout. */
+const GEOM = {
+  can:    { s: 1.5, pivot: 22, tip: [98, -88], ang: 0.8 },
+  jug:    { s: 1.4, pivot: 14, tip: [18, -44], ang: 1.5 },
+  bottle: { s: 1.4, pivot: 12, tip: [0, -58], ang: 1.75 },
+  bucket: { s: 1.4, pivot: 17, tip: [21, -40], ang: 1.55 },
+  sack:   { s: 1.5, pivot: 20, tip: [16, -42], ang: 1.45 }
+};
+function spoutOf(v) {
+  const g = GEOM[v.kind], d = v.dir, px = v.x * 4 + d * g.pivot * g.s, py = v.y * 4;
+  const cx = d * g.tip[0] * g.s - d * g.pivot * g.s, cy = g.tip[1] * g.s, a = d * g.ang;
+  const x = px + cx * Math.cos(a) - cy * Math.sin(a), y = py + cx * Math.sin(a) + cy * Math.cos(a);
+  return [Math.round(x / 4), Math.round(y / 4) + 1];
+}
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
-/* ---------- The world ---------- */
+/* ---------- Shapes, in cells ---------- */
+const Shapes = {
+  rect(x, y, w, h) { const out = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([x + i, y + j]); return out; },
+  line(x1, y1, x2, y2, t) {   // a sloping line t cells thick, like a gutter, cane or spade handle
+    const out = [], n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1);
+    for (let k = 0; k <= n; k++) {
+      const x = Math.round(x1 + (x2 - x1) * k / n), y = Math.round(y1 + (y2 - y1) * k / n);
+      for (let j = 0; j < t; j++) out.push([x, y + j]);
+    }
+    return out;
+  },
+  pot(x, y, r, h) {           // a flowerpot standing at (x, y): wall cells, and the open inside
+    const wall = [], inside = [];
+    for (let j = 0; j < h; j++) {
+      const half = Math.round(r - (j / h) * r * 0.3), yy = y - h + j;
+      for (let i = -half; i <= half; i++) (Math.abs(i) >= half - 1 ? wall : inside).push([x + i, yy]);
+    }
+    const bottom = Math.round(r * 0.7);
+    for (let i = -bottom; i <= bottom; i++) wall.push([x + i, y]);
+    for (let i = -r - 2; i <= r + 2; i++) if (Math.abs(i) >= r - 1) wall.push([x + i, y - h], [x + i, y - h + 1]);   // rim
+    return { wall, inside };
+  }
+};
+
+/* What the solid pieces occupy. p is the piece from the level. */
+const Pieces = {
+  shelf: p => Shapes.rect(p.x, p.y, p.w, 3),
+  table: p => [...Shapes.rect(p.x, p.y, p.w, 5), ...Shapes.rect(p.x + 4, p.y + 5, 4, FLOOR - p.y - 5), ...Shapes.rect(p.x + p.w - 8, p.y + 5, 4, FLOOR - p.y - 5)],
+  tray: p => {   // a watering tray or trough: two ends and a bottom, with an optional hole
+    const h = p.h || 6, hole = p.hole || [0, 0];
+    return [...Shapes.rect(p.x, p.y, 2, h), ...Shapes.rect(p.x + p.w - 2, p.y, 2, h),
+      ...Shapes.rect(p.x, p.y + h - 2, p.w, 2).filter(([x]) => !(x >= p.x + hole[0] && x < p.x + hole[0] + hole[1]))];
+  },
+  gutter: p => { const lo = p.y2 > p.y1 ? 1 : -1; return [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.rect(p.x2 > p.x1 ? p.x1 - 2 : p.x1 + 1, p.y1 - 6, 2, 8)]; },
+  funnel: p => [...Shapes.line(p.x - p.top, p.y, p.x - p.neck - 1, p.y + p.h, 2), ...Shapes.line(p.x + p.top, p.y, p.x + p.neck + 1, p.y + p.h, 2)],
+  post: p => Shapes.rect(p.x, p.y, p.w || 5, p.h),
+  wall: p => Shapes.rect(p.x, p.y, p.w, p.h),
+  stake: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, 1),
+  spade: p => [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.line(p.x2, p.y2, p.x2 + (p.blade || 14) * Math.sign(p.x2 - p.x1 || 1), p.y2 + Math.round((p.blade || 14) * (p.y2 - p.y1) / Math.max(1, Math.abs(p.x2 - p.x1))), 3)],
+  flowerpot: p => Shapes.pot(p.x, p.y, p.r || 9, p.h || 16).wall.filter(([x, y]) => !(y === p.y && Math.abs(x - p.x) <= 1))
+};
+// Pieces that are a mesh: liquids pass, pebbles and compost don't.
+const Mesh = {
+  netting: p => Shapes.rect(p.x, p.y, p.w, p.h || 2),
+  fork: p => Shapes.rect(p.x, p.y, p.w, 2),
+  flowerpot: p => Shapes.rect(p.x - 1, p.y, 3, 1)    // the drainage hole
+};
+
 function World(level) {
-  const map = level.map, cw = map[0].length, ch = map.length, W = cw * S, H = ch * S;
-  map.forEach((row, y) => { if (row.length !== cw) throw new Error('Level "' + level.name + '" row ' + y + ' is ' + row.length + ' long, not ' + cw); });
-  this.level = level; this.cw = cw; this.ch = ch; this.W = W; this.H = H;
-  this.t = new Uint8Array(W * H);      // material
-  this.wet = new Uint8Array(W * H);    // moisture in soil / compost: 1 plain, 2 rich (has passed through compost)
-  this.tone = new Uint8Array(W * H);   // fixed colour variation that travels with a grain
-  this.mv = new Uint32Array(W * H);    // tick a cell last moved, so nothing moves twice
-  this.rand = rng(level.seed || 7);
-  this.tick = 0; this.quiet = 0;
-  this.pins = []; this.traps = [];
-  const groups = {};
-  let px0 = 1e9, py0 = 1e9, px1 = -1, py1 = -1;
-  for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
-    const c = map[cy][cx];
-    let type = CHAR[c] || T.EMPTY;
-    if (c >= '1' && c <= '9') { type = T.PIN; (groups[c] = groups[c] || []).push([cx, cy]); }
-    if (c >= 'A' && c <= 'H') { type = T.TRAP; (groups[c] = groups[c] || []).push([cx, cy]); }
-    if (c === 'P') { type = T.PLANT; px0 = Math.min(px0, cx); py0 = Math.min(py0, cy); px1 = Math.max(px1, cx); py1 = Math.max(py1, cy); }
-    for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) {
-      const i = (cy * S + dy) * W + cx * S + dx;
-      this.t[i] = type; this.tone[i] = (this.rand() * 255) | 0;
-    }
-  }
-  for (const k of Object.keys(groups).sort()) {
-    const g = groups[k], xs = g.map(p => p[0]), ys = g.map(p => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const horiz = x1 - x0 >= y1 - y0;
-    const cells = [];
-    for (const [cx, cy] of g) for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) cells.push((cy * S + dy) * W + cx * S + dx);
-    // The handle (or hinge) sits at the end that is closer to the frame.
-    const at = (x, y) => (map[y] || '')[x];
-    let end;
-    if (horiz) end = at(x0 - 1, y0) === '#' && (at(x1 + 1, y0) !== '#' || x0 <= cw - 1 - x1) ? -1 : 1;
-    else end = at(x0, y0 - 1) === '#' && (at(x0, y1 + 1) !== '#' || y0 <= ch - 1 - y1) ? -1 : 1;
-    const item = { id: k, cells, x0, y0, x1, y1, horiz, end };
-    if (k >= 'A') { item.open = false; this.traps.push(item); } else { item.pulled = false; this.pins.push(item); }
-  }
-  if (px1 < 0) throw new Error('Level "' + level.name + '" has no plant');
-  this.plantBox = { x0: px0, y0: py0, x1: px1, y1: py1 };
-  // Cells that touch the plant: anything here reaches it.
-  const touch = new Set();
-  for (let y = py0 * S; y < (py1 + 1) * S; y++) for (let x = px0 * S; x < (px1 + 1) * S; x++) {
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1]]) {
-      const nx = x + dx, ny = y + dy;
-      if (nx >= 0 && nx < W && ny >= 0 && this.t[ny * W + nx] !== T.PLANT) touch.add(ny * W + nx);
-    }
-  }
-  this.touch = [...touch];
+  this.level = level;
+  this.t = new Uint8Array(W * H);       // material in each cell
+  this.net = new Uint8Array(W * H);     // 1 where netting stops pebbles
+  this.tone = new Uint8Array(W * H);    // a fixed shade that travels with each drop or pebble
+  this.mv = new Uint32Array(W * H);     // last tick a cell moved, so nothing moves twice
+  this.rand = rng(level.seed || 11);
+  this.tick = 0; this.quiet = 0; this.drained = 0;
+  this.pins = []; this.flaps = []; this.vessels = [];
   this.plant = { water: 0, fed: 0, harm: null };
-  this.lost = 0;
+  const put = (cells, m) => { for (const [x, y] of cells) if (x >= 0 && x < W && y >= 0 && y < H) this.t[y * W + x] = m; };
+  put(Shapes.rect(0, FLOOR, W, H - FLOOR), M.SOLID);
+  put(Shapes.rect(0, 0, 2, H), M.SOLID); put(Shapes.rect(W - 2, 0, 2, H), M.SOLID);
+  let pot = null;
+  for (const p of level.pieces) {
+    if (p.type === 'drain') { put(Shapes.rect(p.x, FLOOR, p.w, H - FLOOR), M.EMPTY); for (const [x, y] of Shapes.rect(p.x, FLOOR, p.w, 1)) this.net[y * W + x] = 1; }
+    else if (p.type === 'plant') pot = p;
+    else if (Pieces[p.type]) put(Pieces[p.type](p), M.SOLID);
+    if (Mesh[p.type]) for (const [x, y] of Mesh[p.type](p)) { this.net[y * W + x] = 1; if (this.t[y * W + x] === M.SOLID && p.type !== 'flowerpot') this.t[y * W + x] = M.EMPTY; }
+  }
+  if (!pot) throw new Error('Level "' + level.name + '" has no plant');
+  {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
+    const r = pot.r || 18, h = pot.h || 28, shape = Shapes.pot(pot.x, pot.y, r, h);
+    put(shape.wall, M.POT);
+    const soil = pot.y - h + 5;
+    put(shape.inside.filter(([, y]) => y >= soil), M.POT);
+    this.mouth = shape.inside.filter(([, y]) => y < soil).map(([x, y]) => y * W + x);
+    const tall = pot.tall || 46, spread = pot.spread || 22, top = pot.y - h - tall;
+    this.leaf = [];
+    for (let y = top; y < pot.y - h - 1; y++) {
+      const s = Math.round(spread * Math.sin(Math.PI * Math.min(1, (y - top) / tall * 1.15)) + 2);
+      for (let x = pot.x - s; x <= pot.x + s; x++) this.leaf.push(y * W + x);
+    }
+    Object.assign(this.plant, { x: pot.x, y: pot.y, r, h, tall, spread });
+  }
+  for (const p of level.pieces) {
+    if (p.type === 'fill') {
+      for (const [x, y] of Shapes.rect(p.x, p.y, p.w, p.h)) { const i = y * W + x; if (this.t[i] === M.EMPTY) this.t[i] = M[p.mat]; }
+    } else if (p.type === 'pin') {
+      const cells = p.holds ? [] : (p.vertical ? Shapes.rect(p.x, p.y, 2, p.len) : Shapes.rect(p.x, p.y, p.len, 2)).map(([x, y]) => y * W + x);
+      for (const i of cells) this.t[i] = M.PIN;
+      this.pins.push({ id: p.id, x: p.x, y: p.y, len: p.len || 0, vertical: !!p.vertical, end: p.end || 1, cells, holds: p.holds || null, pulled: false });
+    } else if (p.type === 'flap') {
+      const cells = Shapes.rect(p.x, p.y, p.w, 2).map(([x, y]) => y * W + x);
+      for (const i of cells) this.t[i] = M.FLAP;
+      this.flaps.push({ id: p.id, x: p.x, y: p.y, w: p.w, hinge: p.hinge || 'left', cells, open: false });
+    } else if (VESSELS.includes(p.type)) {
+      const v = { id: p.id, kind: p.type, x: p.x, y: p.y, dir: p.dir || 1, mat: M[p.mat], amount: p.amount, left: p.amount,
+        rate: p.rate || { can: 3, jug: 3, bottle: 2, bucket: 2, sack: 3 }[p.type], tipped: false };
+      v.spout = spoutOf(v);   // where the stream comes out once tipped over
+      this.vessels.push(v);
+    }
+  }
+  for (let i = 0; i < W * H; i++) this.tone[i] = (this.rand() * 255) | 0;
   this.totalWater = 0;
-  for (let i = 0; i < W * H; i++) if (this.t[i] === T.WATER) this.totalWater++;
+  for (let i = 0; i < W * H; i++) if (this.t[i] === M.WATER) this.totalWater++;
+  for (const v of this.vessels) if (v.mat === M.WATER) this.totalWater += v.left;
 }
 
 World.prototype.pull = function (id) {
   const p = this.pins.find(p => p.id === id);
   if (!p || p.pulled) return false;
   p.pulled = true;
-  for (const i of p.cells) this.t[i] = T.EMPTY;
+  for (const i of p.cells) this.t[i] = M.EMPTY;
+  if (p.holds) for (const vid of [].concat(p.holds)) { const v = this.vessels.find(v => v.id === vid); if (v) v.tipped = this.tick; }
   this.quiet = 0;
   return true;
 };
 
-// Trapdoors swing open, and close again only if nothing is in the way.
+// Flaps swing down when opened, and close again only if nothing is in the way.
 World.prototype.toggle = function (id) {
-  const d = this.traps.find(d => d.id === id);
-  if (!d) return false;
-  if (!d.open) { d.open = true; for (const i of d.cells) this.t[i] = T.EMPTY; this.quiet = 0; return true; }
-  if (d.cells.some(i => this.t[i] !== T.EMPTY)) return false;
-  d.open = false; for (const i of d.cells) this.t[i] = T.TRAP; this.quiet = 0; return true;
+  const f = this.flaps.find(f => f.id === id);
+  if (!f) return false;
+  if (!f.open) { f.open = true; for (const i of f.cells) this.t[i] = M.EMPTY; this.quiet = 0; return true; }
+  if (f.cells.some(i => this.t[i] !== M.EMPTY)) return false;
+  f.open = false; for (const i of f.cells) this.t[i] = M.FLAP; this.quiet = 0; return true;
 };
 
 World.prototype.step = function () {
-  const W = this.W, H = this.H, t = this.t, wet = this.wet, tone = this.tone, mv = this.mv, r = this.rand;
+  const t = this.t, net = this.net, tone = this.tone, mv = this.mv, r = this.rand;
   const tk = ++this.tick;
   let act = 0;
-  const move = (a, b) => {   // move or swap the contents of cells a and b
-    const ta = t[a], wa = wet[a], na = tone[a];
-    t[a] = t[b]; wet[a] = wet[b]; tone[a] = tone[b];
-    t[b] = ta; wet[b] = wa; tone[b] = na;
-    mv[a] = tk; mv[b] = tk; act++;
-  };
-  const drop = a => { if (liquid(t[a])) this.lost++; t[a] = T.EMPTY; wet[a] = 0; act++; };
+  const swap = (a, b) => { const m = t[a], n = tone[a]; t[a] = t[b]; tone[a] = tone[b]; t[b] = m; tone[b] = n; mv[a] = tk; mv[b] = tk; act++; };
+  // Tipped vessels pour a steady stream from the spout, after a moment to swing over.
+  for (const v of this.vessels) {
+    if (v.tipped === false || v.left <= 0 || tk - v.tipped < 14) continue;
+    const [sx, sy] = v.spout;
+    for (let k = 0; k < v.rate && v.left > 0; k++) {
+      const i = sy * W + sx + (k === 1 ? v.dir : k === 2 ? -v.dir : 0);
+      if (t[i] === M.EMPTY) { t[i] = v.mat; tone[i] = (r() * 255) | 0; v.left--; act++; }
+    }
+  }
   const flip = tk & 1;
+  const freeFor = (m, j) => { const n = t[j]; return (n === M.EMPTY || (grain(m) && liquid(n))) && !(grain(m) && net[j]); };
   for (let y = H - 1; y >= 0; y--) {
     for (let k = 0; k < W; k++) {
       const x = flip ? k : W - 1 - k, i = y * W + x, m = t[i];
       if (m < 5 || mv[i] === tk) continue;
-      if (y === H - 1) { drop(i); continue; }             // fell out through the floor
-      const b = i + W, tb = t[b];
+      if (y === H - 1) { if (liquid(m)) this.drained++; t[i] = M.EMPTY; act++; continue; }   // gone down the drain
+      const b = i + W;
       if (grain(m)) {
-        if (tb === T.EMPTY || liquid(tb)) { move(i, b); continue; }
+        if (freeFor(m, b)) { swap(i, b); continue; }
         const d = r() < 0.5 ? -1 : 1;
-        for (const s of [d, -d]) {
-          const nx = x + s;
-          if (nx < 0 || nx >= W) continue;
-          const side = t[i + s], diag = t[b + s];
-          if (!solid(side) && !grain(side) && (diag === T.EMPTY || liquid(diag))) { move(i, b + s); break; }
-        }
-      } else {          // liquid
-        if (tb === T.EMPTY) { move(i, b); continue; }
+        for (const s of [d, -d]) if (freeFor(m, i + s) && freeFor(m, b + s)) { swap(i, b + s); break; }
+      } else {
+        if (t[b] === M.EMPTY) { swap(i, b); continue; }
         const d = r() < 0.5 ? -1 : 1;
-        let done = false;
+        if (t[i + d] === M.EMPTY && t[b + d] === M.EMPTY) { swap(i, b + d); continue; }
+        if (t[i - d] === M.EMPTY && t[b - d] === M.EMPTY) { swap(i, b - d); continue; }
+        // Run sideways towards the nearest drop within reach, looking through other liquid, so a
+        // stream keeps flowing along a gutter instead of stacking up (the moved drop leaves a gap
+        // that the liquid behind it fills on the next tick).
+        let best = 0, open = 0;
         for (const s of [d, -d]) {
-          const nx = x + s;
-          if (nx < 0 || nx >= W) continue;
-          if (t[i + s] === T.EMPTY && t[b + s] === T.EMPTY) { move(i, b + s); done = true; break; }
-        }
-        if (done) continue;
-        // Flow sideways towards somewhere lower.
-        let best = 0;
-        for (const s of [d, -d]) {
-          for (let n = 1; n <= 24; n++) {
-            const nx = x + s * n;
-            if (nx < 0 || nx >= W || t[y * W + nx] !== T.EMPTY) break;
-            if (t[(y + 1) * W + nx] === T.EMPTY) { if (!best || n < Math.abs(best)) best = s * n; break; }
+          for (let n = 1; n <= 40; n++) {
+            const j = i + s * n, q = t[j];
+            if (q === M.EMPTY) {
+              if (t[j + W] === M.EMPTY) { if (!best || n < Math.abs(best)) best = s * n; }
+              else if (!open && n > 1) open = s * n;
+              break;
+            }
+            if (!liquid(q)) break;
           }
         }
-        if (best) { const s = Math.sign(best), n = Math.min(Math.abs(best), 2); move(i, i + s * n); continue; }
-        // otherwise it wanders along the surface, so pools level out and films spread
-        const s = r() < 0.5 ? -1 : 1, nx = x + s;
-        if (nx >= 0 && nx < W && t[i + s] === T.EMPTY) { move(i, i + s); act--; }
+        if (best) {
+          const n = Math.abs(best);
+          swap(i, n <= 5 || liquid(t[i + Math.sign(best)]) ? i + best : i + Math.sign(best) * 5);
+          continue;
+        }
+        // water with more water on top is pushed out to the edge of its pool, so pools level out
+        if (open && liquid(t[i - W])) { swap(i, i + open); continue; }
+        if (liquid(t[i - W])) {
+          if (t[i + d] === M.EMPTY) { swap(i, i + d); continue; }
+          if (t[i - d] === M.EMPTY) { swap(i, i - d); continue; }
+        }
+        // otherwise drift along the surface, so pools level out (ripples, not counted as activity)
+        if (r() < 0.4 && t[i + d] === M.EMPTY) { swap(i, i + d); act--; }
       }
     }
   }
-  // Reactions
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, m = t[i];
-    if (m === T.FERT) {
-      for (const j of [i - W, i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1]) {
-        if (j < 0 || j >= W * H) continue;
-        if (liquid(t[j])) { t[i] = T.FEED; if (t[j] === T.WATER) t[j] = T.FEED; act++; break; }
-        if (t[j] === T.SOIL || t[j] === T.COMPOST) { t[i] = T.COMPOST; t[j] = T.COMPOST; wet[i] = wet[j]; act++; break; }   // mixed into soil, it rots down to compost
-      }
-    } else if (liquid(m)) {
-      for (const j of [i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W]) {   // soaks into dry soil or compost
-        if (j < 0 || j >= W * H) continue;
-        if (earthy(t[j]) && !wet[j]) { wet[j] = m === T.FEED || t[j] === T.COMPOST ? 2 : 1; t[i] = T.EMPTY; act++; break; }
-      }
-    } else if (earthy(m) && wet[i] && mv[i] !== tk) {
-      // moisture seeps down through soil, straight or slantwise, never back up
-      const d = r() < 0.5 ? -1 : 1;
-      for (const j of [i + W, x + d >= 0 && x + d < W ? i + W + d : -1, x - d >= 0 && x - d < W ? i + W - d : -1]) {
-        if (j < 0 || j >= W * H) continue;
-        if (earthy(t[j]) && !wet[j]) { wet[j] = t[i] === T.COMPOST || t[j] === T.COMPOST ? 2 : wet[i]; wet[i] = 0; mv[j] = tk; act++; break; }
-      }
-    }
+  // Neat feed mixed into water becomes plant food: each drop of feed takes one drop of water.
+  for (let i = W; i < W * (H - 1); i++) {
+    if (t[i] !== M.FEED) continue;
+    for (const j of [i + W, i - W, i + 1, i - 1]) if (t[j] === M.WATER) { t[i] = M.FOOD; t[j] = M.FOOD; act++; break; }
   }
   // The plant
   const p = this.plant;
-  if (!p.harm) for (const i of this.touch) {
-    const m = t[i];
-    if (m === T.STONE) { p.harm = 'crushed'; act++; break; }
-    if (m === T.FERT) { p.harm = 'scorched'; act++; break; }
-    if (m === T.WATER) { t[i] = T.EMPTY; p.water++; act++; }
-    else if (m === T.FEED) { t[i] = T.EMPTY; p.water++; p.fed++; act++; }
-    else if (earthy(m)) {
-      if (m === T.COMPOST && !wet[i] && p.fed < 1) { p.fed = 1; act++; }
-      if (wet[i]) { if (wet[i] === 2 || m === T.COMPOST) p.fed++; wet[i] = 0; p.water++; act++; }
+  if (!p.harm) {
+    for (const i of this.mouth) {
+      const m = t[i];
+      if (m === M.EMPTY) continue;
+      if (m === M.WATER) { p.water++; t[i] = M.EMPTY; act++; }
+      else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
+      else if (m === M.COMPOST) { p.fed += 2; t[i] = M.EMPTY; act++; }
+      else if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
+      else if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
+    }
+    if (!p.harm) for (const i of this.leaf) {
+      const m = t[i];
+      if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
+      if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
     }
   }
   this.quiet = act ? 0 : this.quiet + 1;
   return act;
 };
 
-// Settled: nothing has fallen, reacted or been drunk for a while (surface ripples don't count).
-World.prototype.settled = function () { return this.quiet >= 60; };
-World.prototype.settle = function (max) { for (let n = 0; n < (max || 4000) && !this.settled(); n++) this.step(); return this.settled(); };
+// Settled: nothing has fallen, poured, mixed or been drunk for a while (surface ripples don't count).
+World.prototype.settled = function () { return this.quiet >= 50; };
+World.prototype.settle = function (max) { for (let n = 0; n < (max || 8000) && !this.settled(); n++) this.step(); return this.settled(); };
 World.prototype.pinsLeft = function () { return this.pins.filter(p => !p.pulled).length; };
 
 /* Leaves: one for saving the plant (watered, unharmed), one for watering it well, one for a bloom (fed). */
@@ -191,11 +256,8 @@ World.prototype.result = function () {
   const L = this.level, p = this.plant;
   if (p.harm) return { state: 'lost', leaves: 0 };
   if (p.water < L.need) return { state: 'thirsty', leaves: 0 };
-  const leaves = 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= 1 ? 1 : 0);
-  return { state: 'saved', leaves };
+  return { state: 'saved', leaves: 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= (L.feed || 30) ? 1 : 0) };
 };
 
-
-
-root.Glasshouse = { T, S, World, LEVELS: [], solid, grain, liquid, earthy };
+root.Glasshouse = { W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain };
 })(typeof window !== 'undefined' ? window : globalThis);

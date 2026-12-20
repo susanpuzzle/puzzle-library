@@ -9,6 +9,7 @@ Calm, ad-free puzzle games for friends, made by Susan with Claude.
 | Game | What it is | Folder |
 |---|---|---|
 | Assort | Sort coloured water, sand and beads until every container holds one colour. | [games/assort](games/assort) |
+| Glasshouse | Pull pins and work trapdoors in the right order to water and feed a seedling. | [games/glasshouse](games/glasshouse) |
 
 ## How this library is organised
 
@@ -20,4 +21,4 @@ Calm, ad-free puzzle games for friends, made by Susan with Claude.
 
 - Quiet and grown-up: no sounds, adverts or pop-ups.
 - Every game works by just opening its `index.html` in a browser. No build step.
-- Saved progress uses each game's own storage key. Never rename a key once friends are playing (Assort's is `decant-v1`).
+- Saved progress uses each game's own storage key. Never rename a key once friends are playing (Assort's is `decant-v1`, Glasshouse's is `glasshouse-v1`).

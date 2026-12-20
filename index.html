@@ -18,6 +18,8 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:
 .art{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:0 0 18px;background:linear-gradient(180deg,#2b211b,#1a1411);border-bottom:3px solid #5a3d24}
 .art i{width:26px;height:84px;border:2px solid rgba(243,234,219,.55);border-top:none;border-radius:0 0 13px 13px;display:flex;flex-direction:column-reverse;overflow:hidden}
 .art i b{flex:1}
+.art.glass{align-items:flex-end;padding:0;background:linear-gradient(180deg,#3a3a26,#1a1411)}
+.art.glass svg{display:block}
 .info{padding:16px 18px 20px}
 h2{font:400 24px/1.2 Marcellus,Georgia,serif;margin:0 0 4px}
 .info p{margin:0;color:var(--muted);font-size:15px}
@@ -41,6 +43,25 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}
     <div class="info">
       <h2>Assort</h2>
       <p>Sort coloured water, sand and beads until every bottle, jar and rod holds a single colour.</p>
+      <span class="play">Play &rarr;</span>
+    </div>
+  </a>
+  <a class="game" href="games/glasshouse/">
+    <div class="art glass" aria-hidden="true">
+      <svg viewBox="0 0 200 130" width="200" height="130">
+        <path d="M40 125 V60 Q100 -5 160 60 V125" fill="#efe5cf" stroke="#c98a52" stroke-width="5"/>
+        <path d="M100 28 V125 M70 36 V125 M130 36 V125 M40 85 H160" stroke="#c98a52" stroke-width="2.5" fill="none" opacity=".8"/>
+        <circle cx="85" cy="70" r="24" fill="#9cbf7d" opacity=".35"/><circle cx="125" cy="80" r="20" fill="#9cbf7d" opacity=".3"/>
+        <path d="M88 125 L84 104 H116 L112 125Z" fill="#b5623b"/>
+        <path d="M100 104 C98 92 101 84 100 74" stroke="#56803d" stroke-width="3" fill="none"/>
+        <ellipse cx="91" cy="92" rx="8" ry="3.5" fill="#6f9a4b" transform="rotate(-25 91 92)"/><ellipse cx="109" cy="86" rx="8" ry="3.5" fill="#6f9a4b" transform="rotate(25 109 86)"/>
+        <circle cx="100" cy="71" r="6" fill="#d24c35"/><circle cx="100" cy="71" r="2" fill="#f2c15c"/>
+        <rect x="60" y="48" width="80" height="5" rx="2.5" fill="#d9b874"/><circle cx="142" cy="50.5" r="5" fill="#c9a14f"/>
+      </svg>
+    </div>
+    <div class="info">
+      <h2>Glasshouse</h2>
+      <p>Pull the pins in the right order to water and feed a seedling, without crushing or scorching it.</p>
       <span class="play">Play &rarr;</span>
     </div>
   </a>

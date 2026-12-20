@@ -481,7 +481,7 @@ function drawSeesaw(g, s, tick) {
   g.fillStyle = '#2f2a27'; g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x - 14, y + 24); g.lineTo(x + 14, y + 24); g.closePath(); g.fill();
   g.fillStyle = '#4c4540'; g.fillRect(x - 18, y + 22, 36, 6);
   // the plank
-  g.save(); g.translate(x, y); g.rotate(Math.atan2(-dy, L));
+  g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, L));   // tilt -1: left end down, right end up
   g.fillStyle = lin(g, 0, -6, 0, 6, [[0, '#d8b07a'], [.5, '#a97a48'], [1, '#6c4a2a']]); rr(g, -L - 4, -6, 2 * L + 8, 12, 3); g.fill();
   g.strokeStyle = 'rgba(70,40,20,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-L, 0); g.lineTo(L, 0); g.stroke();
   g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); g.fillStyle = '#6b4c1a'; g.beginPath(); g.arc(0, 0, 2, 0, 7); g.fill();

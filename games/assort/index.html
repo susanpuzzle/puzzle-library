@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assort</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, grown-up, quiet: a private puzzle for friends, no noise
+   IDEA a collector's cabinet: glass bottles on a walnut shelf, sand jars before a desert at dusk, beads threaded on brass rods before a velvet curtain
+   PICTURE the shelf itself, large, with the scene behind it changing by kind of level
+   COLOUR deep leather brown chrome, ivory text, brass accent; each kind of level has its own twelve-colour palette
+   TYPE Marcellus (engraved plaque lettering) + Figtree
+   LAYOUT bar, then the shelf filling the first screen, then controls; friends' table below. Phone: same order, bottles wrap to 2-3 shelves */
+:root{color-scheme:dark;--bg:#140f0c;--ink:#f3eadb;--muted:#c9baa3;--panel:#1e1713;--panel2:#2b211b;--line:rgba(243,234,219,.14);--brass:#c9a45c;--brass2:#ecd296}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(3vw,16px);background:linear-gradient(#251c17,#1a1411);border-bottom:1px solid #000}
+.brand{font:400 28px/1 Marcellus,Georgia,serif;letter-spacing:.02em;margin-right:auto}
+.plaque{display:flex;gap:10px;align-items:baseline;padding:6px 14px;border-radius:4px;background:linear-gradient(#d9b874,#a9843f);color:#2a1d0c;font-family:Marcellus,Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.5),inset 0 -1px rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.5)}
+.plaque b{font-weight:400;font-size:19px}
+.plaque span{font-size:15px}
+.pips{display:inline-flex;gap:4px;align-self:center}
+.pips i{width:8px;height:8px;transform:rotate(45deg);border:1.5px solid #2a1d0c;border-radius:1px}
+.pips i.on{background:#2a1d0c}
+.score{text-align:right;line-height:1.1}
+.score span{display:block;font-size:13px;color:var(--muted)}
+.score b{font:400 22px Marcellus,Georgia,serif;font-variant-numeric:tabular-nums}
+.room{position:relative;overflow:hidden;padding:clamp(22px,3vw,40px) max(3vw,16px) 12px;min-height:360px}
+.room.water{background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 25%,transparent 70%,rgba(0,0,0,.4)),repeating-linear-gradient(90deg,rgba(0,0,0,.38) 0 2px,rgba(255,255,255,.05) 2px 3px,transparent 3px 170px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 6px,rgba(0,0,0,.06) 6px 8px,transparent 8px 19px,rgba(0,0,0,.04) 19px 20px,transparent 20px 31px),linear-gradient(90deg,#3f2b20,#4f3628 45%,#3d291e)}
+.room.water::before{content:"";position:absolute;inset:12px;border:1px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 40px rgba(0,0,0,.25);pointer-events:none}
+.room.sand{background:#e9cfa8}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:none}
+.room.sand .scene{display:block}
+.room.balls{padding-top:clamp(56px,6vw,70px);background:radial-gradient(ellipse 60% 55% at 50% 40%,rgba(255,190,170,.16),transparent 70%),linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,transparent 70%,rgba(0,0,0,.55)),repeating-linear-gradient(90deg,rgba(0,0,0,.26) 0,rgba(0,0,0,0) 23px,rgba(255,255,255,.07) 41px,rgba(0,0,0,0) 60px,rgba(0,0,0,.26) 83px),repeating-linear-gradient(90deg,#3e0912 0,#651322 22px,#82192d 34px,#651322 46px,#3e0912 64px)}
+.room.balls::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;z-index:2;background:repeating-linear-gradient(90deg,#e0bd74 0 2px,#8e6c2c 2px 3px,transparent 3px 6px) bottom/100% 9px no-repeat,repeating-radial-gradient(ellipse 60px 40px at 30px 0,#76152a 0,#4a0b17 100%) top/120px 27px repeat-x,#4a0b17;box-shadow:0 6px 12px rgba(0,0,0,.5)}
+.board{position:relative;z-index:1;display:grid;gap:clamp(10px,2vh,22px);justify-items:center}
+.shelf{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:var(--gap,10px);padding:0 14px 14px;width:max-content;max-width:100%}
+.shelf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;border-radius:2px;background:linear-gradient(#7a5638,#5a3d27 40%,#3e2a1b);box-shadow:inset 0 1px rgba(255,255,255,.25),0 8px 12px rgba(0,0,0,.45)}
+.room.sand .shelf::after{background:linear-gradient(#a98a66,#86684a 40%,#5f4831);box-shadow:inset 0 1px rgba(255,255,255,.35),0 8px 14px rgba(60,35,10,.35)}
+.room.balls .shelf::after{background:linear-gradient(#4b2e1c,#2f1c10 40%,#1d110a);box-shadow:inset 0 1px rgba(255,220,180,.25),0 10px 16px rgba(0,0,0,.6)}
+.btl{position:relative;z-index:1;width:var(--bw,64px);padding:0;border:0;background:none;cursor:pointer;border-radius:10px}
+.btl svg{display:block;width:100%;height:auto;transition:transform .18s ease;overflow:visible}
+.btl.sel svg{transform:translateY(-14px)}
+.room.balls .btl.sel svg{transform:none}
+.btl:focus-visible{outline:2px solid var(--brass2);outline-offset:4px}
+.btl.hint-from svg,.btl.hint-to svg{filter:drop-shadow(0 0 6px #f6dc9a) drop-shadow(0 0 2px #fff)}
+.btl.hint-to::after{content:"";position:absolute;left:50%;top:-8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--brass2);box-shadow:0 0 8px #f6dc9a}
+.btl.pouring{z-index:5}
+.fx{position:absolute;inset:0;z-index:6;pointer-events:none}
+.fx svg{position:absolute;inset:0;overflow:visible}
+.grains{animation:fall .35s linear infinite}
+@keyframes fall{to{stroke-dashoffset:-10}}
+.bead{position:absolute;border-radius:50%}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(3vw,16px);background:var(--panel);border-top:1px solid #000;border-bottom:1px solid var(--line)}
+.msg{flex:1 1 260px;margin:0;color:var(--muted);font-size:15px;min-height:1.5em}
+.msg strong{color:var(--ink);font-weight:600}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid rgba(201,164,92,.5);background:linear-gradient(#33281f,#241c16);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--brass2)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--brass2);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn small{color:var(--brass2);font-size:13px;margin-left:4px}
+.btn.gold{background:linear-gradient(#d9b874,#a9843f);color:#22170a;border-color:#e8cd8c}
+.win{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,7,5,.45);z-index:10}
+.win[hidden]{display:none}
+.card{background:var(--panel2);border:1px solid rgba(201,164,92,.5);border-radius:10px;padding:26px 30px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);max-width:min(380px,90vw)}
+.card h2{font:400 32px/1.1 Marcellus,Georgia,serif;margin:0 0 8px}
+.card p{margin:0 0 18px;color:var(--muted)}
+.card b{color:var(--ink)}
+.friends{padding:clamp(24px,4vw,44px) max(3vw,16px);max-width:1000px;margin:0 auto}
+.friends h2{font:400 30px/1.1 Marcellus,Georgia,serif;margin:0 0 6px}
+.note{color:var(--muted);margin:0 0 16px;font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 10px}
+td{padding:10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:rgba(201,164,92,.09)}
+tr.me td:first-child{box-shadow:inset 3px 0 var(--brass)}
+.empty td{color:var(--muted);text-align:center;padding:22px}
+.dapp{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.dapp[hidden]{display:none}
+.dapp .note{margin:0}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;color:var(--muted);min-height:32px}
+.tools{display:grid;gap:10px;margin-top:10px}
+textarea{width:100%;min-height:70px;font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);background:#120d0a;border:1px solid var(--line);border-radius:6px;padding:10px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){.brand{font-size:24px}.plaque b{font-size:17px}table{font-size:13px}th,td{padding:7px 5px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){.btl svg{transition:none}.grains{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Assort</div>
+  <div class="plaque"><b id="lvl">Level 1</b><span id="mode">Water</span><span class="pips" id="pips" role="img" aria-label="Difficulty 1 of 3"><i class="on"></i><i></i><i></i></span></div>
+  <div class="score"><span>Score</span><b id="score">0</b></div>
+</header>
+<section class="room water" id="room">
+  <svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dbccc"/><stop offset=".5" stop-color="#e9d8c0"/><stop offset=".75" stop-color="#f3d3a8"/></linearGradient>
+      <radialGradient id="sunglow"><stop offset="0" stop-color="#fff6e4" stop-opacity=".95"/><stop offset="1" stop-color="#fff6e4" stop-opacity="0"/></radialGradient>
+      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfc0" stop-opacity="0"/><stop offset="1" stop-color="#f6dfc0" stop-opacity=".55"/></linearGradient>
+    </defs>
+    <rect width="1200" height="600" fill="url(#sky)"/>
+    <circle cx="880" cy="262" r="190" fill="url(#sunglow)"/>
+    <circle cx="880" cy="262" r="40" fill="#fff5e2"/>
+    <path d="M0 336 H70 L92 304 H196 L222 338 H430 L448 318 H520 L540 340 H760 L792 292 H930 L958 342 H1200 V600 H0Z" fill="#d6b7a2"/>
+    <rect y="280" width="1200" height="80" fill="url(#haze)"/>
+    <path d="M0 384 C150 344 262 362 382 374 C522 388 602 342 762 354 C902 364 1002 394 1200 362 V600 H0Z" fill="#e2b47f"/>
+    <path d="M0 452 C180 402 300 412 430 432 C560 452 640 397 820 407 C980 417 1080 452 1200 432 V600 H0Z" fill="#d49d5f"/>
+    <path d="M430 432 C560 452 640 397 820 407 C700 432 600 472 430 432Z" fill="#b9804a" opacity=".55"/>
+    <path d="M0 452 C180 402 300 412 430 432 C320 440 180 450 0 480Z" fill="#e8b97f" opacity=".5"/>
+    <path d="M0 522 C200 482 420 502 600 514 C800 527 1000 492 1200 507 V600 H0Z" fill="#c68b4e"/>
+    <g fill="none" stroke="#e9bb84" stroke-opacity=".55" stroke-width="2"><path d="M80 548 C220 530 360 536 480 546"/><path d="M160 566 C300 550 460 556 600 566"/><path d="M700 540 C820 528 960 524 1100 532"/><path d="M760 560 C900 548 1020 546 1180 554"/></g>
+  </svg>
+  <div id="board" class="board" aria-label="Bottles"></div>
+  <div id="fx" class="fx"></div>
+  <div id="win" class="win" hidden>
+    <div class="card"><h2 id="wtitle">Level complete</h2><p id="wtext"></p><button class="btn gold" id="next">Next level</button></div>
+  </div>
+</section>
+<div class="controls">
+  <p id="msg" class="msg" aria-live="polite">Preparing the shelf…</p>
+  <button class="btn" id="undo">Undo</button>
+  <button class="btn" id="restart">Restart</button>
+  <button class="btn" id="hint">Hint <small>−15</small></button>
+</div>
+<section class="friends">
+  <h2>Friends</h2>
+  <p class="note" id="fnote">Your progress is saved on this device.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Player</th><th class="n">Level</th><th class="n">Score</th><th class="n hide-s">Hints</th><th class="n">Last played</th></tr></thead>
+    <tbody id="ftable"></tbody>
+  </table></div>
+  <div class="dapp" id="dapp" hidden><p class="note" id="dtext"></p><button class="btn" id="dbtn" type="button"></button></div>
+  <details>
+    <summary>Move progress between devices, or start over</summary>
+    <div class="tools">
+      <p class="note">Copy this code on one device and load it on another, for example to carry offline progress into the shared page.</p>
+      <div class="row"><button class="btn" id="copy">Copy my progress code</button><span id="copied" class="note" style="margin:0"></span></div>
+      <label for="code" class="note" style="margin:0">Paste a progress code</label>
+      <textarea id="code" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="load">Load code</button><button class="btn" id="reset">Start again from level 1</button><span id="tmsg" class="note" style="margin:0"></span></div>
+    </div>
+  </details>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="liq" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+    <radialGradient id="shine" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient>
+    <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#000" fill-opacity=".22"/><circle cx="4.5" cy="3" r=".6" fill="#fff" fill-opacity=".25"/><circle cx="2.5" cy="5.5" r=".6" fill="#000" fill-opacity=".15"/><circle cx="6" cy="6" r=".5" fill="#fff" fill-opacity=".18"/></pattern>
+    <pattern id="veil" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#fff" fill-opacity=".07"/></pattern>
+    <linearGradient id="cork" x1="0" x2="1"><stop offset="0" stop-color="#8a6136"/><stop offset=".45" stop-color="#c49a64"/><stop offset="1" stop-color="#7d5631"/></linearGradient>
+    <linearGradient id="brasscap" x1="0" x2="1"><stop offset="0" stop-color="#8c6a2c"/><stop offset=".45" stop-color="#f0d590"/><stop offset="1" stop-color="#83621f"/></linearGradient>
+    <linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#7d5f25"/><stop offset=".5" stop-color="#e6c983"/><stop offset="1" stop-color="#6e521c"/></linearGradient>
+    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#2c1a0e"/></linearGradient>
+  </defs>
+</svg>
+<script>
+{
+/* each kind of level has its own palette; early levels use the first colours */
+const PAL={
+  water:{c:['#1f3d8c','#5fb6ee','#11979a','#a3e2cd','#8a7fe0','#86c043','#c23c77','#f0a23a','#d63f2e','#f1dc5e','#6d7480','#f4a7c6'],
+         n:['navy','sky blue','teal','seafoam','periwinkle','lime','raspberry','amber','scarlet','lemon','slate','blush']},
+  sand:{c:['#d6a24a','#b4532e','#f0e4c6','#6e3f22','#d99a88','#a9a46b','#4a4644','#3a8f8a','#3e4b92','#a78ec7','#5e9a45','#7fbadd'],
+         n:['ochre','terracotta','cream','chocolate','dusty rose','khaki','volcanic grey','teal','indigo','lavender','leaf green','sky blue']},
+  balls:{c:['#c3172f','#1f4fc0','#e8b923','#13894f','#f3efe6','#8b3fb6','#ff8160','#23232a','#55c7dc','#f3a9bd','#e8761b','#9fd9a8'],
+         n:['ruby','sapphire','gold','emerald','pearl','amethyst','coral','jet','aquamarine','rose quartz','topaz','jade']}};
+const MODES=['water','sand','balls'];
+const MODE_LABEL={water:'Water',sand:'Sand',balls:'Beads'};
+const CAP=4,U=34,VW=56,TOP=40,B=TOP+CAP*U;
+const KEY='decant-v1';
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pal=()=>PAL[S.cur.mode];
+
+/* ---------- puzzle rules ---------- */
+/* hidden-layer levels come just before each step up in colours (and bottles), then every other level once colours max out */
+const params=L=>{const colors=Math.min(3+Math.floor((L-1)/4),12),hidden=L%4===0||(L>36&&L%2===0);
+  const mode=MODES[(L-1)%3];
+  /* difficulty by kind: water picks a somewhat-harder-than-average puzzle, sand the hardest of more, beads the hardest of most with only one spare rod while colours are few */
+  const pick={water:{pool:12,q:.75,empties:2},sand:{pool:16,q:colors<=5?.5:1,empties:colors<=5?1:2},balls:{pool:20,q:1,empties:colors<=7?1:2}}[mode];
+  return{mode,colors,...pick,hidden,depth:hidden?(L<24?2:3):0}};
+const worth=p=>40+10*p.colors+(p.hidden?30:0);
+const HINT_COST=15;
+const one=m=>m==='balls';
+const run=x=>{let n=1;while(n<x.length&&x[x.length-1-n]===x[x.length-1])n++;return n};
+const full=x=>x.length===CAP&&run(x)===CAP;
+const solved=s=>s.every(x=>!x.length||full(x));
+const canon=s=>s.slice().sort().join('|');
+function legal(s,i,j){const a=s[i],b=s[j];if(i===j||!a||b.length>=CAP)return 0;if(b&&b[b.length-1]!==a[a.length-1])return 0;return 1}
+function amount(s,i,j,mode){return one(mode)?1:Math.min(run(s[i]),CAP-s[j].length)}
+function apply(s,i,j,n){const t=s.slice();t[j]=t[j]+t[i].slice(-n);t[i]=t[i].slice(0,-n);return t}
+function moves(s,mode){const out=[];
+  for(let i=0;i<s.length;i++){const a=s[i];if(!a||full(a))continue;const r=run(a);let triedEmpty=false;
+    for(let j=0;j<s.length;j++){if(!legal(s,i,j))continue;const b=s[j];
+      if(!b){if(r===a.length||triedEmpty)continue;triedEmpty=true}
+      const n=amount(s,i,j,mode);
+      const pr=b?(n===r?(b.length+n===CAP&&run(b)===b.length?5:3):2):(r===n?1:0);
+      out.push([i,j,n,pr]);}}
+  return out.sort((x,y)=>y[3]-x[3])}
+/* depth-first search with memory of visited positions; returns a move list, 'none' if proven stuck, or null if it ran out of budget */
+function solve(s,mode,limit){if(solved(s))return{path:[],nodes:0};
+  const seen=new Set([canon(s)]),path=[],stack=[{s,ms:moves(s,mode),k:0}];let nodes=0;
+  while(stack.length){const f=stack[stack.length-1];
+    if(f.k>=f.ms.length){stack.pop();path.pop();continue}
+    const m=f.ms[f.k++],t=apply(f.s,m[0],m[1],m[2]),key=canon(t);
+    if(seen.has(key))continue;seen.add(key);
+    if(++nodes>limit)return null;
+    path.push(m);
+    if(solved(t))return{path:path.slice(),nodes};
+    stack.push({s:t,ms:moves(t,mode),k:0});}
+  return 'none'}
+/* par: a short solution found by a beam search (keeps the most promising positions at each step), checked against the depth-first one */
+function untidy(s){let v=0;const cnt={};for(const x of s){for(let k=1;k<x.length;k++)if(x[k]!==x[k-1])v++;for(const ch of new Set(x))cnt[ch]=(cnt[ch]||0)+1}for(const c in cnt)v+=cnt[c]-1;return v}
+function beam(s,mode,W){let layer=[s];const seen=new Set([canon(s)]);
+  for(let d=1;d<=300;d++){const next=[];
+    for(const st of layer)for(const m of moves(st,mode)){const t=apply(st,m[0],m[1],m[2]),key=canon(t);if(seen.has(key))continue;seen.add(key);if(solved(t))return d;next.push([untidy(t),t])}
+    if(!next.length)return null;next.sort((a,b)=>a[0]-b[0]);layer=next.slice(0,W).map(x=>x[1])}
+  return null}
+function parOf(s,mode,hidden){const m=mode==='balls'?'water':mode,d=solve(s,m,60000);let best=d&&d!=='none'?d.path.length:99;
+  const b=beam(s,m,150);if(b&&b<best)best=b;return hidden?Math.ceil(best*1.25):best}
+function levelPoints(cur){const p=params(cur.level),w=worth(p),base=Math.max(10,w-HINT_COST*cur.hints),max=Math.round(w*.5),par=cur.par||99,
+  r=cur.moves<=par?1:Math.max(0,(2*par-cur.moves)/par);return{base,bonus:Math.round(max*r),max,par}}
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* each level number always gives the same puzzle, so friends play the same shelves */
+/* how risky a puzzle is: a simulated player who makes sensible-looking (tidying) moves without planning ahead plays it many times;
+   the score is the share of games that end stuck, plus a little for how early they got stuck */
+function playout(s,r){const seen=new Set([canon(s)]);
+  for(let st=0;st<250;st++){if(solved(s))return-1;const u0=untidy(s),opts=[];let tot=0;
+    for(const m of moves(s,'water')){const t=apply(s,m[0],m[1],m[2]),k=canon(t);if(seen.has(k))continue;const w=Math.exp(-3*(untidy(t)-u0)+.25*m[3]);opts.push([w,t,k]);tot+=w}
+    if(!opts.length)return untidy(s);
+    let x=r()*tot,pk=opts[opts.length-1];for(const o of opts){x-=o[0];if(x<=0){pk=o;break}}
+    s=pk[1];seen.add(pk[2])}
+  return untidy(s)}
+function risk(s,seed){const r=rng(seed),K=24;let fail=0,left=0;for(let i=0;i<K;i++){const u=playout(s,r);if(u>=0){fail++;left+=u}}return fail/K+(fail?left/fail/1000:0)}
+function makeLevel(L){const p=params(L),found=[];
+  for(let a=0;a<1500&&found.length<p.pool;a++){const r=rng(L*1000003+a*7919+17),u=[];
+    for(let c=0;c<p.colors;c++)for(let k=0;k<CAP;k++)u.push(String.fromCharCode(97+c));
+    for(let i=u.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[u[i],u[j]]=[u[j],u[i]]}
+    const s=[];for(let b=0;b<p.colors;b++)s.push(u.slice(b*CAP,b*CAP+CAP).join(''));
+    if(s.some(x=>run(x)>=3))continue;
+    for(let e=0;e<p.empties;e++)s.push('');
+    const res=solve(s,p.mode,40000+p.colors*8000);
+    if(res&&res!=='none')found.push({s,d:risk(s,L*31+a)+res.path.length/1e5})}
+  if(!found.length)return null;
+  found.sort((x,y)=>x.d-y.d);return found[Math.min(found.length-1,Math.round(p.q*(found.length-1)))].s}
+
+/* ---------- state ---------- */
+let S=null,sel=-1,selN=0,busy=false,els=[],hintT=0;
+const fresh=()=>({v:1,level:1,total:0,solved:0,hints:0,modes:{water:0,sand:0,balls:0},cur:null});
+function load(data){try{const d=data&&data.v===1?data:JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===1&&d.level>=1)return Object.assign(fresh(),d)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- drawing ---------- */
+const MOUTH={water:4,sand:TOP-5,balls:TOP-30};
+function shape(mode){
+  if(mode==='sand')return`M6 ${TOP} V${B-8} Q6 ${B} 14 ${B} H42 Q50 ${B} 50 ${B-8} V${TOP}`;
+  return`M21 6 V20 C21 30 7 29 7 ${TOP} V${B-10} Q7 ${B} 17 ${B} H39 Q49 ${B} 49 ${B-10} V${TOP} C49 29 35 30 35 20 V6`}
+/* blocks of colour from bottom to top; o.drain removes from the top, o.fill adds on top (both in fractional units, for animation) */
+function blocksOf(x,o){const bl=[],hid=o.hid||0;for(let k=0;k<x.length;k++){const c=k<hid?-1:x.charCodeAt(k)-97,t=bl[bl.length-1];if(c>=0&&t&&t.c===c)t.h++;else bl.push({c,h:1})}
+  if(o.drain){const t=bl[bl.length-1];t.h-=o.drain;if(t.h<=.001)bl.pop()}
+  if(o.fill&&o.fill.h>0){const t=bl[bl.length-1];if(t&&t.c===o.fill.c)t.h+=o.fill.h;else bl.push({c:o.fill.c,h:o.fill.h})}
+  return bl}
+function beadSVG(x,o,col){const rodTop=MOUTH.balls,n=x.length-(o.hide||0);let c=`<rect x="26.5" y="${rodTop}" width="3" height="${B-rodTop}" rx="1.5" fill="url(#rod)"/>`;
+  for(let k=0;k<n;k++){let cy=TOP+(CAP-1-k)*U+U/2;if(o.lift&&k>=n-o.lift)cy-=26;const h=k<(o.hid||0),f=h?'#3d3742':col[x.charCodeAt(k)-97];
+    c+=`<ellipse cx="28" cy="${cy+2}" rx="18" ry="15" fill="#000" fill-opacity=".25"/><ellipse cx="28" cy="${cy}" rx="19" ry="15.5" fill="${f}"/>${h?`<ellipse cx="28" cy="${cy}" rx="19" ry="15.5" fill="url(#veil)"/>`:''}<ellipse cx="28" cy="${cy}" rx="19" ry="15.5" fill="url(#shine)"/><ellipse cx="28" cy="${cy-14}" rx="3.4" ry="1.3" fill="#000" fill-opacity=".45"/>${h?q(cy):''}`}
+  if(full(x)&&!o.hid)c+=`<circle cx="28" cy="${rodTop}" r="5" fill="url(#brasscap)"/>`;
+  return`<svg viewBox="0 0 ${VW} ${B+8}" aria-hidden="true">${c}<rect x="4" y="${B-3}" width="48" height="10" rx="5" fill="url(#plinth)"/><rect x="9" y="${B-2}" width="38" height="2" rx="1" fill="#fff" fill-opacity=".22"/><circle class="mouth" cx="28" cy="${rodTop}" r=".5" fill="none"/></svg>`}
+function svgFor(x,idx,mode,o){const col=PAL[mode].c;if(mode==='balls')return beadSVG(x,o,col);
+  const path=shape(mode);let y0=B,blocks='';const bl=blocksOf(x,o);
+  bl.forEach((b,i)=>{const h=b.h*U,y=y0-h,bot=y0+(i===0?24:1),top=i===bl.length-1;
+    if(b.c<0){const f=mode==='sand'?'#5e544b':'#2c3139';blocks+=`<rect x="0" y="${y}" width="56" height="${bot-y}" fill="${f}"/><rect x="0" y="${y}" width="56" height="${bot-y}" fill="url(#${mode==='sand'?'grain':'veil'})"/><rect x="0" y="${y}" width="56" height="1.2" fill="#000" fill-opacity=".45"/>${q(y+h/2)}`;y0=y;return}
+    const f=col[b.c];
+    if(mode==='sand'){const d=`M0 ${y+1} Q14 ${y-2.5} 28 ${y+.5} T56 ${y}`;const sh=`${d} V${bot} H0 Z`;blocks+=`<path d="${sh}" fill="${f}"/><path d="${sh}" fill="url(#grain)"/>`}
+    else{blocks+=`<rect x="0" y="${y}" width="56" height="${bot-y}" fill="${f}"/>`;if(top)blocks+=`<rect x="0" y="${y}" width="56" height="3" fill="#fff" fill-opacity=".35"/>`}
+    y0=y});
+  const done=full(x)&&!o.drain&&!o.hid;
+  const glassBack=mode==='sand'?'.2':'.07';
+  const rim=mode==='sand'?`<rect x="3" y="${TOP-6}" width="50" height="7" rx="3" fill="#fff" fill-opacity=".2" stroke="#4a3018" stroke-opacity=".35" stroke-width="2.5"/><rect x="3" y="${TOP-6}" width="50" height="7" rx="3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>`
+    :`<rect x="18.5" y="2" width="19" height="6" rx="2.5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>`;
+  const cap=done?(mode==='sand'?`<path d="M9 ${TOP-18} H47 L45 ${TOP-2} H11 Z" fill="url(#cork)"/>`:`<path d="M20 -8 H36 L34.5 14 H21.5 Z" fill="url(#cork)"/>`):'';
+  return`<svg viewBox="0 0 ${VW} ${B+6}" aria-hidden="true"><defs><clipPath id="cl${idx}"><path d="${path} Z"/></clipPath></defs>
+  <path d="${path} Z" fill="#fff" fill-opacity="${glassBack}"/><g clip-path="url(#cl${idx})">${blocks}<rect x="0" y="0" width="56" height="${B}" fill="url(#liq)"/></g>
+  <rect x="12" y="${TOP+6}" width="5" height="${CAP*U-26}" rx="2.5" fill="#fff" fill-opacity=".24"/>
+  <path d="${path}" fill="none" stroke="#3a2412" stroke-opacity=".35" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="${path}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linejoin="round"/>${rim}${cap}
+  <circle class="mouth" cx="28" cy="${MOUTH[mode]}" r=".5" fill="none"/></svg>`}
+const q=cy=>`<text x="28" y="${cy+6}" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="17" fill="#fff" fill-opacity=".6">?</text>`;
+function describe(x,hid){if(!x)return'empty';const nm=pal().n,parts=[];let k=hid;if(hid)parts.push(hid+' hidden');while(k<x.length){let n=1;while(k+n<x.length&&x[k+n]===x[k])n++;parts.push(n+' '+nm[x.charCodeAt(k)-97]);k+=n}return'top to bottom, '+parts.reverse().join(', ')}
+function drawBottle(i,o){const cur=S.cur,b=els[i];if(!b)return;const x=cur.board[i];o=o||{};
+  if(cur.mode==='balls'&&sel===i&&o.lift===undefined)o.lift=selN;
+  o.hid=cur.hid?cur.hid[i]:0;
+  b.innerHTML=svgFor(x,i,cur.mode,o);
+  b.classList.toggle('sel',sel===i);
+  b.setAttribute('aria-label',`${cur.mode==='balls'?'Rod':cur.mode==='sand'?'Jar':'Bottle'} ${i+1}: ${describe(x,o.hid)}${sel===i?', selected':''}`)}
+function drawAll(){S.cur.board.forEach((_,i)=>drawBottle(i))}
+function layout(){const cur=S.cur;if(!cur)return;const n=cur.board.length,W=$('room').clientWidth-32;
+  const narrow=W<560;let rows=narrow?(n<=5?1:n<=10?2:3):(n<=8?1:2);const per=Math.ceil(n/rows);
+  const gap=narrow?8:14,fitW=(W-28-gap*(per-1))/per,fitH=(innerHeight-260)/rows/3.45;
+  const bw=Math.max(40,Math.min(84,fitW,Math.max(54,fitH)));
+  const board=$('board');board.style.setProperty('--bw',bw+'px');board.style.setProperty('--gap',gap+'px');
+  if(board.dataset.sig!==n+'/'+rows+'/'+cur.level){board.dataset.sig=n+'/'+rows+'/'+cur.level;board.innerHTML='';els=[];
+    for(let r=0;r<rows;r++){const sh=document.createElement('div');sh.className='shelf';board.appendChild(sh);
+      for(let i=r*per;i<Math.min(n,(r+1)*per);i++){const b=document.createElement('button');b.className='btl';b.type='button';b.addEventListener('click',e=>tap(i,segAt(i,e)));sh.appendChild(b);els[i]=b}}
+    drawAll()}}
+const lay=new ResizeObserver(()=>layout());lay.observe($('room'));
+/* which layer was clicked (0 = bottom); -1 for keyboard */
+function segAt(i,e){if(!e.clientX&&!e.clientY)return-1;const r=els[i].getBoundingClientRect(),y=(e.clientY-r.top)*VW/r.width;return CAP-1-Math.floor((y-TOP)/U)}
+
+/* ---------- animation ---------- */
+const settle=(an,ms)=>Promise.race([an.finished.catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+/* taps made during an animation are queued, and the animation in progress is hurried along */
+let rush=false;const live=new Set(),queue=[],FAST=4;
+function anim(el,kf,o){const a=el.animate(kf,o);if(rush)a.playbackRate=FAST;live.add(a);a.finished.catch(()=>{}).then(()=>live.delete(a));return a}
+function hurry(){rush=true;live.forEach(a=>{try{a.playbackRate=FAST}catch(e){}})}
+function later(fn){if(queue.length<8)queue.push(fn);hurry()}
+function drain(){while(!busy&&queue.length)queue.shift()();if(!busy)rush=false}
+const frames=(ms,fn)=>new Promise(res=>{let done=false,f=0,last=performance.now();
+  const step=now=>{if(done)return;f=Math.min(1,f+(now-last)/ms*(rush?FAST:1));last=now;fn(f);if(f<1)requestAnimationFrame(step);else{done=true;res()}};
+  requestAnimationFrame(step);setTimeout(()=>{if(!done){done=true;fn(1);res()}},ms+500)});
+const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
+async function pour(from,to,n,c,commit){const cur=S.cur,ea=els[from],eb=els[to],room=$('room'),fx=$('fx');
+  const my=MOUTH[cur.mode],ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect(),rr=room.getBoundingClientRect(),sc=ra.width/VW;
+  const dir=rb.left>=ra.left?1:-1,tmx=rb.left+rb.width/2,tmy=rb.top+my*sc,smx=ra.left+ra.width/2,smy=ra.top+my*sc;
+  const px=tmx-dir*rb.width*.2,py=tmy-ra.width*.55,ang=dir*(cur.mode==='water'?78:64);
+  ea.style.transformOrigin=`50% ${my*sc}px`;ea.classList.add('pouring');
+  const t=`translate(${px-smx}px,${py-smy}px) rotate(${ang}deg)`;
+  const go=anim(ea,[{transform:'none'},{transform:`translate(${(px-smx)*.6}px,${(py-smy)-ra.width*.3}px) rotate(${ang*.35}deg)`,offset:.55},{transform:t}],{duration:320,easing:'ease-in-out',fill:'forwards'});
+  await settle(go,500);
+  const col=pal().c[c],w=Math.max(3,ra.width*(cur.mode==='water'?.09:.07)),sx=px-rr.left,sy=py-rr.top,tx=tmx-rr.left;
+  const ty=rb.top-rr.top+(TOP+(CAP-cur.board[to].length)*U)*sc;
+  const d=`M${sx} ${sy} C${sx+dir*w*1.5} ${sy+2} ${tx} ${sy+6} ${tx} ${ty}`;
+  fx.innerHTML=cur.mode==='sand'
+    ?`<svg width="${rr.width}" height="${rr.height}"><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="1.5 3.5" class="grains"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w*.45}" stroke-opacity=".7" stroke-linecap="round" stroke-dasharray="1 4" stroke-dashoffset="2" class="grains"/></svg>`
+    :`<svg width="${rr.width}" height="${rr.height}"><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg>`;
+  const st=fx.querySelector('path');
+  if(cur.mode==='water')anim(st,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:140,easing:'ease-in',fill:'forwards'});
+  const D=Math.min(750,300+n*120);
+  await frames(D,f=>{const e=ease(f);drawBottle(from,{drain:n*e});drawBottle(to,{fill:{c,h:n*e}})});
+  if(cur.mode==='water'){const tail=anim(st,[{strokeDashoffset:0},{strokeDashoffset:-1}],{duration:140,easing:'ease-in',fill:'forwards'});await settle(tail,300)}
+  fx.innerHTML='';commit();drawBottle(from);drawBottle(to);
+  go.cancel();const back=anim(ea,[{transform:t},{transform:'none'}],{duration:250,easing:'ease-in-out'});
+  await settle(back,400);back.cancel();ea.classList.remove('pouring');ea.style.transformOrigin=''}
+async function flyBeads(from,to,n,c,commit,lifted){const cur=S.cur,ea=els[from],eb=els[to],room=$('room'),fx=$('fx');
+  const rr=room.getBoundingClientRect(),ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect(),sc=ra.width/VW;
+  const src=cur.board[from],dst=cur.board[to],col=pal().c[c],bw=38*sc,bh=31*sc;
+  const hover=Math.min(ra.top,rb.top)+(MOUTH.balls-18)*sc;
+  drawBottle(from,{hide:n,lift:0});
+  const anims=[];
+  for(let m=0;m<n;m++){const k=src.length-1-m,k2=dst.length+m;
+    const sx=ra.left+28*sc,sy=ra.top+(TOP+(CAP-1-k)*U+U/2-(lifted?26:0))*sc,tx=rb.left+28*sc,ty=rb.top+(TOP+(CAP-1-k2)*U+U/2)*sc,hy=hover;
+    const el=document.createElement('div');el.className='bead';
+    Object.assign(el.style,{width:bw+'px',height:bh+'px',left:(sx-rr.left-bw/2)+'px',top:(sy-rr.top-bh/2)+'px',background:`radial-gradient(circle at 36% 30%,rgba(255,255,255,.8),rgba(255,255,255,0) 34%),${col}`,boxShadow:`inset ${-4*sc}px ${-6*sc}px ${10*sc}px rgba(0,0,0,.4)`});
+    fx.appendChild(el);
+    anims.push(anim(el,[{transform:'translate(0,0)'},{transform:`translate(0,${hy-sy}px)`,offset:.3},{transform:`translate(${tx-sx}px,${hy-sy}px)`,offset:.68},{transform:`translate(${tx-sx}px,${ty-sy}px)`}],{duration:620,delay:m*130,easing:'ease-in-out',fill:'both'}))}
+  await Promise.all(anims.map((a,m)=>settle(a,900+m*130)));
+  commit();drawBottle(from);drawBottle(to);fx.innerHTML=''}
+
+/* ---------- play ---------- */
+const modeText=L=>{const p=params(L);return MODE_LABEL[p.mode]+(p.hidden?' · hidden':'')};
+/* the three kinds are deliberately graded: water gentlest, sand trickier, beads toughest */
+const TIER={water:1,sand:2,balls:3},TIER_WORD={water:'gentlest',sand:'trickier',balls:'toughest'};
+const SPARE={water:['bottle','bottles'],sand:['jar','jars'],balls:['rod','rods']};
+function setPlaque(L){const p=params(L),t=TIER[p.mode];$('lvl').textContent='Level '+L;$('mode').textContent=modeText(L);
+  const pp=$('pips');pp.innerHTML='<i></i><i></i><i></i>';[...pp.children].forEach((e,k)=>e.classList.toggle('on',k<t));
+  pp.setAttribute('aria-label',`Difficulty ${t} of 3: ${TIER_WORD[p.mode]}`);pp.title=`${MODE_LABEL[p.mode]}: ${TIER_WORD[p.mode]} of the three kinds`}
+function tierLine(L){const p=params(L),sp=SPARE[p.mode],n=p.empties===1?`only one spare ${sp[0]}`:`two spare ${sp[1]}`;
+  return p.mode==='water'?`Water is the gentlest kind, with ${n}.`:p.mode==='sand'?`Sand is trickier than water: fewer safe routes, ${n}.`:`Beads are the toughest kind: the fewest safe routes, ${n}.`}
+function info(){const cur=S.cur,pts=levelPoints(cur).base;
+  setPlaque(cur.level);$('score').textContent=S.total.toLocaleString();
+  $('room').className='room '+cur.mode;$('undo').disabled=!cur.hist.length;$('restart').disabled=!cur.hist.length;return pts}
+function say(html){$('msg').innerHTML=html}
+function tally(){const cur=S.cur,lp=levelPoints(cur);return`Moves ${cur.moves} · par ${lp.par}${cur.moves>lp.par&&lp.bonus>0?` · move bonus now ${lp.bonus}`:cur.moves>lp.par?' · no move bonus':''}`}
+function intro(){const cur=S.cur,lp=levelPoints(cur);info();
+  const how=cur.mode==='balls'?'Tap a bead to lift it, or tap the lowest of a run of matching beads to lift them all, then tap another rod. Beads go onto the same colour or an empty rod.':cur.mode==='sand'?'Tap a jar, then another: all the matching sand on top pours together, onto the same colour or into an empty jar.':'Tap a bottle, then another: all the matching water on top pours together, onto the same colour or into an empty bottle.';
+  const hid=params(cur.level).hidden?' Layers marked ? stay hidden until they reach the top.':'';
+  say(`<strong>Worth ${lp.base} points, plus up to ${lp.max} for finishing in ${lp.par} moves or fewer.</strong> ${tierLine(cur.level)}${hid} ${cur.level<=6&&cur.moves===0?how:''}`)}
+function startLevel(){const L=S.level;
+  if(S.cur&&S.cur.level===L){afterStart();return}
+  say('Preparing the shelf…');busy=true;$('undo').disabled=$('restart').disabled=true;setPlaque(L);$('score').textContent=S.total.toLocaleString();
+  setTimeout(()=>{const p=params(L),s=makeLevel(L);
+    S.cur={level:L,mode:p.mode,start:s,board:s.slice(),hist:[],moves:0,hints:0,par:parOf(s,p.mode,p.hidden),hid:s.map(x=>x?Math.min(p.depth,x.length-1):0)};
+    save();busy=false;afterStart()},30)}
+function afterStart(){const cur=S.cur;if(cur.par==null)cur.par=parOf(cur.start,cur.mode,false);if(!cur.hid)cur.hid=cur.board.map(()=>0);
+  sel=-1;queue.length=0;rush=false;$('win').hidden=true;$('fx').innerHTML='';$('board').dataset.sig='';info();layout();intro()}
+/* hidden layers: a bottle's lowest cur.hid[i] units are unseen; once revealed they stay revealed, even after undo */
+function reveal(){const cur=S.cur;cur.board.forEach((x,i)=>{cur.hid[i]=Math.min(cur.hid[i],Math.max(0,x.length-1));if(full(x))cur.hid[i]=0})}
+function clearHint(){clearTimeout(hintT);els.forEach(e=>e&&e.classList.remove('hint-from','hint-to'))}
+async function tap(i,k){if(busy&&S.cur&&$('win').hidden)return later(()=>tap(i,k));if(busy||!S.cur||!$('win').hidden)return;clearHint();const cur=S.cur,x=cur.board[i];
+  const want=()=>{const r=run(x);if(cur.mode!=='balls')return r;return k>=x.length-r&&k<x.length?x.length-k:1};
+  if(sel<0){if(!x)return;sel=i;selN=want();drawBottle(i);return}
+  if(sel===i){if(cur.mode==='balls'&&k>=0&&want()!==selN){selN=want();drawBottle(i);return}sel=-1;drawBottle(i);return}
+  if(!legal(cur.board,sel,i)){const old=sel;if(x){sel=i;selN=want();drawBottle(old);drawBottle(i)}else{sel=-1;drawBottle(old)}return}
+  const from=sel,a=cur.board[from],n=cur.mode==='balls'?Math.min(selN,CAP-x.length):amount(cur.board,from,i,cur.mode),c=a.charCodeAt(a.length-1)-97;
+  busy=true;sel=-1;
+  const commit=()=>{cur.hist.push(cur.board);cur.board=apply(cur.board,from,i,n);cur.moves++;reveal()};
+  if(reduce){commit();drawBottle(from);drawBottle(i)}
+  else if(cur.mode==='balls')await flyBeads(from,i,n,c,commit,true);
+  else{drawBottle(from);await pour(from,i,n,c,commit)}
+  busy=false;save();info();
+  if(solved(cur.board)){queue.length=0;rush=false;return win()}
+  if(!moves(cur.board,cur.mode).length)say('<strong>No moves left.</strong> Undo, or ask for a hint.');
+  else say(tally());
+  drain()}
+function undo(){if(busy&&S.cur)return later(undo);if(busy||!S.cur||!S.cur.hist.length||!$('win').hidden)return;clearHint();const cur=S.cur;cur.board=cur.hist.pop();reveal();sel=-1;drawAll();save();info();say(`Undone. Moves made still count. ${tally()}`)}
+function restart(){if(busy&&S.cur)return later(restart);if(busy||!S.cur||!$('win').hidden)return;clearHint();const cur=S.cur;if(!cur.hist.length)return;
+  /* a true fresh start: moves back to 0, undo history cleared, hidden layers covered again; hints already used still count */
+  const p=params(cur.level);cur.board=cur.start.slice();cur.hist=[];cur.moves=0;cur.hid=cur.start.map(x=>x?Math.min(p.depth,x.length-1):0);
+  sel=-1;drawAll();save();info();say(`Fresh start: moves back to 0. ${tally()}${cur.hints?` Hints used so far still count.`:''}`)}
+function hint(){if(busy&&S.cur)return later(hint);if(busy||!S.cur||!$('win').hidden)return;clearHint();const cur=S.cur;
+  cur.hints++;S.hints++;save();const pts=info();
+  const res=solve(cur.board,cur.mode,300000),word=cur.mode==='balls'?'rod':cur.mode==='sand'?'jar':'bottle',verb=cur.mode==='balls'?'move the top bead from':'pour';
+  if(res&&res!=='none'&&res.path.length){const [a,b]=res.path[0];const old=sel;sel=-1;if(old>=0)drawBottle(old);els[a].classList.add('hint-from');els[b].classList.add('hint-to');
+    hintT=setTimeout(clearHint,6000);say(`<strong>Hint:</strong> ${verb} ${word} ${a+1} ${cur.mode==='balls'?'to':'into'} ${word} ${b+1}. This level is now worth ${pts}.`);return}
+  if(res==='none'){for(let k=1;k<=Math.min(40,cur.hist.length);k++){const r=solve(cur.hist[cur.hist.length-k],cur.mode,60000);
+      if(r&&r!=='none'){say(`<strong>Hint:</strong> there's no way through from here. Undo ${k} move${k>1?'s':''} and try another route. Now worth ${pts}.`);return}}
+    say(`<strong>Hint:</strong> there's no way through from here. Restart the level. Now worth ${pts}.`);return}
+  say(`<strong>Hint:</strong> this position is tangled. Try undoing a few moves. Now worth ${pts}.`)}
+function win(){const cur=S.cur,lp=levelPoints(cur),pts=lp.base+lp.bonus;
+  S.total+=pts;S.solved++;S.modes[cur.mode]=(S.modes[cur.mode]||0)+1;S.level=cur.level+1;S.last=Date.now();
+  const L=cur.level,h=cur.hints,mv=cur.moves;cur.hid=cur.board.map(()=>0);drawAll();S.cur=null;save();push();
+  $('wtitle').textContent=`Level ${L} complete`;
+  const mvText=mv<=lp.par?`${mv} moves, par ${lp.par}: full move bonus`:`${mv} moves against par ${lp.par}`;
+  $('wtext').innerHTML=`<b>+${pts} points</b><br>${lp.base} for the level${h?` (${h} hint${h>1?'s':''} used)`:''}, plus ${lp.bonus} of ${lp.max} move bonus (${mvText}). Next up: ${modeText(L+1).toLowerCase()}, the ${TIER_WORD[params(L+1).mode]} kind.`;
+  $('score').textContent=S.total.toLocaleString();$('win').hidden=false;say('Well sorted.');$('next').focus();renderFriends()}
+
+$('undo').addEventListener('click',undo);$('restart').addEventListener('click',restart);$('hint').addEventListener('click',hint);
+$('next').addEventListener('click',()=>startLevel());
+addEventListener('keydown',e=>{if(e.target.closest('textarea'))return;const k=e.key.toLowerCase();
+  if(k==='z'&&(e.ctrlKey||e.metaKey)||k==='u'){e.preventDefault();undo()}else if(k==='h')hint();else if(k==='escape'&&sel>=0){const o=sel;sel=-1;drawBottle(o)}});
+
+/* ---------- sharing ---------- */
+let db=null,me=null,uid=null,players={},names={},lastPushed='',pushing=false,again=false,readOnly=false;
+const num=v=>typeof v==='number'&&isFinite(v)&&v>=0?Math.floor(v):0;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function payload(){return{level:S.level,total:S.total,solved:S.solved,hints:S.hints,modes:S.modes}}
+async function push(){if(!db||!uid||readOnly)return;const p=payload(),sig=JSON.stringify(p);if(sig===lastPushed)return;
+  if(pushing){again=true;return}pushing=true;
+  try{await db.doc('players/'+uid).set({...p,updated:Date.now()});lastPushed=sig}
+  catch(e){if(e&&e.code==='invalid_argument'){readOnly=true;$('fnote').textContent="You can see friends' progress, but your own can't be shared from this account. Ask the page's owner to invite you as an Editor."}}
+  finally{pushing=false;if(again){again=false;push()}}}
+function ago(t){if(!t)return'—';const d=(Date.now()-t)/864e5;if(d<1)return new Date(t).toDateString()===new Date().toDateString()?'Today':'Yesterday';if(d<2)return'Yesterday';if(d<14)return Math.floor(d)+' days ago';return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+function renderFriends(){const rows=[];
+  if(uid)players[uid]={...payload(),updated:S.last||Date.now()};
+  const ids=Object.keys(players);
+  if(!ids.length){rows.push({id:'local',name:'You',...payload(),updated:S.last,me:true})}
+  else ids.forEach(id=>{const p=players[id];rows.push({id,name:id===uid?'You':(names[id]||'Someone'),level:num(p.level),total:num(p.total),hints:num(p.hints),updated:num(p.updated),me:id===uid})});
+  rows.sort((a,b)=>b.level-a.level||b.total-a.total);
+  $('ftable').innerHTML=rows.map(r=>`<tr class="${r.me?'me':''}"><td>${esc(r.name)}</td><td class="n">${num(r.level)}</td><td class="n">${num(r.total).toLocaleString()}</td><td class="n hide-s">${num(r.hints)}</td><td class="n">${esc(ago(r.updated))}</td></tr>`).join('')+(ids.length<2&&db?`<tr class="empty"><td colspan="5">Friends will appear here once they open the shared page and finish a level.</td></tr>`:'')}
+async function resolveNames(){if(!me)return;const ids=Object.keys(players).filter(id=>id!==uid);if(!ids.length)return;
+  try{const ps=await me.profiles(ids);ids.forEach(id=>{names[id]=(ps&&ps[id]&&ps[id].name)||'Someone'});renderFriends()}catch(e){}}
+async function connect(){const use=window.claude&&window.claude.use;
+  if(!use){$('fnote').textContent="You're playing offline. Progress is saved on this device; open the shared page to see friends' scores.";return}
+  try{[db,me]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);uid=me?await me.id():null}catch(e){db=null}
+  if(!db||!uid){db=null;$('fnote').textContent="Progress is saved on this device. Sign in on the shared page to see friends' scores.";return}
+  $('fnote').textContent='Connecting to shared scores…';
+  const slow=setTimeout(()=>{$('fnote').textContent="Shared scores can't be reached just now. Your progress is safe on this device and will sync when you're back online."},10000);
+  try{const r=await db.doc('players/'+uid).get();
+    if(r.exists){const d=r.data()||{};if(num(d.level)>S.level){S.level=num(d.level);S.total=num(d.total);S.solved=num(d.solved);S.hints=num(d.hints);S.modes=Object.assign({water:0,sand:0,balls:0},d.modes||{});S.cur=null;save();startLevel()}}}catch(e){}
+  db.collection('players').onSnapshot(q=>{if(!q.metadata.fromCache)clearTimeout(slow);players={};q.docs.forEach(d=>{if(d.exists)players[d.id]=d.data()||{}});
+      if(!readOnly)$('fnote').textContent='Scores update live as friends play. Everyone plays the same levels in the same order.';renderFriends();resolveNames()},
+    ()=>{clearTimeout(slow);$('fnote').textContent="Shared scores aren't available right now. Your progress is saved on this device."});
+  push()}
+addEventListener('online',()=>push());
+
+/* ---------- progress code ---------- */
+$('copy').addEventListener('click',async()=>{const code=btoa(JSON.stringify(payload()));$('code').value=code;
+  try{await navigator.clipboard.writeText(code);$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Select the code below and copy it.'}});
+$('load').addEventListener('click',()=>{try{const d=JSON.parse(atob($('code').value.trim()));if(!(num(d.level)>=1))throw 0;
+    Object.assign(S,{level:num(d.level),total:num(d.total),solved:num(d.solved),hints:num(d.hints),modes:Object.assign({water:0,sand:0,balls:0},d.modes||{}),cur:null});
+    save();push();startLevel();renderFriends();$('tmsg').textContent=`Loaded: now on level ${S.level}.`}catch(e){$('tmsg').textContent="That code wasn't recognised."}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to confirm';$('tmsg').textContent='This clears your level and score.';setTimeout(()=>{armed=false;$('reset').textContent='Start again from level 1'},4000);return}
+  armed=false;$('reset').textContent='Start again from level 1';S=fresh();save();push();startLevel();renderFriends();$('tmsg').textContent='Starting again from level 1.'});
+
+/* ---------- desktop app ---------- */
+/* in the Claude desktop app the page can be installed as its own app; inside that app it sets its icon. No extra permissions are used. */
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const tile=new Path2D();tile.roundRect(8,8,240,240,48);const bg=g.createLinearGradient(0,0,256,0);bg.addColorStop(0,'#3f2b20');bg.addColorStop(.5,'#5a3d2c');bg.addColorStop(1,'#3d291e');
+  g.fillStyle=bg;g.fill(tile);g.save();g.clip(tile);g.fillStyle='rgba(0,0,0,.12)';for(let x=24;x<256;x+=26)g.fillRect(x,0,2,256);g.restore();
+  const p=new Path2D();p.moveTo(112,48);p.lineTo(112,78);p.bezierCurveTo(112,102,76,100,76,126);p.lineTo(76,202);p.quadraticCurveTo(76,224,98,224);p.lineTo(158,224);p.quadraticCurveTo(180,224,180,202);p.lineTo(180,126);p.bezierCurveTo(180,100,144,102,144,78);p.lineTo(144,48);p.closePath();
+  g.save();g.fillStyle='rgba(255,255,255,.1)';g.fill(p);g.clip(p);
+  [['#c3172f',190,40],['#d6a24a',156,34],['#1f3d8c',122,34]].forEach(([col,y,h])=>{g.fillStyle=col;g.fillRect(60,y,140,h)});
+  const sh=g.createLinearGradient(76,0,180,0);sh.addColorStop(0,'rgba(255,255,255,.25)');sh.addColorStop(.4,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=sh;g.fillRect(60,40,140,200);
+  g.fillStyle='rgba(255,255,255,.3)';g.fillRect(88,130,8,80);g.restore();
+  g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.75)';g.lineJoin='round';g.stroke(p);
+  const ck=g.createLinearGradient(114,0,142,0);ck.addColorStop(0,'#8a6136');ck.addColorStop(.45,'#c49a64');ck.addColorStop(1,'#7d5631');g.fillStyle=ck;g.beginPath();g.roundRect(114,26,28,32,4);g.fill();
+  return c.toDataURL('image/png')}
+function offerApp(dk,state){const box=$('dapp'),btn=$('dbtn');if(state==='opened'||state==='cancelled')return;
+  const open=state==='installed'&&dk.install.open;
+  if(!open&&state!=='available'){box.hidden=true;return}
+  box.hidden=false;$('dtext').textContent=open?'Assort is installed on this computer as its own app.':'Play Assort in its own window, with its own icon on your computer.';
+  btn.textContent=open?'Open the Assort app':'Install as desktop app';
+  btn.onclick=()=>dk.install[open?'open':'request']().then(s=>offerApp(dk,s),()=>{})}
+/* phones can't install Claude pages, so they get a dismissible tip for adding a home-screen shortcut instead */
+const UA=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAndroid=/Android/.test(UA);
+function phoneTip(){if(!(isIOS||isAndroid))return;let off=false;try{off=localStorage.getItem('assort-tip-off')==='1'}catch(e){}if(off)return;
+  const box=$('dapp'),btn=$('dbtn');box.hidden=false;
+  $('dtext').textContent=isIOS?"Put Assort on your home screen: open this page in Safari and use Safari's own Share button (a square with an arrow pointing up), not the Share button on Claude's page. On iPhone it's in Safari's toolbar at the bottom of the screen; on iPad, at the top right. If you can't see it, tap the ⋯ button in Safari's toolbar first. Then choose Add to Home Screen, scrolling down the list if it isn't showing."
+    :'Put Assort on your home screen: open this page in Chrome, tap the ⋮ menu, then Add to Home screen (or Install app).';
+  btn.textContent='Got it';btn.onclick=()=>{box.hidden=true;try{localStorage.setItem('assort-tip-off','1')}catch(e){}}}
+/* the same bottle icon as the desktop app, for browsers and home screens that read it from this page */
+function setIcons(){try{const u=drawIcon();for(const rel of['icon','apple-touch-icon']){const l=document.createElement('link');l.rel=rel;l.href=u;document.head.appendChild(l)}}catch(e){}}
+async function desktopSetup(){setIcons();if(!(window.claude&&window.claude.use))return phoneTip();let dk=null;try{dk=await window.claude.use('desktop')}catch(e){}
+  if(dk&&dk.app&&dk.app.dock){dk.app.dock.setIcon(drawIcon()).catch(()=>{});return}
+  const st=dk&&dk.install?await dk.install.state().catch(()=>'unavailable'):'unavailable';
+  if(st==='available'||st==='installed')offerApp(dk,st);else phoneTip()}
+
+/* ---------- boot ---------- */
+function start(data){S=load(data);
+  if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
+  startLevel();renderFriends();connect();desktopSetup()}
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+</body>
+</html>

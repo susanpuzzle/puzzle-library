@@ -22,51 +22,73 @@ A calm pin-pull puzzle set in a Victorian glasshouse. Tip watering cans, bottles
 
 | Material | What it does |
 |---|---|
-| Water | Flows, runs down gutters and levels out. Seeps through a layer of pebbles or compost. |
-| Plant feed | A liquid. Neat, it scorches the plant. Dropped into water (or into plant food) it is diluted into plant food. |
+| Water | Flows, runs down gutters and levels out. Seeps through pebbles lying on a grating. |
+| Plant feed | A liquid. Neat, it scorches the plant. Dropped into water it mixes into plant food. |
 | Plant food | Waters and feeds at once. |
 | Compost | Falls and piles. Feeds the plant. Harmless to the leaves. |
-| Pebbles | Fall, pile, roll down sloping gutters and sink through water. They flatten the plant. |
+| Pebbles | Fall, pile, roll down slopes and sink through water. They flatten the plant, but they are also useful: they can fill a gap as a bridge, plug a hole, and they are the weight that tips a seesaw or pulls a pulley. |
 
 ## Things in the glasshouse
 
 - **Levers with red knobs**: tap to tip the watering can, bottle, bucket or sack they hold.
 - **Brass pins**: tap the ring to pull a pin out for good.
 - **Wooden flaps** (with a red knob underneath): tap to open, tap again to shut if nothing is lying in the way.
-- **Netting, a garden fork, a perforated gutter**: liquids pass through; pebbles and compost don't.
-- **An empty flowerpot**: catches pebbles and lets water drip out of its hole.
-- **Gutters, spades and funnels**: carry things along; zinc trays hold water.
+- **Gratings and perforated gutters**: water and feed pass; pebbles and compost don't. This is the one everyday filter.
+- **A pot full of pebbles**: water seeps through, but feed is soaked up and stays behind, and plant food comes out as plain water. Pebbles lying on a grating do the same. So pebbles near the plant cost you the bloom.
+- **Seesaws**: a plank on a pivot. Pebbles piling on the high end tip it over, and everything on it then runs the other way. Water runs off too fast to tip it.
+- **Pulleys**: a zinc bucket on a rope over two wheels. When the bucket is heavy enough (pebbles count three times as much as water) it sinks and lifts a sluice gate.
+- **Gutters, spades and funnels**: carry things along; zinc trays and tanks hold water.
 - **Drains** in the floor take away whatever goes down them.
+- **Netting** is kept back for the insect levels.
 
-## The levels so far
+## The first 25 levels
+
+A new idea arrives about every three levels; in between, the puzzles get harder by logic rather than by new parts.
 
 | No. | Name | What it teaches |
 |---|---|---|
 | 1 | First drink | Tipping a watering can; compost makes it flower |
-| 2 | Pebbles away | A pin fills a gap in a gutter: send pebbles past before opening it |
-| 3 | Through the netting | Netting stops pebbles; read the labels |
-| 4 | Feed, not neat | Feed must go into water before the plug comes out |
-| 5 | The hanging pot | An empty flowerpot catches pebbles; mix feed in the tray first |
-| 6 | Trapdoor | Flaps open and shut; shut it again before the pebbles come |
-| 7 | Mixing tray | Water and feed meet on a closed flap; a fork stops pebbles |
-| 8 | Clear the hopper | Release the pebbles down the right path before the water |
-| 9 | Potting bench | Mixing in a funnel, plus a trapdoor in a gutter |
-| 10 | The whole glasshouse | A finale using everything so far, with a perforated gutter |
+| 2 | Down the gutters | Follow the gutters before you tip anything |
+| 3 | Mind the gap | A trough fills before anything passes it |
+| 4 | Pebbles away | Pins: send pebbles to the drain before opening the way to the plant |
+| 5 | Clear the hopper | Four pins, and the order matters |
+| 6 | Two pins | One pin opens a way to the drain, the other to the plant |
+| 7 | On the grating | Gratings hold back pebbles but pass water |
+| 8 | The perforated gutter | Water drops through, pebbles and compost roll on; one order only |
+| 9 | Dam and release | A pin standing in a gutter holds things back |
+| 10 | Feed, not neat | Liquid feed scorches unless mixed with water first |
+| 11 | Feed through the grate | Gratings pass feed too, neat or mixed |
+| 12 | Two trays | Feed waits in a tray for its water |
+| 13 | Trapdoor | Wooden flaps open and shut |
+| 14 | Mixing tray | Mix on a closed flap; the pebbles must come after the food |
+| 15 | Potting bench | Feed and water meet in a funnel |
+| 16 | Pebble bridge | The pebbles are needed: they fill a sunken tray so water can cross |
+| 17 | The pebble pot | A pot of pebbles keeps feed back from water |
+| 18 | Bridge and feed | Build the bridge, mix the feed, then let it go |
+| 19 | Seesaw | Pebbles tip a seesaw so the water goes the right way |
+| 20 | Before it tips | Water first: once the pebbles tip the seesaw, it all runs to the drain |
+| 21 | Two seesaws | One seesaw tips another; pebbles fill the bin so food spills over |
+| 22 | Pulley | Pebbles in the bucket lift the gate; feed the tank first |
+| 23 | Rope and plank | Pulley and seesaw together; only one order earns three leaves |
+| 24 | Feed in the tank | Four moves, one right order |
+| 25 | The whole bench | Pebbles for a bridge, pebbles for the rope, feed for the tank |
 
 ## The plan for 40 levels
 
-A new machine and a new material or rule arrive about every five levels.
-
-| Levels | New machine | New material or rule | Status |
-|---|---|---|---|
-| 1–5 | Levers that tip vessels, straight pins | Water, compost, pebbles, liquid feed, netting, flowerpots | Built |
-| 6–10 | Wooden flaps | Mixing feed in trays and funnels, forks, perforated gutters | Built |
-| 11–15 | Seesaws, which tip when something heavy lands | | Planned |
-| 16–20 | Cogs: turn one wheel and a gate swings | Cement + water = solid slab | Planned |
-| 21–25 | Pulleys: a bucket fills and lifts a gate | Slugs (avoid grit, drown in puddles) | Planned |
-| 26–30 | Taps and pipes | Frost freezes water; the heat lamp melts it | Planned |
-| 31–35 | Turntables that tip a whole shelf | Aphids and ladybirds (ladybirds fly off if released too early) | Planned |
-| 36–40 | Nothing new | Finale levels mixing everything | Planned |
+| Levels | New thing | Status |
+|---|---|---|
+| 1–3 | Watering cans, gutters, troughs, compost | Built |
+| 4–6 | Brass pins and pebbles | Built |
+| 7–9 | Gratings and perforated gutters | Built |
+| 10–12 | Liquid feed, mixing into plant food | Built |
+| 13–15 | Wooden flaps | Built |
+| 16–18 | Useful pebbles (bridges), pebble pots that keep feed back | Built |
+| 19–21 | Seesaws | Built |
+| 22–25 | Pulleys | Built |
+| 26–28 | Cogs: turn one wheel and a gate swings | Planned |
+| 29–31 | Insects, with netting to keep them off | Planned |
+| 32–34 | Taps and pipes; frost and a heat lamp | Planned |
+| 35–40 | Finale levels mixing everything | Planned |
 
 ## The look
 
@@ -84,5 +106,5 @@ Inspired by a watercolour of a Victorian conservatory that Susan shared: copper 
 ## Known limits
 
 - The checker assumes you wait for things to settle between moves. Acting while things are still moving can turn out differently.
-- Some vessels are decoys, best left alone.
+- Some vessels are decoys, best left alone; some pebbles are essential.
 - Susan may sketch levels later. A level is a list of objects with positions on a 320 by 220 grid, so a sketch on squared paper turns into one easily.

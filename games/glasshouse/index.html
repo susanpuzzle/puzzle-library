@@ -79,7 +79,7 @@ dialog .btn{color:var(--ink)}
 </header>
 <section class="room">
   <div class="stage" id="stage">
-    <canvas id="cv" width="1280" height="880" aria-label="Inside the glasshouse. Tap a brass ring or peg to pull it, or a wooden flap to open it."></canvas>
+    <canvas id="cv" width="1280" height="880" aria-label="Inside the glasshouse. Tap a brass ring to pull its pin, or a red-knobbed lever to tip something, or a wooden flap to open it."></canvas>
     <div class="win" id="win" hidden>
       <div class="card"><h2 id="wtitle"></h2><div class="leaves" id="wleaves"></div><p id="wtext"></p>
         <div class="row"><button class="btn" id="wagain">Try again</button><button class="btn gold" id="wnext">Next level</button></div></div>
@@ -96,7 +96,7 @@ dialog .btn{color:var(--ink)}
 <section class="about">
   <h2>How to play</h2>
   <ul>
-    <li>Tap a brass ring to pull its pin. A peg by a watering can, bottle, bucket or sack tips it over to pour. Wooden flaps swing open and shut each time you tap them.</li>
+    <li>Tap a brass ring to pull its pin. A red-knobbed lever by a watering can, bottle, bucket or sack tips it over to pour. Wooden flaps swing open and shut each time you tap them.</li>
     <li>Get water into the plant’s pot, and keep pebbles and neat feed off the plant. The order you do things in matters.</li>
     <li><span class="key" style="background:#609cc9"></span>Water <span class="key" style="background:#b05c12"></span>Liquid feed, which scorches if neat <span class="key" style="background:#9ab046"></span>Plant food: feed mixed with as much water <span class="key" style="background:#3b2a1e"></span>Compost <span class="key" style="background:#8c867a"></span>Pebbles</li>
     <li>Netting and fork tines let water through but stop pebbles. An empty flowerpot drips from the hole in its bottom.</li>
@@ -155,7 +155,7 @@ const say = html => { $('msg').innerHTML = html; };
 function itemAt(ev) {
   const r = cv.getBoundingClientRect();
   const px = (ev.clientX - r.left) * A.SW / r.width, py = (ev.clientY - r.top) * A.SH / r.height;
-  let best = null, bd = 26;
+  let best = null, bd = Math.max(30, 26 * A.SW / r.width);   // at least about 26 screen pixels, for fingers
   const near = (it, x, y) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = it; } };
   const nearSeg = (it, x0, y0, x1, y1) => {
     const L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2, t = L2 ? Math.max(0, Math.min(1, ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / L2)) : 0;
@@ -164,17 +164,18 @@ function itemAt(ev) {
   for (const p of world.pins) {
     if (p.pulled) continue;
     if (p.holds) {
-      near(p, p.x * C, p.y * C - 13); nearSeg(p, p.x * C, p.y * C - 4, p.x * C, p.y * C + 22);
+      const [bx, by, ang, len] = A.leverPose(p, 0);
+      nearSeg(p, bx, by, bx + Math.sin(ang) * len, by - Math.cos(ang) * len);
       for (const id of [].concat(p.holds)) { const v = world.vessels.find(v => v.id === id); if (v && px > v.x * C - 26 && px < v.x * C + 26 && py > v.y * C - 60 && py < v.y * C) { bd = 0; best = p; } }
     } else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
     else nearSeg(p, p.x * C - (p.end < 0 ? 12 : 0), p.y * C + 4, (p.x + p.len) * C + (p.end > 0 ? 12 : 0), p.y * C + 4);
   }
-  for (const f of world.flaps) nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4);
+  for (const f of world.flaps) { nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4); if (!f.open) { const [kx, ky] = A.flapKnob(f); near(f, kx, ky); } }
   return best;
 }
 function act(it) {
   const now = performance.now();
-  if ('pulled' in it) { if (world.pull(it.id)) { it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next peg.' : 'Watch where it all ends up.'); } }
+  if ('pulled' in it) { if (world.pull(it.id)) { it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next move.' : 'Watch where it all ends up.'); } }
   else if (world.toggle(it.id)) it.at = now;
   else say('Something is lying on the flap, so it won’t close.');
   $('finish').hidden = true;

@@ -9,7 +9,7 @@ Calm, ad-free puzzle games for friends, made by Susan with Claude.
 | Game | What it is | Folder |
 |---|---|---|
 | Assort | Sort coloured water, sand and beads until every container holds one colour. | [games/assort](games/assort) |
-| Glasshouse | Pull pins and work trapdoors in the right order to water and feed a seedling. | [games/glasshouse](games/glasshouse) |
+| Glasshouse | Tip watering cans, pull pins and open trapdoors in the right order to water and feed a potted plant. | [games/glasshouse](games/glasshouse) |
 
 ## How this library is organised
 

@@ -246,7 +246,14 @@ const PIECE = {
     g.strokeStyle = '#b8703f'; g.lineWidth = 9; g.beginPath(); g.moveTo(x1, y1 - 1); g.lineTo(x2, y2 - 1); g.stroke();
     g.strokeStyle = 'rgba(255,210,160,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y1 - 4); g.lineTo(x2, y2 - 4); g.stroke();
     const ex = p.x2 > p.x1 ? x1 - 6 : x1 + 6;   // end cap at the high end
-    g.fillStyle = '#8a4f2c'; rr(g, ex - 4, y1 - 26, 8, 32, 3); g.fill(); g.fillStyle = 'rgba(255,210,160,.5)'; g.fillRect(ex - 2, y1 - 24, 2, 28);
+    if (p.sieve) {   // a perforated zinc stretch that lets water through and carries pebbles on
+      const f = xx => y1 + (y2 - y1) * (xx - x1) / (x2 - x1), a = p.sieve[0] * C, b = p.sieve[1] * C;
+      g.lineCap = 'butt'; g.strokeStyle = '#7d8582'; g.lineWidth = 11; g.beginPath(); g.moveTo(a, f(a)); g.lineTo(b, f(b)); g.stroke();
+      g.strokeStyle = '#b9c0bc'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, f(a) - 4); g.lineTo(b, f(b) - 4); g.stroke();
+      g.fillStyle = '#1f2423';
+      for (let xx = a + 3; xx < b - 2; xx += 5) for (const dy of [-2, 2]) { g.beginPath(); g.arc(xx + (dy > 0 ? 2.5 : 0), f(xx) + dy, 1.3, 0, 7); g.fill(); }
+    }
+    if (p.cap !== false) { g.fillStyle = '#8a4f2c'; rr(g, ex - 4, y1 - 26, 8, 32, 3); g.fill(); g.fillStyle = 'rgba(255,210,160,.5)'; g.fillRect(ex - 2, y1 - 24, 2, 28); }
     for (const k of [1, 3]) { const hx = x1 + (x2 - x1) * k / 4, hy = y1 + (y2 - y1) * k / 4; g.lineWidth = 1.4; g.strokeStyle = '#4a3a2c';   // a small brass-black chain hanging from the roof bar
       for (let cy = 150, k2 = 0; cy < hy - 6; cy += 5.5, k2++) { g.beginPath(); g.ellipse(hx, cy + 3, k2 % 2 ? 1.1 : 2.4, 3.2, 0, 0, Math.PI * 2); g.stroke(); } g.fillStyle = '#3d2c22'; g.fillRect(hx - 5, hy - 6, 10, 3); }
   },
@@ -409,9 +416,17 @@ const VESSEL = {
   }
 };
 
+// Where a tipping lever is drawn: its pivot (in pixels), its angle from upright and its length.
+// It leans away from the thing it holds, and swings over towards it when tapped.
+function leverPose(p, now, vessels) {
+  const side = p.side || -1, len = 62;
+  let k = 0;
+  if (p.pulled) { k = Math.min(1, (now - (p.at || 0)) / 350); k = 1 - (1 - k) * (1 - k); }
+  return [p.x * C, p.y * C + 18, side * (0.42 - 1.25 * k), len];
+}
 function drawPin(g, p, hover, now) {
   let off = 0, alpha = 1;
-  if (p.pulled) { const k = Math.min(1, (now - (p.at || 0)) / 500); if (k >= 1) return; off = k * k * 70; alpha = 1 - k; }
+  if (p.pulled && !p.holds) { const k = Math.min(1, (now - (p.at || 0)) / 500); if (k >= 1) return; off = k * k * 70; alpha = 1 - k; }
   g.save(); g.globalAlpha = alpha;
   if (hover && !p.pulled) { g.shadowColor = 'rgba(255,225,150,1)'; g.shadowBlur = 16; }
   const rod = (x0, y0, x1, y1, th) => {
@@ -421,24 +436,35 @@ function drawPin(g, p, hover, now) {
     g.strokeStyle = 'rgba(255,245,200,.85)'; g.lineWidth = th / 3; g.beginPath(); g.moveTo(x0, y0 - th / 4); g.lineTo(x1, y1 - th / 4); g.stroke();
   };
   const ring = (x, y) => {
-    g.strokeStyle = '#6b4c1a'; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
-    g.strokeStyle = '#e2bf6e'; g.lineWidth = 3.5; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
-    g.strokeStyle = 'rgba(255,248,210,.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 9, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+    g.strokeStyle = '#6b4c1a'; g.lineWidth = 8; g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke();
+    g.strokeStyle = '#e2bf6e'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(255,248,210,.9)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 14, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
   };
-  if (p.holds) {          // a peg through an iron eye, with a ring to pull
-    const x = p.x * C, y = p.y * C - off;
-    g.fillStyle = '#3d2c22'; g.beginPath(); g.arc(p.x * C, p.y * C + 18, 5, 0, 7); g.fill();
-    rod(x, y + 26, x, y - 4, 5); ring(x, y - 13);
+  if (p.holds) {          // a tipping lever: a brass arm on an iron boss, with a red knob to tap
+    const [bx, by, ang, len] = leverPose(p, now);
+    g.globalAlpha = 1;
+    g.fillStyle = '#2f231b'; g.beginPath(); g.arc(bx, by, 9, 0, 7); g.fill();
+    g.fillRect(bx - 12, by + 4, 24, 6);
+    const kx = bx + Math.sin(ang) * len, ky = by - Math.cos(ang) * len;
+    rod(bx, by, kx, ky, 9);
+    g.fillStyle = '#5a1712'; g.beginPath(); g.arc(kx, ky, 15, 0, 7); g.fill();
+    const kg = g.createRadialGradient(kx - 5, ky - 6, 2, kx, ky, 14);
+    kg.addColorStop(0, '#f07a62'); kg.addColorStop(.45, '#c23a28'); kg.addColorStop(1, '#7a1f16');
+    g.fillStyle = kg; g.beginPath(); g.arc(kx, ky, 13, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,240,225,.8)'; g.beginPath(); g.ellipse(kx - 4.5, ky - 5, 4, 2.6, -.6, 0, 7); g.fill();
+    g.fillStyle = '#d4ad5c'; g.beginPath(); g.arc(bx, by, 4, 0, 7); g.fill();
   } else if (p.vertical) {
     const x = p.x * C + 4, y0 = p.y * C - off * p.end, y1 = (p.y + p.len) * C - off * p.end;
-    rod(x, y0, x, y1, 6); ring(x, p.end > 0 ? y1 + 10 : y0 - 10);
+    rod(x, y0, x, y1, 8); ring(x, p.end > 0 ? y1 + 15 : y0 - 15);
   } else {
     const y = p.y * C + 4, x0 = p.x * C + off * p.end, x1 = (p.x + p.len) * C + off * p.end;
-    rod(x0, y, x1, y, 6); ring(p.end > 0 ? x1 + 10 : x0 - 10, y);
+    rod(x0, y, x1, y, 8); ring(p.end > 0 ? x1 + 15 : x0 - 15, y);
   }
   g.restore();
 }
 
+// Where a flap's red knob hangs while the flap is shut (for tapping).
+function flapKnob(f) { return [f.hinge === 'left' ? (f.x + f.w) * C - 6 : f.x * C + 6, f.y * C + 4 + 26]; }
 function drawFlap(g, f, hover, now) {
   let k = f.open ? 1 : 0;
   if (f.at) { const t = Math.min(1, (now - f.at) / 320); k = f.open ? t : 1 - t; }
@@ -452,6 +478,15 @@ function drawFlap(g, f, hover, now) {
   g.strokeStyle = 'rgba(70,40,20,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 4, 0); g.lineTo(x0 + len - 4, 0); g.stroke();
   g.fillStyle = '#c9a14f'; rr(g, left ? 0 : -24, -4, 24, 8, 2); g.fill();
   g.fillStyle = '#7a5a1e'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill();
+  // a brass pull with a red knob hanging from the free end, so the flap is easy to spot and tap
+  const fx = left ? len - 6 : -len + 6;
+  g.strokeStyle = '#6b4c1a'; g.lineWidth = 5; g.beginPath(); g.moveTo(fx, 4); g.lineTo(fx, 20); g.stroke();
+  g.strokeStyle = '#d4ad5c'; g.lineWidth = 3; g.beginPath(); g.moveTo(fx, 4); g.lineTo(fx, 20); g.stroke();
+  g.fillStyle = '#5a1712'; g.beginPath(); g.arc(fx, 26, 11, 0, 7); g.fill();
+  const kg = g.createRadialGradient(fx - 4, 22, 1.5, fx, 26, 10);
+  kg.addColorStop(0, '#f07a62'); kg.addColorStop(.45, '#c23a28'); kg.addColorStop(1, '#7a1f16');
+  g.fillStyle = kg; g.beginPath(); g.arc(fx, 26, 9.5, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,240,225,.8)'; g.beginPath(); g.ellipse(fx - 3.5, 22.5, 3, 2, -.6, 0, 7); g.fill();
   g.restore();
 }
 
@@ -587,5 +622,5 @@ function drawMatter(g, w, buf, bctx, sprites) {
   }
 }
 
-root.GlasshouseArt = { C, SW, SH, paintScene, drawVessel, drawPin, drawFlap, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { C, SW, SH, paintScene, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

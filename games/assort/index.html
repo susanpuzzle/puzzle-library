@@ -131,9 +131,9 @@ textarea{width:100%;min-height:70px;font:14px/1.4 ui-monospace,Consolas,monospac
   <button class="btn" id="hint">Hint <small>−15</small></button>
 </div>
 <section class="friends">
-  <h2>Friends</h2>
+  <h2 id="fhead">Friends</h2>
   <p class="note" id="fnote">Your progress is saved on this device.</p>
-  <div class="scroll"><table>
+  <div class="scroll" id="fwrap"><table>
     <thead><tr><th>Player</th><th class="n">Level</th><th class="n">Score</th><th class="n hide-s">Hints</th><th class="n">Last played</th></tr></thead>
     <tbody id="ftable"></tbody>
   </table></div>
@@ -456,7 +456,7 @@ function renderFriends(){const rows=[];
 async function resolveNames(){if(!me)return;const ids=Object.keys(players).filter(id=>id!==uid);if(!ids.length)return;
   try{const ps=await me.profiles(ids);ids.forEach(id=>{names[id]=(ps&&ps[id]&&ps[id].name)||'Someone'});renderFriends()}catch(e){}}
 async function connect(){const use=window.claude&&window.claude.use;
-  if(!use){$('fnote').textContent="You're playing offline. Progress is saved on this device; open the shared page to see friends' scores.";return}
+  if(!use){$('fhead').textContent='Your progress';$('fwrap').hidden=true;$('fnote').textContent="Your progress is saved in this browser. To carry it to another device, use the progress code below.";return}
   try{[db,me]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);uid=me?await me.id():null}catch(e){db=null}
   if(!db||!uid){db=null;$('fnote').textContent="Progress is saved on this device. Sign in on the shared page to see friends' scores.";return}
   $('fnote').textContent='Connecting to shared scores…';

@@ -1,0 +1,8 @@
+// Cloudflare settings for the puzzle library: a plain static site, no build step.
+{
+  "name": "puzzle-library",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}

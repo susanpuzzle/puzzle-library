@@ -23,7 +23,9 @@ L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, we
     { type: 'fill', mat: 'STONE', x: 236, y: 116, w: 60, h: 4 },
     { type: 'fill', mat: 'FEED', x: 236, y: 110, w: 60, h: 6 },
     { type: 'pin', id: '3', x: 236, y: 120, len: 60 },
-    { type: 'chute', x1: 298, y1: 126, x2: 192, y2: 142 },
+    { type: 'chute', x1: 232, y1: 128, x2: 192, y2: 140 },
+    { type: 'chute', x1: 232, y1: 123, x2: 314, y2: 137 },
+    { type: 'drain', x: 296, w: 20 },
     // the mixing chamber and its outlet to the jar
     { type: 'plate', x: 96, y: 122, w: 4, h: 54 }, { type: 'plate', x: 196, y: 146, w: 4, h: 30 },
     { type: 'plate', x: 96, y: 172, w: 42, h: 4 }, { type: 'plate', x: 162, y: 172, w: 38, h: 4 },

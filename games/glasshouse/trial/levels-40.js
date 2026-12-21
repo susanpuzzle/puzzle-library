@@ -139,7 +139,9 @@ L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, we
     { type: 'fill', mat: 'STONE', x: 236, y: 116, w: 60, h: 4 },
     { type: 'fill', mat: 'FEED', x: 236, y: 110, w: 60, h: 6 },
     { type: 'pin', id: '3', x: 236, y: 120, len: 60 },
-    { type: 'chute', x1: 298, y1: 126, x2: 192, y2: 142 },
+    { type: 'chute', x1: 232, y1: 128, x2: 192, y2: 140 },
+    { type: 'chute', x1: 232, y1: 123, x2: 314, y2: 137 },
+    { type: 'drain', x: 296, w: 20 },
     // the mixing chamber and its outlet to the jar
     { type: 'plate', x: 96, y: 122, w: 4, h: 54 }, { type: 'plate', x: 196, y: 146, w: 4, h: 30 },
     { type: 'plate', x: 96, y: 172, w: 42, h: 4 }, { type: 'plate', x: 162, y: 172, w: 38, h: 4 },
@@ -195,14 +197,15 @@ L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, we
     { type: 'plate', x: 106, y: 102, w: 4, h: 74 },
     { type: 'jar', x: 110, y: 182, w: 48, h: 30 },
   ] }, 1.45, 160, 20));
-L.push({ name: 'The pebble pot', tip: 'Water seeps through a pot of pebbles. Compost and plant food stay behind in it.', need: 180, well: 290, feed: 224,
+L.push({ name: 'The pebble pot', tip: 'Water seeps through a pot of pebbles. Compost and plant food stay behind in it.', need: 260, well: 440, feed: 224,
   pieces: [
     { type: 'shelf', x: 14, y: 62, w: 34 },
     { type: 'tray', x: 26, y: 40, w: 52, h: 22, hole: [22, 8] },
     { type: 'fill', mat: 'WATER', x: 28, y: 42, w: 48, h: 12 },
     { type: 'fill', mat: 'STONE', x: 28, y: 56, w: 48, h: 3 },
     { type: 'pin', id: '1', x: 48, y: 60, len: 8 },
-    { type: 'gutter', x1: 30, y1: 72, x2: 152, y2: 86, cap: false },
+    { type: 'gutter', x1: 16, y1: 70, x2: 152, y2: 86, cap: false },
+    { type: 'plate', x: 12, y: 62, w: 4, h: 10 },
     { type: 'pin', id: '2', x: 152, y: 86, len: 16 },
     { type: 'gutter', x1: 168, y1: 88, x2: 184, y2: 91, cap: false },
     { type: 'pin', id: '3', x: 184, y: 91, len: 12 },

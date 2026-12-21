@@ -100,7 +100,7 @@ function World(level) {
   this.mv = new Uint32Array(W * H);     // last tick a cell moved, so nothing moves twice
   this.rand = rng(level.seed || 11);
   this.tick = 0; this.quiet = 0; this.drained = 0;
-  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = [];
+  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = []; this.pushers = [];
   this.plant = { water: 0, fed: 0, harm: null };
   const put = (cells, m) => { for (const [x, y] of cells) if (x >= 0 && x < W && y >= 0 && y < H) this.t[y * W + x] = m; };
   put(Shapes.rect(0, FLOOR, W, H - FLOOR), M.SOLID);
@@ -157,6 +157,11 @@ function World(level) {
       const s = { id: p.id, x: p.x, y: p.y, len: p.len, tilt: p.tilt || -1, need: p.need || 40, cells: [], flipped: 0, at: 0 };
       this.seesaws.push(s); this.placeSeesaw(s);
       put(Shapes.rect(p.x - 1, p.y + 2, 3, 3), M.SOLID);   // the fulcrum block under the pivot
+    } else if (p.type === 'push') {   // a loose wall on a slide, pushed aside when enough stones land on its weighing plate
+      const u = { id: p.id, wall: { ...p.wall }, pad: { ...p.pad }, need: p.need || 60, dir: p.dir || 1, done: false, at: 0 };
+      put(Shapes.rect(u.wall.x, u.wall.y, u.wall.w, u.wall.h), M.PIN);
+      put(Shapes.rect(u.pad.x, u.pad.y + u.pad.h, u.pad.w, 2), M.SOLID);   // the weighing plate
+      this.pushers.push(u);
     } else if (p.type === 'pulley') {   // a bucket on a rope over two wheels; when heavy enough it sinks and lifts a gate
       const b = p.bucket, g = p.gate;
       const u = { id: p.id, bucket: { ...b }, gate: { ...g }, need: p.need || 60, drop: p.drop || 12, done: false, at: 0,
@@ -238,6 +243,14 @@ World.prototype.machines = function () {
   for (const s of this.seesaws) {
     if (this.tick - s.at < 30) continue;
     if (this.seesawLoad(s) >= s.need) { s.tilt = -s.tilt; s.at = this.tick; s.flipped++; this.placeSeesaw(s); act++; }
+  }
+  for (const u of this.pushers) {
+    if (u.done) continue;
+    const d = u.pad; let w = 0;
+    for (let y = d.y; y < d.y + d.h; y++) for (let x = d.x; x < d.x + d.w; x++) if (this.t[y * W + x] === M.STONE) w++;
+    if (w < u.need) continue;
+    u.done = true; u.at = this.tick; act++;
+    for (let y = u.wall.y; y < u.wall.y + u.wall.h; y++) for (let x = u.wall.x; x < u.wall.x + u.wall.w; x++) if (this.t[y * W + x] === M.PIN) this.t[y * W + x] = M.EMPTY;
   }
   for (const u of this.pulleys) {
     if (u.done) continue;

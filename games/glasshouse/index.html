@@ -225,6 +225,7 @@ function frame(now) {
   ctx.drawImage(scene, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const u of world.pulleys) A.drawPulley(ctx, u, world.tick);
+  for (const u of world.pushers) A.drawPush(ctx, u, world.tick, world);
   for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
   A.drawMatter(ctx, world, buf, bctx, sprites);
   if (world.machine) { A.drawGauges(ctx, world, Date.now()); A.drawJar(ctx, world); } else A.drawPlant(ctx, world, world.level, now);

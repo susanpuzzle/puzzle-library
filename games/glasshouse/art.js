@@ -522,6 +522,31 @@ function drawPulley(g, u, tick) {
   g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(tx, gy + 4, 3, 0, 7); g.fill();
 }
 
+/* A loose wall on a slide, linked by a brass rod to its weighing plate: enough stones on the plate push it aside. */
+function drawPush(g, u, tick, w) {
+  const k = u.done ? Math.min(1, (tick - u.at) / 24) : 0, wl = u.wall, d = u.pad;
+  const off = k * (wl.w + 3) * u.dir * C;
+  const x = wl.x * C + off, y = wl.y * C, ww = wl.w * C, hh = wl.h * C;
+  // the slot it slides into
+  g.fillStyle = 'rgba(20,12,6,.55)'; g.fillRect(Math.min(wl.x, wl.x + (wl.w + 3) * u.dir) * C, y - 4, (wl.w * 2 + 3) * C, 4); g.fillRect(Math.min(wl.x, wl.x + (wl.w + 3) * u.dir) * C, y + hh, (wl.w * 2 + 3) * C, 4);
+  g.fillStyle = lin(g, x, 0, x + ww, 0, [[0, '#5a3a1c'], [.5, '#8a5e34'], [1, '#4e3218']]); g.fillRect(x, y, ww, hh);
+  g.fillStyle = '#2a2420'; for (let yy = y + 6; yy < y + hh - 4; yy += 22) g.fillRect(x - 1, yy, ww + 2, 5);
+  g.fillStyle = '#c9a14f'; for (let yy = y + 8; yy < y + hh - 4; yy += 22) { g.beginPath(); g.arc(x + ww / 2, yy + 1, 2, 0, 7); g.fill(); }
+  // the weighing plate and its link rod
+  const px = (d.x + d.w / 2) * C, py = (d.y + d.h + 1) * C;
+  g.fillStyle = lin(g, 0, py - 4, 0, py + 6, [[0, '#f0d890'], [1, '#7a5a1c']]); rr(g, d.x * C - 2, py - 3, d.w * C + 4, 10, 3); g.fill();
+  let n = 0; if (w) for (let yy = d.y; yy < d.y + d.h; yy++) for (let xx = d.x; xx < d.x + d.w; xx++) if (w.t[yy * 320 + xx] === 8) n++;
+  const f = u.done ? 1 : Math.min(1, n / u.need);
+  g.strokeStyle = '#3a2a10'; g.lineWidth = 6; g.lineCap = 'round';
+  const ex = x + (u.dir > 0 ? 0 : ww), ey = y + hh / 2;
+  g.beginPath(); g.moveTo(px, py + 6); g.lineTo(px, py + 18); g.lineTo(ex, py + 18); g.lineTo(ex, ey); g.stroke();
+  g.strokeStyle = '#d8b660'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(px, py + 6); g.lineTo(px, py + 18); g.lineTo(ex, py + 18); g.lineTo(ex, ey); g.stroke();
+  // a little dial on the plate shows how close it is to pushing
+  g.fillStyle = '#fbf3dc'; g.beginPath(); g.arc(px, py + 18, 9, 0, 7); g.fill(); g.strokeStyle = '#5e4212'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = '#a8321f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py + 18); const a = Math.PI * (.75 + 1.5 * f); g.lineTo(px + Math.cos(a) * 7, py + 18 + Math.sin(a) * 7); g.stroke();
+}
+
 function drawFlap(g, f, hover, now) {
   let k = f.open ? 1 : 0;
   if (f.at) { const t = Math.min(1, (now - f.at) / 320); k = f.open ? t : 1 - t; }
@@ -892,5 +917,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

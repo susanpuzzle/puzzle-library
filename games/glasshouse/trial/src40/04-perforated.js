@@ -1,4 +1,4 @@
-L.push({ name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
+L.push({ solution: '123', name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
   pieces: [
     { type: 'shelf', x: 14, y: 60, w: 50 },
     { type: 'tray', x: 30, y: 38, w: 60, h: 22, hole: [40, 8] },

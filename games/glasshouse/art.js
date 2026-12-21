@@ -343,7 +343,13 @@ const PIECE = {
   },
   plant(g, p) {
     const r = (p.r || 18) * C, h = (p.h || 28) * C, x = p.x * C, y = p.y * C;
-    g.fillStyle = 'rgba(30,20,10,.3)'; g.beginPath(); g.ellipse(x, y + 2, r * .9, 6, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(30,20,10,.3)'; g.beginPath(); g.ellipse(x, y + 2, r * 1.2, 7, 0, 0, 7); g.fill();
+    if (p.y === 212 && p.saucer !== 0) {   // the saucer that catches splashes
+      const sr = ((p.r || 18) + 6) * C;
+      g.fillStyle = lin(g, 0, y - 14, 0, y, [[0, '#c9744a'], [.5, '#a8583a'], [1, '#7c3f28']]);
+      g.beginPath(); g.moveTo(x - sr, y - 13); g.lineTo(x + sr, y - 13); g.lineTo(x + sr - 6, y); g.lineTo(x - sr + 6, y); g.closePath(); g.fill();
+      g.fillStyle = '#d98a5c'; g.fillRect(x - sr, y - 14, 2 * sr, 3);
+    }
     // soil inside, then the pot body
     g.fillStyle = '#3b2a1e'; g.beginPath(); g.ellipse(x, y - h + 20, r - 6, 7, 0, 0, 7); g.fill();
     terracotta(g, x, y, 2 * r + 4, h);
@@ -493,9 +499,11 @@ function drawSeesaw(g, s, tick) {
   g.restore();
 }
 function drawPulley(g, u, tick) {
-  const k = u.done ? Math.min(1, (tick - u.at) / 18) : 0, sink = u.done ? -u.drop * (1 - k) : 0;   // ease the bucket down
-  const b = u.bucket, by = (b.y + sink) * C, bx = b.x * C, bw = b.w * C, bh = b.h * C;
-  const gate = u.gate, lift = u.done ? (gate.h + 2) * k : 0;
+  // the bucket sinks a cell at a time in the engine; glide between those steps so the motion reads smoothly
+  const moving = u.done && (u.sunk || 0) < u.drop, pace = u.pace || 40, frac = moving ? ((tick - u.at) % pace) / pace : 0, s = u.done ? (u.sunk || 0) + frac : 0;
+  const k = u.done ? s / u.drop : 0;
+  const b = u.bucket, by = (b.y + frac) * C, turn = s * C / 13, bx = b.x * C, bw = b.w * C, bh = b.h * C;
+  const gate = u.gate, lift = s * Math.max(1, (gate.h + 1) / u.drop);   // the gate rises with the bucket
   const gx = gate.x * C, gy = (gate.y - lift) * C, gw = gate.w * C, gh = gate.h * C;
   const [w1, w2] = u.wheels.map(([x, y]) => [x * C, y * C]);
   // a beam from the roof bar holding the wheels
@@ -503,12 +511,15 @@ function drawPulley(g, u, tick) {
   for (const [x, y] of [w1, w2]) { g.beginPath(); g.moveTo(x, Math.min(150, y - 20)); g.lineTo(x, y); g.stroke(); }
   // rope: up from the bucket handle, over both wheels, down to the gate
   const hx = bx + bw / 2, hy = by - bh - 14, tx = gx + gw / 2;
-  g.strokeStyle = '#6b4f30'; g.lineWidth = 4; g.beginPath();
-  g.moveTo(hx, hy); g.lineTo(w1[0] + (hx < w1[0] ? -9 : 9) * 0, w1[1] - 11); g.lineTo(w2[0], w2[1] - 11); g.lineTo(tx, gy); g.stroke();
+  // a thick hemp rope, dark edge then light core, with twist marks that travel along it as it runs
+  const rope = () => { g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, w1[1] - 13); g.lineTo(w2[0] + (tx - w2[0]), w2[1] - 13); g.lineTo(tx, gy); };
+  g.lineCap = 'round'; g.strokeStyle = '#3b2a18'; g.lineWidth = 8; rope(); g.stroke();
+  g.strokeStyle = '#c9a66b'; g.lineWidth = 5; rope(); g.stroke();
+  g.strokeStyle = 'rgba(90,60,30,.7)'; g.lineWidth = 5; g.setLineDash([3, 7]); g.lineDashOffset = -s * C; rope(); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
   for (const [x, y] of [w1, w2]) {
     g.fillStyle = '#3a332e'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill();
     g.strokeStyle = '#8a7a66'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke();
-    for (let a = 0; a < 6; a++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9 * Math.cos(a + tick * 0 + k * 3), y + 9 * Math.sin(a + k * 3)); g.stroke(); }
+    for (let a = 0; a < 6; a++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9 * Math.cos(a + turn), y + 9 * Math.sin(a + turn)); g.stroke(); }
     g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
   }
   // the bucket: a zinc pail with a wire handle
@@ -545,6 +556,22 @@ function drawPush(g, u, tick, w) {
   // a little dial on the plate shows how close it is to pushing
   g.fillStyle = '#fbf3dc'; g.beginPath(); g.arc(px, py + 18, 9, 0, 7); g.fill(); g.strokeStyle = '#5e4212'; g.lineWidth = 2; g.stroke();
   g.strokeStyle = '#a8321f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py + 18); const a = Math.PI * (.75 + 1.5 * f); g.lineTo(px + Math.cos(a) * 7, py + 18 + Math.sin(a) * 7); g.stroke();
+}
+
+/* A galvanised bin standing over a glasshouse drain: drawn in front of the matter so what falls in vanishes. */
+function drawBins(g, level) {
+  for (const p of level.pieces) {
+    if (p.type !== 'drain') continue;
+    const bh = G.binHeight(level, p); if (!bh) continue;
+    const x0 = (p.x - 2) * C, x1 = (p.x + p.w + 2) * C, top = (FLOOR - bh) * C, bot = FLOOR * C, ins = 4;
+    g.fillStyle = 'rgba(30,24,18,.25)'; g.beginPath(); g.ellipse((x0 + x1) / 2, bot + 2, (x1 - x0) / 2, 5, 0, 0, 7); g.fill();
+    g.fillStyle = lin(g, x0, 0, x1, 0, [[0, '#7d827f'], [.3, '#c9ccc8'], [.55, '#e2e4e0'], [1, '#6f7471']]);
+    g.beginPath(); g.moveTo(x0, top + 6); g.lineTo(x1, top + 6); g.lineTo(x1 - ins, bot); g.lineTo(x0 + ins, bot); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(70,74,72,.55)'; g.lineWidth = 2;
+    for (const f of [.35, .7]) { const y = top + 6 + (bot - top - 6) * f, d = ins * f; g.beginPath(); g.moveTo(x0 + d, y); g.lineTo(x1 - d, y); g.stroke(); }
+    g.fillStyle = lin(g, 0, top, 0, top + 8, [[0, '#eef0ec'], [1, '#8d928f']]); rr(g, x0 - 3, top, x1 - x0 + 6, 8, 3); g.fill();
+    g.strokeStyle = '#5c605e'; g.lineWidth = 1.5; rr(g, x0 - 3, top, x1 - x0 + 6, 8, 3); g.stroke();
+  }
 }
 
 function drawFlap(g, f, hover, now) {
@@ -928,5 +955,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

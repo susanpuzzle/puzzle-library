@@ -1,4 +1,4 @@
-L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, well: 118, rich: 200,
+L.push(big({ solution: '2431', name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, well: 118, rich: 200,
   tip: 'Rich compost, please. No grit.',
   spine: 230,
   pieces: [

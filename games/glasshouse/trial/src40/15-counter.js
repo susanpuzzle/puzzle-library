@@ -1,4 +1,4 @@
-L.push(big({ name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 160, well: 220, best: 250,
+L.push(big({ solution: '312', name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 160, well: 220, best: 250,
   tip: 'Plant food.',
   spine: 240,
   pieces: [

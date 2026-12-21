@@ -1,4 +1,4 @@
-L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and shuts as often as you like.', need: 300, well: 620, feed: 390,
+L.push({ solution: '1A23', name: 'Open and shut', tip: 'The wooden flap above the plant opens and shuts as often as you like.', need: 300, well: 620, feed: 437,
   pieces: [
     { type: 'shelf', x: 8, y: 36, w: 38 },
     { type: 'bucket', id: 'k', x: 26, y: 36, dir: 1, mat: 'STONE', amount: 600 },
@@ -10,6 +10,7 @@ L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and 
     { type: 'bottle', id: 's', x: 112, y: 50, dir: -1, mat: 'FOOD', amount: 0, carry: true },
     { type: 'pin', id: '3', holds: 's', x: 124, y: 42 },
     { type: 'gutter', x1: 30, y1: 72, x2: 120, y2: 91, cap: true },
+    { type: 'plate', x: 24, y: 62, w: 6, h: 12 },
     { type: 'tray', x: 120, y: 92, w: 28, h: 22 },
     { type: 'gutter', x1: 148, y1: 94, x2: 200, y2: 104, cap: false },
     { type: 'flap', id: 'A', x: 200, y: 105, w: 18 },

@@ -1,4 +1,4 @@
-L.push({ name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520, best: 590,
+L.push({ solution: '3214', name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520, best: 590,
   tip: 'Plant food. Grit soaks up feed and spoils the jar.',
   spine: 250,
   pieces: [

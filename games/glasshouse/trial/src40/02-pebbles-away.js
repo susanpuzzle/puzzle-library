@@ -1,4 +1,4 @@
-L.push({ name: 'Your own plant food', tip: 'Your plant food is in the green bottle. Every drop counts.', need: 200, well: 400, feed: 420,
+L.push({ solution: '231', name: 'Your own plant food', tip: 'Your plant food is in the green bottle. Every drop counts.', need: 200, well: 400, feed: 420,
   pieces: [
     { type: 'shelf', x: 40, y: 44, w: 36 },
     { type: 'bottle', id: 's', x: 60, y: 44, dir: 1, mat: 'FOOD', amount: 0, carry: true },

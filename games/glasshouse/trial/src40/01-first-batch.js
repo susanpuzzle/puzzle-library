@@ -1,4 +1,4 @@
-L.push({ name: 'First batch', kind: 'machine', makes: 'FOOD', need: 300, well: 440, best: 520,
+L.push({ solution: '123', name: 'First batch', kind: 'machine', makes: 'FOOD', need: 300, well: 440, best: 520,
   tip: 'Pull the brass pins to make plant food. Neat feed must never reach the jar.',
   spine: 160,
   pieces: [

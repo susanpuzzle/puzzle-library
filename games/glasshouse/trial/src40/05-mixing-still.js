@@ -1,4 +1,4 @@
-L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
+L.push({ solution: '214', name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
   tip: 'Plant food again. Keep the grit out of the jar.',
   spine: 148,
   pieces: [

@@ -25,7 +25,7 @@ const big = (lv, k, ox, oy) => {
   }
   return lv;
 };
-L.push({ name: 'First batch', kind: 'machine', makes: 'FOOD', need: 300, well: 440, best: 520,
+L.push({ solution: '123', name: 'First batch', kind: 'machine', makes: 'FOOD', need: 300, well: 440, best: 520,
   tip: 'Pull the brass pins to make plant food. Neat feed must never reach the jar.',
   spine: 160,
   pieces: [
@@ -54,7 +54,7 @@ L.push({ name: 'First batch', kind: 'machine', makes: 'FOOD', need: 300, well: 4
     { type: 'pin', id: '3', x: 146, y: 172, len: 28 },
     { type: 'jar', x: 136, y: 182, w: 48, h: 30 },
   ] });
-L.push({ name: 'Your own plant food', tip: 'Your plant food is in the green bottle. Every drop counts.', need: 200, well: 400, feed: 420,
+L.push({ solution: '231', name: 'Your own plant food', tip: 'Your plant food is in the green bottle. Every drop counts.', need: 200, well: 400, feed: 420,
   pieces: [
     { type: 'shelf', x: 40, y: 44, w: 36 },
     { type: 'bottle', id: 's', x: 60, y: 44, dir: 1, mat: 'FOOD', amount: 0, carry: true },
@@ -71,7 +71,7 @@ L.push({ name: 'Your own plant food', tip: 'Your plant food is in the green bott
     { type: 'table', x: 250, y: 170, w: 60 },
     { type: 'flowerpot', x: 268, y: 170, r: 8, h: 14 },
   ] });
-L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 80, well: 105, rich: 200,
+L.push(big({ solution: '123', name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 80, well: 105, rich: 200,
   tip: 'Make compost. Neat feed burns compost to ash, but compost soaked in plant food is rich.',
   spine: 70,
   pieces: [
@@ -83,9 +83,9 @@ L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 80,
     { type: 'gauge', x: 110, y: 150, r: 8 },
     { type: 'plate', x: 148, y: 14, w: 4, h: 86 },
     { type: 'plate', x: 200, y: 14, w: 4, h: 56 },
-    { type: 'fill', mat: 'WATER', x: 152, y: 28, w: 48, h: 10 },
+    { type: 'fill', mat: 'WATER', x: 152, y: 31, w: 48, h: 7 },
     { type: 'pin', id: '1', x: 152, y: 40, len: 48 },
-    { type: 'fill', mat: 'FEED', x: 152, y: 48, w: 48, h: 6 },
+    { type: 'fill', mat: 'FEED', x: 152, y: 50, w: 48, h: 4 },
     { type: 'pin', id: '2', x: 152, y: 56, len: 48 },
     { type: 'fill', mat: 'COMPOST', x: 152, y: 84, w: 48, h: 10 },
     { type: 'pin', id: '3', x: 152, y: 96, len: 48 },
@@ -96,7 +96,7 @@ L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 80,
     { type: 'drain', x: 204, w: 18 },
     { type: 'jar', x: 128, y: 182, w: 76, h: 30 },
   ] }, 1.45, 176, 14));
-L.push({ name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
+L.push({ solution: '123', name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
   pieces: [
     { type: 'shelf', x: 14, y: 60, w: 50 },
     { type: 'tray', x: 30, y: 38, w: 60, h: 22, hole: [40, 8] },
@@ -114,7 +114,7 @@ L.push({ name: 'Your own compost', tip: 'Water drops through the holes in the gu
     { type: 'pin', id: '3', holds: 's', x: 140, y: 32 },
     { type: 'plant', x: 174, y: 212 },
   ] });
-L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
+L.push({ solution: '214', name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
   tip: 'Plant food again. Keep the grit out of the jar.',
   spine: 148,
   pieces: [
@@ -148,7 +148,7 @@ L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, we
     { type: 'pin', id: '4', x: 138, y: 172, len: 24 },
     { type: 'jar', x: 128, y: 182, w: 44, h: 30 },
   ] });
-L.push({ name: 'Under the grating', tip: 'A grating holds pebbles back, but plant food that soaks through pebbles is only water after.', need: 300, well: 700, feed: 495,
+L.push({ solution: '12', name: 'Under the grating', tip: 'A grating holds pebbles back, but plant food that soaks through pebbles is only water after.', need: 300, well: 700, feed: 495,
   pieces: [
     { type: 'shelf', x: 30, y: 60, w: 36 },
     { type: 'bottle', id: 's', x: 46, y: 60, dir: 1, mat: 'FOOD', amount: 0, carry: true },
@@ -165,10 +165,10 @@ L.push({ name: 'Under the grating', tip: 'A grating holds pebbles back, but plan
     // the grating over the plant
     { type: 'tray', x: 168, y: 114, w: 64, h: 12, hole: [2, 60] },
     { type: 'grate', x: 170, y: 124, w: 60 },
-    { type: 'funnel', x: 200, y: 130, top: 34, neck: 5, h: 12 },
+    { type: 'funnel', x: 200, y: 130, top: 62, neck: 5, h: 12 },
     { type: 'plant', x: 200, y: 212 },
   ] });
-L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, well: 118, rich: 200,
+L.push(big({ solution: '2431', name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, well: 118, rich: 200,
   tip: 'Rich compost, please. No grit.',
   spine: 230,
   pieces: [
@@ -197,7 +197,7 @@ L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 95, we
     { type: 'plate', x: 106, y: 102, w: 4, h: 74 },
     { type: 'jar', x: 110, y: 182, w: 48, h: 30 },
   ] }, 1.45, 160, 20));
-L.push({ name: 'The pebble pot', tip: 'Water seeps through a pot of pebbles. Compost and plant food stay behind in it.', need: 260, well: 440, feed: 224,
+L.push({ solution: '2134', name: 'The pebble pot', tip: 'Water seeps through a pot of pebbles. Compost and plant food stay behind in it.', need: 260, well: 440, feed: 224,
   pieces: [
     { type: 'shelf', x: 14, y: 62, w: 34 },
     { type: 'tray', x: 26, y: 40, w: 52, h: 22, hole: [22, 8] },
@@ -208,19 +208,20 @@ L.push({ name: 'The pebble pot', tip: 'Water seeps through a pot of pebbles. Com
     { type: 'plate', x: 12, y: 62, w: 4, h: 10 },
     { type: 'pin', id: '2', x: 152, y: 86, len: 16 },
     { type: 'gutter', x1: 168, y1: 88, x2: 184, y2: 91, cap: false },
+    { type: 'plate', x: 168, y: 78, w: 2, h: 10 },
     { type: 'pin', id: '3', x: 184, y: 91, len: 12 },
     { type: 'gutter', x1: 196, y1: 93, x2: 292, y2: 106, cap: false },
     { type: 'drain', x: 288, w: 26 },
     { type: 'post', x: 90, y: 80, w: 5, h: 132 },
     { type: 'post', x: 250, y: 102, w: 5, h: 110 },
     { type: 'funnel', x: 160, y: 96, top: 14, neck: 5, h: 10 },
-    { type: 'flowerpot', x: 160, y: 134, r: 10, h: 24, fill: 'STONE', fillH: 11 },
+    { type: 'flowerpot', x: 160, y: 134, r: 10, h: 24, fill: 'STONE', fillH: 11, hole: 9 },
     { type: 'shelf', x: 196, y: 50, w: 44 },
     { type: 'sack', id: 's', x: 206, y: 50, dir: -1, mat: 'COMPOST', amount: 0, carry: true },
     { type: 'pin', id: '4', holds: 's', x: 228, y: 42 },
     { type: 'plant', x: 174, y: 212 },
   ] });
-L.push({ name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520, best: 590,
+L.push({ solution: '3214', name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520, best: 590,
   tip: 'Plant food. Grit soaks up feed and spoils the jar.',
   spine: 250,
   pieces: [
@@ -246,7 +247,7 @@ L.push({ name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520
     { type: 'pin', id: '4', x: 146, y: 172, len: 28 },
     { type: 'jar', x: 136, y: 182, w: 48, h: 30 },
   ] });
-L.push({ name: 'The grit box', tip: 'Water and plant food both go through the box above the plant.', need: 250, well: 700, feed: 495,
+L.push({ solution: '2341', name: 'The grit box', tip: 'Water and plant food both go through the box above the plant.', need: 250, well: 700, feed: 495,
   pieces: [
     { type: 'shelf', x: 10, y: 22, w: 40 },
     { type: 'can', id: 'c', x: 28, y: 22, dir: 1, mat: 'WATER', amount: 340 },
@@ -262,40 +263,42 @@ L.push({ name: 'The grit box', tip: 'Water and plant food both go through the bo
     { type: 'fill', mat: 'STONE', x: 180, y: 106, w: 58, h: 13 },
     { type: 'pin', id: '3', x1: 180, y1: 120, x2: 237, y2: 132 },
     { type: 'pin', id: '2', x: 238, y: 114, len: 20, vertical: true, end: -1 },
-    { type: 'chute', x1: 242, y1: 138, x2: 304, y2: 152 },
+    { type: 'plate', x: 238, y: 134, w: 4, h: 5 },
+    { type: 'chute', x1: 240, y1: 137, x2: 304, y2: 152 },
     { type: 'drain', x: 298, w: 16 },
     { type: 'funnel', x: 209, y: 142, top: 26, neck: 6, h: 14 },
     { type: 'plant', x: 209, y: 212 },
   ] });
-L.push({ name: 'The measuring cup', kind: 'machine', makes: 'FOOD', need: 360, well: 410, best: 450,
-  tip: 'Plant food. Too much feed for the water spoils the jar. The wooden flap opens and shuts.',
-  spine: 230,
+L.push({ solution: '1A23', name: 'The measuring cup', kind: 'machine', makes: 'FOOD', need: 380, well: 460, best: 510,
+  tip: 'Plant food. There is more feed than the water can take, and neat feed spoils the jar. The wooden flap opens and shuts.',
+  spine: 250,
   pieces: [
-    { type: 'chamber', x: 36, y: 6, w: 70, h: 26, label: 'Water' },
-    { type: 'chamber', x: 36, y: 32, w: 70, h: 26, label: 'Feed' },
+    { type: 'chamber', x: 36, y: 18, w: 70, h: 40, label: 'Feed' },
     { type: 'chamber', x: 36, y: 60, w: 70, h: 46, label: 'Measure' },
     { type: 'chamber', x: 36, y: 108, w: 70, h: 68, label: 'Mixing' },
-    { type: 'pipe', pts: [[230, 40], [170, 40], [170, 70], [150, 70]] },
-    { type: 'pipe', pts: [[230, 150], [140, 150], [140, 130], [104, 130]] },
-    { type: 'gauge', x: 124, y: 26, r: 8 },
-    { type: 'gauge', x: 280, y: 60, r: 11, kind: 'clock' },
-    { type: 'gauge', x: 126, y: 170, r: 9 },
-    { type: 'plate', x: 38, y: 14, w: 4, h: 162 },
-    { type: 'plate', x: 100, y: 14, w: 4, h: 44 },
-    { type: 'fill', mat: 'WATER', x: 42, y: 22, w: 58, h: 6 },
-    { type: 'pin', id: '2', x: 42, y: 30, len: 58 },
-    { type: 'fill', mat: 'FEED', x: 42, y: 46, w: 58, h: 8 },
+    { type: 'chamber', x: 128, y: 40, w: 66, h: 62, label: 'Water' },
+    { type: 'pipe', pts: [[250, 140], [214, 140], [214, 160], [106, 160]] },
+    { type: 'gauge', x: 222, y: 60, r: 10 },
+    { type: 'plate', x: 38, y: 34, w: 4, h: 24 }, { type: 'plate', x: 100, y: 34, w: 4, h: 72 },
+    { type: 'fill', mat: 'FEED', x: 42, y: 43, w: 58, h: 11 },
     { type: 'pin', id: '1', x: 42, y: 56, len: 58 },
-    // the measuring cup: its right wall is low, so anything over the brim runs off onto the shelf
-    { type: 'plate', x: 100, y: 100, w: 4, h: 76 },
+    // the measuring cup: its left wall is low, so anything over the brim runs off onto the shelf
+    { type: 'plate', x: 38, y: 100, w: 4, h: 76 },
     { type: 'flap', id: 'A', x: 42, y: 104, w: 58 },
-    { type: 'plate', x: 104, y: 104, w: 44, h: 4 }, { type: 'plate', x: 144, y: 92, w: 4, h: 12 },
+    { type: 'chute', x1: 40, y1: 104, x2: 8, y2: 114 },
+    { type: 'drain', x: 2, w: 30 },
+    // the water tank beside it pours down a chute into the mixing chamber
+    { type: 'plate', x: 130, y: 64, w: 4, h: 38 }, { type: 'plate', x: 190, y: 64, w: 4, h: 38 },
+    { type: 'fill', mat: 'WATER', x: 134, y: 89, w: 56, h: 9 },
+    { type: 'pin', id: '2', x: 134, y: 100, len: 56 },
+    { type: 'chute', x1: 198, y1: 106, x2: 94, y2: 124 },
+    { type: 'plate', x: 196, y: 98, w: 6, h: 8 },
+    { type: 'plate', x: 100, y: 128, w: 4, h: 48 },
     { type: 'plate', x: 38, y: 172, w: 18, h: 4 }, { type: 'plate', x: 84, y: 172, w: 20, h: 4 },
     { type: 'pin', id: '3', x: 56, y: 172, len: 28 },
     { type: 'jar', x: 46, y: 182, w: 48, h: 30 },
-    { type: 'drain', x: 150, w: 40 },
   ] });
-L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and shuts as often as you like.', need: 300, well: 620, feed: 390,
+L.push({ solution: '1A23', name: 'Open and shut', tip: 'The wooden flap above the plant opens and shuts as often as you like.', need: 300, well: 620, feed: 437,
   pieces: [
     { type: 'shelf', x: 8, y: 36, w: 38 },
     { type: 'bucket', id: 'k', x: 26, y: 36, dir: 1, mat: 'STONE', amount: 600 },
@@ -307,6 +310,7 @@ L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and 
     { type: 'bottle', id: 's', x: 112, y: 50, dir: -1, mat: 'FOOD', amount: 0, carry: true },
     { type: 'pin', id: '3', holds: 's', x: 124, y: 42 },
     { type: 'gutter', x1: 30, y1: 72, x2: 120, y2: 91, cap: true },
+    { type: 'plate', x: 24, y: 62, w: 6, h: 12 },
     { type: 'tray', x: 120, y: 92, w: 28, h: 22 },
     { type: 'gutter', x1: 148, y1: 94, x2: 200, y2: 104, cap: false },
     { type: 'flap', id: 'A', x: 200, y: 105, w: 18 },
@@ -318,8 +322,8 @@ L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and 
     { type: 'post', x: 260, y: 116, w: 5, h: 96 },
     { type: 'plant', x: 209, y: 212 },
   ] });
-L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, well: 150, rich: 270,
-  tip: 'Rich compost. The oak wall slides aside when enough stones weigh down its brass plate.',
+L.push({ solution: '2341', name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, well: 150, rich: 270,
+  tip: 'Rich compost. The oak floor slides aside when enough stones weigh down its brass plate.',
   spine: 60,
   pieces: [
     { type: 'chamber', x: 78, y: 0, w: 56, h: 32, label: 'Water' },
@@ -332,36 +336,35 @@ L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, 
     { type: 'gauge', x: 220, y: 160, r: 9, kind: 'clock' },
     // water and feed tanks pour down chutes into the mixing chamber
     { type: 'plate', x: 80, y: 6, w: 4, h: 24 }, { type: 'plate', x: 128, y: 6, w: 4, h: 24 },
-    { type: 'fill', mat: 'WATER', x: 84, y: 20, w: 44, h: 8 },
+    { type: 'fill', mat: 'WATER', x: 84, y: 17, w: 44, h: 11 },
     { type: 'pin', id: '2', x: 84, y: 30, len: 44 },
-    { type: 'chute', x1: 76, y1: 36, x2: 162, y2: 46 },
+    { type: 'chute', x1: 76, y1: 34, x2: 158, y2: 49 },
     { type: 'plate', x: 68, y: 28, w: 8, h: 10 },
     { type: 'plate', x: 224, y: 6, w: 4, h: 24 }, { type: 'plate', x: 272, y: 6, w: 4, h: 24 },
     { type: 'fill', mat: 'FEED', x: 228, y: 24, w: 44, h: 4 },
     { type: 'pin', id: '3', x: 228, y: 30, len: 44 },
-    { type: 'chute', x1: 280, y1: 36, x2: 194, y2: 46 },
+    { type: 'chute', x1: 280, y1: 34, x2: 198, y2: 49 },
     { type: 'plate', x: 280, y: 28, w: 8, h: 10 },
     // the mixing chamber over the compost
-    { type: 'plate', x: 148, y: 50, w: 4, h: 40 }, { type: 'plate', x: 204, y: 50, w: 4, h: 64 },
+    { type: 'plate', x: 148, y: 50, w: 4, h: 126 }, { type: 'plate', x: 204, y: 50, w: 4, h: 126 },
     { type: 'pin', id: '4', x: 152, y: 66, len: 52 },
-    // compost on a floor sloping down to the oak wall
-    { type: 'chute', x1: 206, y1: 112, x2: 150, y2: 104 },
-    { type: 'fill', mat: 'COMPOST', x: 152, y: 84, w: 52, h: 18 },
-    { type: 'push', id: 'W', wall: { x: 148, y: 90, w: 4, h: 18 }, pad: { x: 240, y: 150, w: 44, h: 12 }, need: 160, dir: -1 },
+    // compost on an oak floor that slides away when the stones weigh down its brass plate
+    { type: 'fill', mat: 'COMPOST', x: 152, y: 92, w: 52, h: 16 },
+    { type: 'push', id: 'W', wall: { x: 152, y: 108, w: 52, h: 4 }, pad: { x: 240, y: 150, w: 44, h: 12 }, need: 160, dir: -1 },
     // the shaft down to the jar
-    { type: 'plate', x: 108, y: 104, w: 4, h: 72 }, { type: 'plate', x: 148, y: 110, w: 4, h: 66 },
-    { type: 'jar', x: 104, y: 182, w: 52, h: 30 },
+    { type: 'jar', x: 144, y: 182, w: 68, h: 30 },
     // the stone hopper drops onto the plate
     { type: 'plate', x: 234, y: 84, w: 4, h: 30 }, { type: 'plate', x: 286, y: 84, w: 4, h: 30 },
     { type: 'fill', mat: 'STONE', x: 238, y: 96, w: 48, h: 14 },
     { type: 'pin', id: '1', x: 238, y: 112, len: 48 },
     { type: 'drain', x: 214, w: 102 },
   ] });
-L.push({ name: 'Tip it your way', tip: 'A seesaw tips when pebbles pile on its high end. Water and compost just run off it.', need: 240, well: 360, feed: 150,
+L.push({ solution: 'A1A23', name: 'Tip it your way', tip: 'A seesaw tips when pebbles pile on its high end. Water and compost just run off it.', need: 240, well: 360, feed: 285,
   pieces: [
     { type: 'seesaw', id: 'S', x: 180, y: 100, len: 44, tilt: 1, need: 24 },
     { type: 'drain', x: 218, w: 40 },
-    { type: 'gutter', x1: 140, y1: 118, x2: 92, y2: 125, cap: false },
+    { type: 'gutter', x1: 158, y1: 115, x2: 92, y2: 125, cap: false },
+    { type: 'plate', x: 158, y: 108, w: 2, h: 7 },
     { type: 'flap', id: 'A', x: 72, y: 127, w: 20, hinge: 'right' },
     { type: 'gutter', x1: 72, y1: 129, x2: 44, y2: 134, cap: false },
     { type: 'drain', x: 62, w: 44 },
@@ -372,14 +375,14 @@ L.push({ name: 'Tip it your way', tip: 'A seesaw tips when pebbles pile on its h
     { type: 'shelf', x: 138, y: 50, w: 28 },
     { type: 'bucket', id: 'k', x: 148, y: 50, dir: 1, mat: 'STONE', amount: 100 },
     { type: 'pin', id: '1', holds: 'k', x: 142, y: 42, side: -1 },
-    { type: 'shelf', x: 186, y: 40, w: 44 },
-    { type: 'can', id: 'c', x: 196, y: 40, dir: -1, mat: 'WATER', amount: 460 },
-    { type: 'pin', id: '2', holds: 'c', x: 222, y: 32 },
-    { type: 'shelf', x: 236, y: 66, w: 40 },
-    { type: 'sack', id: 's', x: 246, y: 66, dir: -1, mat: 'COMPOST', amount: 0, carry: true },
-    { type: 'pin', id: '3', holds: 's', x: 266, y: 58 },
+    { type: 'shelf', x: 230, y: 34, w: 50 },
+    { type: 'can', id: 'c', x: 242, y: 34, dir: -1, mat: 'WATER', amount: 460 },
+    { type: 'pin', id: '2', holds: 'c', x: 270, y: 26 },
+    { type: 'shelf', x: 200, y: 62, w: 40 },
+    { type: 'sack', id: 's', x: 212, y: 62, dir: -1, mat: 'COMPOST', amount: 0, carry: true },
+    { type: 'pin', id: '3', holds: 's', x: 232, y: 54 },
   ] });
-L.push(big({ name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 160, well: 220, best: 250,
+L.push(big({ solution: '312', name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 160, well: 220, best: 250,
   tip: 'Plant food.',
   spine: 240,
   pieces: [
@@ -408,16 +411,16 @@ L.push(big({ name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 160, w
     { type: 'plate', x: 98, y: 94, w: 4, h: 34 },
     { type: 'jar', x: 104, y: 182, w: 46, h: 30 },
   ] }, 1.5, 105, 16));
-L.push({ name: 'Rope and tank', tip: 'The pulley, the seesaw and the grating all matter.', need: 240, well: 700, feed: 480,
+L.push({ solution: '1423', name: 'Rope and tank', tip: 'The pulley, the seesaw and the grating all matter.', need: 240, well: 700, feed: 480,
   pieces: [
     { type: 'seesaw', id: 'S', x: 150, y: 110, len: 40, tilt: -1, need: 24 },
-    { type: 'pulley', id: 'P', bucket: { x: 96, y: 150, w: 28, h: 14 }, gate: { x: 238, y: 56, w: 3, h: 22 }, need: 180, drop: 14 },
-    { type: 'wall', x: 238, y: 78, w: 52, h: 2 },
+    { type: 'pulley', id: 'P', bucket: { x: 96, y: 150, w: 28, h: 14 }, gate: { x: 238, y: 46, w: 3, h: 32 }, need: 180, drop: 14 },
+    { type: 'chute', x1: 290, y1: 74, x2: 238, y2: 79 },
     { type: 'wall', x: 288, y: 52, w: 2, h: 26 },
     { type: 'shelf', x: 282, y: 42, w: 34 },
     { type: 'bottle', id: 's', x: 290, y: 42, dir: -1, mat: 'FOOD', amount: 0, carry: true },
     { type: 'pin', id: '4', holds: 's', x: 308, y: 34, side: 1 },
-    { type: 'gutter', x1: 236, y1: 84, x2: 214, y2: 114, cap: false },
+    { type: 'gutter', x1: 244, y1: 82, x2: 214, y2: 114, cap: false },
     { type: 'tray', x: 176, y: 128, w: 44, h: 10, hole: [2, 40] },
     { type: 'grate', x: 178, y: 136, w: 40 },
     { type: 'funnel', x: 198, y: 140, top: 20, neck: 5, h: 12 },

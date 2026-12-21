@@ -81,14 +81,14 @@ const Pieces = {
   wall: p => Shapes.rect(p.x, p.y, p.w, p.h),
   stake: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, 1),
   spade: p => [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.line(p.x2, p.y2, p.x2 + (p.blade || 14) * Math.sign(p.x2 - p.x1 || 1), p.y2 + Math.round((p.blade || 14) * (p.y2 - p.y1) / Math.max(1, Math.abs(p.x2 - p.x1))), 3)],
-  flowerpot: p => Shapes.pot(p.x, p.y, p.r || 9, p.h || 16).wall.filter(([x, y]) => !(y === p.y && Math.abs(x - p.x) <= 1))
+  flowerpot: p => Shapes.pot(p.x, p.y, p.r || 9, p.h || 16).wall.filter(([x, y]) => !(y === p.y && Math.abs(x - p.x) <= ((p.hole || 3) >> 1)))
 };
 // Pieces that are a mesh: liquids pass, pebbles and compost don't.
 const Mesh = {
   netting: p => Shapes.rect(p.x, p.y, p.w, p.h || 2),
   fork: p => Shapes.rect(p.x, p.y, p.w, 2),
   grate: p => Shapes.rect(p.x, p.y, p.w, 2),
-  flowerpot: p => Shapes.rect(p.x - 1, p.y, 3, 1),   // the drainage hole
+  flowerpot: p => Shapes.rect(p.x - ((p.hole || 3) >> 1), p.y, p.hole || 3, 1),   // the drainage hole
   gutter: p => p.sieve ? Shapes.line(p.x1, p.y1, p.x2, p.y2, 2).filter(([x]) => x >= p.sieve[0] && x < p.sieve[1]) : []   // a perforated stretch
 };
 
@@ -107,7 +107,12 @@ function World(level) {
   put(Shapes.rect(0, 0, 2, H), M.SOLID); put(Shapes.rect(W - 2, 0, 2, H), M.SOLID);
   let pot = null;
   for (const p of level.pieces) {
-    if (p.type === 'drain') { put(Shapes.rect(p.x, FLOOR, p.w, H - FLOOR), M.EMPTY); for (const [x, y] of Shapes.rect(p.x, FLOOR, p.w, 1)) this.net[y * W + x] = 1; }
+    if (p.type === 'drain') {
+      // in the glasshouse a drain has a zinc bin over it, so whatever goes down it, pebbles too, drops neatly out of sight
+      const bh = binHeight(level, p);
+      put(Shapes.rect(p.x, FLOOR, p.w, H - FLOOR), M.EMPTY); if (!bh) for (const [x, y] of Shapes.rect(p.x, FLOOR, p.w, 1)) this.net[y * W + x] = 1;
+      if (bh) { put(Shapes.rect(p.x - 2, FLOOR - bh, 2, bh), M.SOLID); put(Shapes.rect(p.x + p.w, FLOOR - bh, 2, bh), M.SOLID); }
+    }
     else if (p.type === 'plant') pot = p;
     else if (Pieces[p.type]) put(Pieces[p.type](p), M.SOLID);
     if (Mesh[p.type]) for (const [x, y] of Mesh[p.type](p)) { this.net[y * W + x] = 1; if (this.t[y * W + x] === M.SOLID && p.type !== 'flowerpot') this.t[y * W + x] = M.EMPTY; }
@@ -118,7 +123,7 @@ function World(level) {
     if (!j) throw new Error('Machine level "' + level.name + '" has no jar');
     this.jar = { ...j, cells: Shapes.rect(j.x + 2, j.y - 6, j.w - 4, j.h - 2 + 6).map(([x, y]) => y * W + x), neat: 0 };
     this.jarMask = new Uint8Array(W * H); for (const i of this.jar.cells) this.jarMask[i] = 1;
-    this.mouth = []; this.leaf = [];
+    this.mouth = []; this.leaf = []; this.saucer = [];
   } else if (!pot) throw new Error('Level "' + level.name + '" has no plant');
   if (pot) {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
     const r = pot.r || 18, h = pot.h || 28, shape = Shapes.pot(pot.x, pot.y, r, h);
@@ -131,6 +136,13 @@ function World(level) {
     for (let y = top; y < pot.y - h - 1; y++) {
       const s = Math.round(spread * Math.sin(Math.PI * Math.min(1, (y - top) / tall * 1.15)) + 2);
       for (let x = pot.x - s; x <= pot.x + s; x++) this.leaf.push(y * W + x);
+    }
+    // a saucer under the pot: whatever splashes off the rim is caught and soaks up into the pot
+    this.saucer = [];
+    if (pot.y === FLOOR && pot.saucer !== 0) {
+      const sr = r + 5;
+      put([[pot.x - sr - 1, FLOOR - 1], [pot.x - sr - 1, FLOOR - 2], [pot.x - sr - 1, FLOOR - 3], [pot.x + sr, FLOOR - 1], [pot.x + sr, FLOOR - 2], [pot.x + sr, FLOOR - 3]], M.SOLID);
+      for (let y = FLOOR - 3; y < FLOOR; y++) for (let x = pot.x - sr; x < pot.x + sr; x++) if (this.t[y * W + x] === M.EMPTY) this.saucer.push(y * W + x);
     }
     Object.assign(this.plant, { x: pot.x, y: pot.y, r, h, tall, spread });
   }
@@ -206,6 +218,8 @@ World.prototype.toggle = function (id) {
   f.open = false; for (const i of f.cells) this.t[i] = M.FLAP; this.quiet = 0; return true;
 };
 
+const PULLEY_PACE = 40;   // about two and a half seconds for the whole drop   // ticks for each cell the bucket sinks
+const binHeight = (level, p) => level.kind === 'machine' || p.bin === 0 ? 0 : (p.bin || 16);
 const weightOf = m => m === M.STONE ? 3 : (m >= 5 ? 1 : 0);   // pebbles are heavy
 
 // A seesaw's plank: a sloping line through the pivot, low at the end given by tilt (-1 left, 1 right).
@@ -253,22 +267,28 @@ World.prototype.machines = function () {
     for (let y = u.wall.y; y < u.wall.y + u.wall.h; y++) for (let x = u.wall.x; x < u.wall.x + u.wall.w; x++) if (this.t[y * W + x] === M.PIN) this.t[y * W + x] = M.EMPTY;
   }
   for (const u of this.pulleys) {
-    if (u.done) continue;
-    const b = u.bucket; let w = 0;
-    for (let y = b.y - b.h; y < b.y - 2; y++) for (let x = b.x + 2; x < b.x + b.w - 2; x++) w += weightOf(this.t[y * W + x]);
-    if (w < u.need) continue;
-    u.done = true; u.at = this.tick; act++;
-    for (let y = u.gate.y; y < u.gate.y + u.gate.h; y++) for (let x = u.gate.x; x < u.gate.x + u.gate.w; x++) if (this.t[y * W + x] === M.PIN) this.t[y * W + x] = M.EMPTY;
-    // the bucket and everything in it sinks
+    const b = u.bucket;
+    if (!u.done) {
+      let w = 0;
+      for (let y = b.y - b.h; y < b.y - 2; y++) for (let x = b.x + 2; x < b.x + b.w - 2; x++) w += weightOf(this.t[y * W + x]);
+      if (w < u.need) continue;
+      u.done = true; u.at = this.tick; u.sunk = 0; u.pace = PULLEY_PACE; act++;
+    }
+    // the bucket sinks one cell at a time and the gate rises with it, so the two are plainly linked
+    if (u.sunk >= u.drop || (this.tick - u.at) % PULLEY_PACE) { if (u.sunk < u.drop) act++; continue; }
+    u.sunk++; act++;
     const x0 = b.x, x1 = b.x + b.w, y0 = b.y - b.h - 30, y1 = b.y;
     for (let y = y1 - 1; y >= y0; y--) for (let x = x0; x < x1; x++) {
       const i = y * W + x, m = this.t[i];
       if (m === M.EMPTY || m === M.POT || m === M.PIN || m === M.FLAP) continue;
       if (m === M.SOLID && !(y >= b.y - b.h)) continue;   // only the bucket itself, not scenery above it
-      const j = i + u.drop * W;
+      const j = i + W;
       if (this.t[j] === M.EMPTY) { this.t[j] = m; this.tone[j] = this.tone[i]; this.t[i] = M.EMPTY; }
     }
-    b.y += u.drop;
+    b.y += 1;
+    // the gate: lift it by a share of its height each step, clearing its bottom rows
+    const g = u.gate, rows = Math.ceil((g.h + 1) * u.sunk / Math.min(u.drop, g.h + 1));
+    for (let y = g.y + g.h - rows; y < g.y + g.h; y++) for (let x = g.x; x < g.x + g.w; x++) if (y >= g.y && this.t[y * W + x] === M.PIN) this.t[y * W + x] = M.EMPTY;
   }
   return act;
 };
@@ -344,8 +364,10 @@ World.prototype.step = function () {
           for (let n = 1; n <= 40; n++) {
             const j = i + s * n, q = t[j];
             if (q === M.EMPTY) {
-              if (t[j + W] === M.EMPTY) { if (!best || n < Math.abs(best)) best = s * n; }
-              else if (!open && n > 1) open = s * n;
+              if (t[j + W] === M.EMPTY) { if (!best || n < Math.abs(best)) best = s * n; break; }
+              if (!open && n > 1) open = s * n;
+              // a lone drop on a bare step keeps looking along it, so it runs off instead of lingering
+              if (!liquid(t[i - W]) && !liquid(t[j + W]) && n < 8) continue;
               break;
             }
             if (!liquid(q)) break;
@@ -406,6 +428,11 @@ World.prototype.step = function () {
       else if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
       else if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
     }
+    if (!p.harm && this.saucer) for (const i of this.saucer) {
+      const m = t[i];
+      if (m === M.WATER) { p.water++; t[i] = M.EMPTY; act++; }
+      else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
+    }
     if (!p.harm) for (const i of this.leaf) {
       const m = t[i];
       if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
@@ -446,5 +473,5 @@ World.prototype.jarCount = function () {
   return { good, bad, water, food };
 };
 
-root.Glasshouse = { W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, weightOf };
+root.Glasshouse = { binHeight, W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, weightOf };
 })(typeof window !== 'undefined' ? window : globalThis);

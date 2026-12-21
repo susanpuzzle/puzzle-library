@@ -106,6 +106,7 @@ dialog .btn{color:var(--ink)}
   <div class="meter" title="Water the plant has taken in"><span id="glabel">Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
   <button class="btn gold" id="finish" hidden>Finish</button>
   <button class="btn" id="remake" hidden>Remake it</button>
+  <button class="btn" id="hint" title="Shows the next move. A level solved with a hint earns at most 2 leaves.">Hint</button>
   <button class="btn" id="restart">Restart</button>
   <button class="btn" id="levels">Levels</button>
 </div>
@@ -155,7 +156,7 @@ const totalLeaves = () => Object.values(save.best).reduce((a, b) => a + b, 0);
 function start(n) {
   save.level = n; store();
   const L = LEVELS[n - 1];
-  world = new World(L);
+  world = new World(L); world.done = [];
   window.world = world;   // handy for testing from the console
   scene = document.createElement('canvas'); scene.width = cv.width; scene.height = cv.height;
   const machine = L.kind === 'machine';
@@ -201,16 +202,33 @@ function itemAt(ev) {
     else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
     else nearSeg(p, p.x * C - (p.end < 0 ? 12 : 0), p.y * C + 4, (p.x + p.len) * C + (p.end > 0 ? 12 : 0), p.y * C + 4);
   }
-  for (const f of world.flaps) { nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4); if (!f.open) { const [kx, ky] = A.flapKnob(f); near(f, kx, ky); } }
+  for (const f of world.flaps) { nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4); if (!f.open) { const [kx, ky] = A.flapKnob(f); near(f, kx, ky); } else { const hx = (f.hinge === 'left' ? f.x : f.x + f.w) * C; nearSeg(f, hx, f.y * C + 4, hx, f.y * C + 4 + f.w * C); } }
   return best;
 }
 function act(it) {
   const now = performance.now();
-  if ('pulled' in it) { if (world.pull(it.id)) { it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next move.' : 'Watch where it all ends up.'); } }
-  else if (world.toggle(it.id)) it.at = now;
-  else say('Something is lying on the flap, so it won’t close.');
+  let ok = false;
+  if ('pulled' in it) { if (world.pull(it.id)) { ok = true; it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next move.' : 'Watch where it all ends up.'); } }
+  else if (world.toggle(it.id)) { ok = true; it.at = now; }
+  else say('Something is still falling through the opening, so the flap won’t close yet.');
+  if (ok) world.done.push(it.id);
+  if (ok && world.hintId === it.id) world.hintId = null;
   $('finish').hidden = true;
 }
+/* ---- hints: shown only when asked; a level solved with a hint earns at most 2 leaves ---- */
+function hint() {
+  if (!world || ended) return;
+  const sol = world.level.solution || '', done = world.done.join('');
+  if (!sol) return say('No hint for this one, sorry.');
+  if (sol.startsWith(done)) {
+    if (done.length >= sol.length) return say('You have made every move. Wait and watch it finish.');
+    const id = sol[done.length];
+    world.hintId = id; world.hinted = true;
+    const it = world.pins.find(p => p.id === id) || world.flaps.find(f => f.id === id);
+    say(`Hint: the glowing ${it && !('pulled' in it) ? 'flap' : it && it.holds ? 'lever' : 'pin'} is your next move. (With a hint, this level earns at most 2 leaves.)`);
+  } else say(`That route won’t give full marks. Press <strong>${world.machine ? 'Redo' : 'Restart'}</strong>, then ask for a hint again.`);
+}
+$('hint').addEventListener('click', hint);
 window.glasshouseAct = id => { const it = world.pins.find(p => p.id === id) || world.flaps.find(f => f.id === id); if (it) act(it); };
 cv.addEventListener('pointermove', ev => { if (!world) return; hover = ended ? null : itemAt(ev); cv.classList.toggle('over', !!hover); });
 cv.addEventListener('pointerleave', () => { hover = null; cv.classList.remove('over'); });
@@ -228,10 +246,11 @@ function frame(now) {
   for (const u of world.pushers) A.drawPush(ctx, u, world.tick, world);
   for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
   A.drawMatter(ctx, world, buf, bctx, sprites);
+  if (!world.machine) A.drawBins(ctx, world.level);
   if (world.machine) { A.drawGauges(ctx, world, Date.now()); A.drawJar(ctx, world); } else A.drawPlant(ctx, world, world.level, now);
   for (const s of world.seesaws) A.drawSeesaw(ctx, s, world.tick);
-  for (const f of world.flaps) A.drawFlap(ctx, f, hover === f, now);
-  for (const p of world.pins) A.drawPin(ctx, p, hover === p, now);
+  for (const f of world.flaps) A.drawFlap(ctx, f, hover === f || world.hintId === f.id && (now >> 9) % 2 === 0, now);
+  for (const p of world.pins) A.drawPin(ctx, p, hover === p || world.hintId === p.id && (now >> 9) % 2 === 0, now);
   const L = world.level, p = world.plant;
   const amount = world.machine ? world.jarCount().good : p.water;
   $('gfill').style.width = Math.min(100, amount / L.well * 75) + '%';
@@ -260,6 +279,7 @@ function frame(now) {
 function finish(why) {
   ended = true; hover = null; cv.classList.remove('over'); $('finish').hidden = true;
   const n = save.level, r = world.result();
+  const capped = world.hinted && r.leaves > 2; if (capped) r.leaves = 2;   // the price of a hint
   setTimeout(() => {
     if (why === 'saved' && world.machine) {
       save.made = save.made || {};
@@ -269,7 +289,7 @@ function finish(why) {
       store(); $('score').textContent = totalLeaves();
       const compost = world.level.makes === 'COMPOST', what = compost ? 'scoops of compost' : 'drops of plant food';
       $('wtitle').textContent = r.leaves === 3 ? (compost && world.level.rich ? 'Rich compost' : 'A full jar') : compost ? 'Compost made' : 'Plant food made';
-      $('wtext').textContent = `You made ${r.made} ${what}. That’s enough for the next glasshouse` + (r.leaves < 3 ? (compost && world.level.rich && r.leaves === 2 ? ', though soaking it in plant food would make it richer.' : ', and more would make it easier.') : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
+      $('wtext').textContent = `You made ${r.made} ${what}. That’s enough for the next glasshouse` + (capped ? '. You used a hint, so 2 leaves this time.' : r.leaves < 3 ? (compost && world.level.rich && r.leaves === 2 ? ', though soaking it in plant food would make it richer.' : ', and more would make it easier.') : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
       $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wnext').textContent = 'Take it to the glasshouse'; $('wagain').textContent = 'Make it again';
     } else if (why === 'spoiled') {
@@ -283,7 +303,7 @@ function finish(why) {
       save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
       store(); $('score').textContent = totalLeaves();
       $('wtitle').textContent = r.leaves === 3 ? 'In full flower' : 'Saved';
-      $('wtext').textContent = r.leaves === 3 ? 'Watered well and fed.' : r.leaves === 2 ? 'Watered well. Feed it for the flowers.' : 'It will live, but more water and some food would help it thrive.';
+      $('wtext').textContent = capped ? 'Watered well and fed. You used a hint, so 2 leaves this time.' : r.leaves === 3 ? 'Watered well and fed.' : r.leaves === 2 ? 'Watered well. Feed it for the flowers.' : 'It will live, but more water and some food would help it thrive.';
       $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wagain').textContent = 'Try again';
       if (n >= LEVELS.length) say('That’s every level so far. More are on the way.');

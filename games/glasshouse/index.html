@@ -244,6 +244,8 @@ function frame(now) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const u of world.pulleys) A.drawPulley(ctx, u, world.tick);
   for (const u of world.pushers) A.drawPush(ctx, u, world.tick, world);
+  for (const u of world.screws) A.drawScrew(ctx, u, world.tick);
+  for (const u of world.belts) A.drawBelt(ctx, u, world.tick);
   for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
   A.drawMatter(ctx, world, buf, bctx, sprites);
   if (!world.machine) A.drawBins(ctx, world.level);
@@ -271,6 +273,9 @@ function frame(now) {
       say(world.machine ? `The jar holds ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'}: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
         : `The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
     }
+  } else if (r.state === 'weedy' && world.settled() && !world.shownWeeds) {
+    world.shownWeeds = true;
+    say('Weeds are still growing here, and they would choke the plant. Clear them all with weedkiller.');
   } else if (!world.pinsLeft() && !world.flaps.length && !world.shownThirst) {
     world.shownThirst = true;
     say(world.machine ? `Only ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'} made, and the next glasshouse needs ${L.need}. Try <strong>Redo</strong>.` : 'The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
@@ -308,8 +313,8 @@ function finish(why) {
       $('wnext').hidden = n >= LEVELS.length; $('wagain').textContent = 'Try again';
       if (n >= LEVELS.length) say('That’s every level so far. More are on the way.');
     } else {
-      $('wtitle').textContent = why === 'crushed' ? 'Flattened' : 'Scorched';
-      $('wtext').textContent = why === 'crushed' ? 'Pebbles landed on the plant.' : 'Neat feed burns. Mix it with water first.';
+      $('wtitle').textContent = why === 'crushed' ? 'Flattened' : why === 'poisoned' ? 'Poisoned' : 'Scorched';
+      $('wtext').textContent = why === 'crushed' ? 'Pebbles landed on the plant.' : why === 'poisoned' ? 'Weedkiller kills any plant it touches, not just weeds.' : 'Neat feed burns. Mix it with water first.';
       $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Restart';
     }
     $('win').hidden = false;

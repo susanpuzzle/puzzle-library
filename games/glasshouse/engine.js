@@ -9,10 +9,11 @@
 'use strict';
 
 const W = 320, H = 220;
-const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9, ASH: 10 };
+const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9, ASH: 10, WEEDKILLER: 11, WEED: 12, WILT: 13 };
 const solid = m => m >= 1 && m <= 4;
-const liquid = m => m >= 5 && m <= 7;
-const grain = m => m >= 8;
+const liquid = m => (m >= 5 && m <= 7) || m === 11;   // water, neat feed, plant food, weedkiller
+const grain = m => m >= 8 && m <= 10;                  // pebbles, compost, ash
+const rooted = m => m >= 12;                           // weeds stay where they grow
 const FLOOR = H - 8;          // top of the stone floor
 const VESSELS = ['can', 'bottle', 'bucket', 'sack', 'jug'];
 /* How each vessel tips, in screen pixels before scaling: it rocks over its front foot (pivot) by ang radians,
@@ -100,7 +101,7 @@ function World(level) {
   this.mv = new Uint32Array(W * H);     // last tick a cell moved, so nothing moves twice
   this.rand = rng(level.seed || 11);
   this.tick = 0; this.quiet = 0; this.drained = 0;
-  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = []; this.pushers = [];
+  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = []; this.pushers = []; this.screws = []; this.belts = [];
   this.plant = { water: 0, fed: 0, harm: null };
   const put = (cells, m) => { for (const [x, y] of cells) if (x >= 0 && x < W && y >= 0 && y < H) this.t[y * W + x] = m; };
   put(Shapes.rect(0, FLOOR, W, H - FLOOR), M.SOLID);
@@ -174,6 +175,30 @@ function World(level) {
       put(Shapes.rect(u.wall.x, u.wall.y, u.wall.w, u.wall.h), M.PIN);
       put(Shapes.rect(u.pad.x, u.pad.y + u.pad.h, u.pad.w, 2), M.SOLID);   // the weighing plate
       this.pushers.push(u);
+    } else if (p.type === 'screw') {   // an Archimedes screw in a copper tube: lifts whatever reaches its intake while its weight runs down
+      const u = { id: p.id, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, r: p.r || 3, run: p.run || 900, rate: p.rate || 2, on: -1, tube: [], cap: p.cap || 80 };
+      u.len = Math.hypot(p.x2 - p.x1, p.y2 - p.y1); u.speed = p.speed || 0.6;   // cells a tick along the tube
+      // the tube is solid from just above its intake to just short of its outlet: things only get in at the foot
+      const ux = (p.x2 - p.x1) / u.len, uy = (p.y2 - p.y1) / u.len, nx = -uy, ny = ux, rr = u.r + 1;
+      for (let d = u.r + 1; d <= u.len - 2; d += 0.5) for (let k = -rr; k <= rr; k += 0.5)
+        put([[Math.round(p.x1 + ux * d + nx * k), Math.round(p.y1 + uy * d + ny * k)]], M.SOLID);
+      // the intake: a well at the foot of the tube, open at the sides and top, with a floor
+      u.intake = Shapes.rect(p.x1 - u.r, p.y1 - u.r, 2 * u.r + 1, u.r + 1).map(([x, y]) => y * W + x);
+      for (const i of u.intake) this.t[i] = M.EMPTY;
+      put(Shapes.rect(p.x1 - u.r - 1, p.y1 + 1, 2 * u.r + 3, 2), M.SOLID);
+      this.t[p.y2 * W + p.x2] = M.EMPTY;
+      this.screws.push(u);
+    } else if (p.type === 'belt') {   // a conveyor belt: carries what lies on it along while its weight runs down
+      const u = { id: p.id, x: p.x, y: p.y, w: p.w, dir: p.dir || 1, run: p.run || 900, pace: p.pace || 3, on: -1, moved: 0 };
+      put(Shapes.rect(p.x, p.y, p.w, 3), M.SOLID);
+      this.belts.push(u);
+    } else if (p.type === 'weeds') {   // a clump of weeds: they choke whatever they grow in until weedkiller clears them
+      // they grow from the top of the clump down to whatever they are rooted in
+      for (let x = p.x; x < p.x + p.w; x++) for (let y = p.y; y < p.y + p.h + 30; y++) {
+        const i = y * W + x; if (this.t[i] !== M.EMPTY) break;
+        if (y >= p.y + p.h && this.t[i + W] === M.EMPTY && y > p.y + p.h + 28) break;
+        this.t[i] = M.WEED;
+      }
     } else if (p.type === 'pulley') {   // a bucket on a rope over two wheels; when heavy enough it sinks and lifts a gate
       const b = p.bucket, g = p.gate;
       const u = { id: p.id, bucket: { ...b }, gate: { ...g }, need: p.need || 60, drop: p.drop || 12, done: false, at: 0,
@@ -194,6 +219,7 @@ function World(level) {
     p.side = v && v.x < p.x ? 1 : -1;
   }
   for (let i = 0; i < W * H; i++) this.tone[i] = (this.rand() * 255) | 0;
+  this.weeds = 0; for (let i = 0; i < W * H; i++) if (this.t[i] === M.WEED) this.weeds++;
   this.totalWater = 0;
   for (let i = 0; i < W * H; i++) if (this.t[i] === M.WATER) this.totalWater++;
   for (const v of this.vessels) if (v.mat === M.WATER) this.totalWater += v.left;
@@ -204,7 +230,10 @@ World.prototype.pull = function (id) {
   if (!p || p.pulled) return false;
   p.pulled = true;
   for (const i of p.cells) this.t[i] = M.EMPTY;
-  if (p.holds) for (const vid of [].concat(p.holds)) { const v = this.vessels.find(v => v.id === vid); if (v) v.tipped = this.tick; }
+  if (p.holds) for (const vid of [].concat(p.holds)) {
+    const v = this.vessels.find(v => v.id === vid); if (v) v.tipped = this.tick;
+    for (const u of this.screws.concat(this.belts)) if (u.id === vid && u.on < 0) u.on = this.tick;   // the brake is off: the weight starts to fall
+  }
   this.quiet = 0;
   return true;
 };
@@ -254,6 +283,42 @@ World.prototype.seesawLoad = function (s) {
 };
 World.prototype.machines = function () {
   let act = 0;
+  const t = this.t, tk = this.tick;
+  for (const u of this.screws) {
+    const running = u.on >= 0 && tk - u.on < u.run;
+    if (running) {
+      act++;
+      // scoop from the intake, lowest first
+      let got = 0;
+      for (let k = u.intake.length - 1; k >= 0 && got < u.rate && u.tube.length < u.cap; k--) {
+        const i = u.intake[k], m = t[i];
+        if (liquid(m) || grain(m)) { u.tube.push({ m, tone: this.tone[i], d: 0 }); t[i] = M.EMPTY; got++; }
+      }
+    }
+    // what is in the tube rides up the flights (only while the screw turns) and drops out of the top
+    if (running) for (const b of u.tube) b.d = Math.min(u.len, b.d + u.speed);
+    const o = u.y2 * W + u.x2;
+    for (let n = 0; n < 3 && u.tube.length && u.tube[0].d >= u.len; n++) {
+      const spot = [o, o + 1, o - 1].find(i => t[i] === M.EMPTY);
+      if (spot === undefined) break;
+      const b = u.tube.shift(); t[spot] = b.m; this.tone[spot] = b.tone; act++;
+    }
+  }
+  for (const u of this.belts) {
+    if (u.on < 0 || tk - u.on >= u.run) continue;
+    act++;
+    if ((tk - u.on) % u.pace) continue;
+    u.moved++;
+    // the layer resting on the belt moves one cell along; the leading end goes first
+    const y = u.y - 1, xs = [];
+    for (let x = u.x; x < u.x + u.w; x++) xs.push(x);
+    if (u.dir > 0) xs.reverse();
+    for (const x of xs) {
+      const i = y * W + x, m = t[i], j = i + u.dir;
+      if (!(liquid(m) || grain(m))) continue;
+      if (t[j] === M.EMPTY) { t[j] = m; this.tone[j] = this.tone[i]; t[i] = M.EMPTY; this.mv[j] = tk; }
+    }
+  }
   for (const s of this.seesaws) {
     if (this.tick - s.at < 30) continue;
     if (this.seesawLoad(s) >= s.need) { s.tilt = -s.tilt; s.at = this.tick; s.flipped++; this.placeSeesaw(s); act++; }
@@ -312,7 +377,7 @@ World.prototype.step = function () {
   for (let y = H - 1; y >= 0; y--) {
     for (let k = 0; k < W; k++) {
       const x = flip ? k : W - 1 - k, i = y * W + x, m = t[i];
-      if (m < 5 || mv[i] === tk) continue;
+      if (m < 5 || m >= 12 || mv[i] === tk) continue;
       if (y === H - 1) { if (liquid(m)) this.drained++; t[i] = M.EMPTY; act++; continue; }   // gone down the drain
       const b = i + W;
       if (grain(m)) {
@@ -367,7 +432,7 @@ World.prototype.step = function () {
               if (t[j + W] === M.EMPTY) { if (!best || n < Math.abs(best)) best = s * n; break; }
               if (!open && n > 1) open = s * n;
               // a lone drop on a bare step keeps looking along it, so it runs off instead of lingering
-              if (!liquid(t[i - W]) && !liquid(t[j + W]) && n < 8) continue;
+              if (!liquid(t[i - W]) && !liquid(t[j + W]) && n < 24) continue;
               break;
             }
             if (!liquid(q)) break;
@@ -416,6 +481,20 @@ World.prototype.step = function () {
       if (j > 0 && j < W * H && t[j] === M.WATER) { t[i] = M.FOOD; t[j] = M.FOOD; act++; break search; }
     }
   }
+  // Weedkiller is taken in by any weed it touches and kills the whole clump, which withers away.
+  if (this.weeds) for (let i = W; i < W * (H - 1); i++) {
+    if (t[i] !== M.WEEDKILLER) continue;
+    const touch = [i + W, i - 1, i + 1, i - W].find(j => t[j] === M.WEED);
+    if (touch === undefined) continue;
+    t[i] = M.EMPTY; act++;
+    const clump = [], seen = new Set([touch]);
+    for (let q = [touch]; q.length;) { const j = q.pop(); clump.push(j); for (const k of [j + W, j - 1, j + 1, j - W]) if (!seen.has(k) && t[k] === M.WEED) { seen.add(k); q.push(k); } }
+    for (const j of clump) t[j] = M.WILT;
+    clump.sort((a, b) => a - b);   // they wither from the top down
+    (this.wilting = this.wilting || []).push(clump);
+  }
+  if (this.wilting) for (const c of this.wilting) for (let n = 0; n < 2 && c.length; n++) { const j = c.shift(); if (t[j] === M.WILT) t[j] = M.EMPTY; this.weeds--; act++; }
+  if (this.wilting) this.wilting = this.wilting.filter(c => c.length);
   // The plant
   const p = this.plant;
   if (!p.harm) {
@@ -426,17 +505,20 @@ World.prototype.step = function () {
       else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
       else if (m === M.COMPOST) { p.fed += 2; t[i] = M.EMPTY; act++; }
       else if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
+      else if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
       else if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
     }
     if (!p.harm && this.saucer) for (const i of this.saucer) {
       const m = t[i];
       if (m === M.WATER) { p.water++; t[i] = M.EMPTY; act++; }
       else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
+      else if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
     }
     if (!p.harm) for (const i of this.leaf) {
       const m = t[i];
       if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
       if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
+      if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
     }
   }
   this.quiet = act ? 0 : this.quiet + 1;
@@ -459,6 +541,7 @@ World.prototype.result = function () {
     return { state: 'saved', leaves: 1 + (c.good >= L.well ? 1 : 0) + (third ? 1 : 0), made: c.good, food: c.food };
   }
   if (p.harm) return { state: 'lost', leaves: 0 };
+  if (this.weeds > 0) return { state: 'weedy', leaves: 0, weeds: this.weeds };   // weeds left would choke it
   if (p.water < L.need) return { state: 'thirsty', leaves: 0 };
   return { state: 'saved', leaves: 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= (L.feed || 30) ? 1 : 0) };
 };
@@ -473,5 +556,5 @@ World.prototype.jarCount = function () {
   return { good, bad, water, food };
 };
 
-root.Glasshouse = { binHeight, W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, weightOf };
+root.Glasshouse = { binHeight, W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, rooted, weightOf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -395,14 +395,14 @@ const VESSEL = {
     g.restore(); void full;
   },
   bottle(g, x, y, d, full, mat) {   // an amber glass bottle of concentrated feed, or a green one of plant food
-    const food = mat === 7;
+    const food = mat === 7, kill = mat === 11;
     g.save(); g.translate(x, y); g.scale(d, 1);
     g.fillStyle = 'rgba(30,20,10,.25)'; g.beginPath(); g.ellipse(0, 1, 13, 3, 0, 0, 7); g.fill();
-    g.fillStyle = food ? 'rgba(52,84,34,.92)' : 'rgba(120,60,10,.92)';
+    g.fillStyle = kill ? 'rgba(62,30,80,.94)' : food ? 'rgba(52,84,34,.92)' : 'rgba(120,60,10,.92)';
     g.beginPath(); g.moveTo(-12, 0); g.lineTo(-12, -30); g.quadraticCurveTo(-12, -40, -4, -44); g.lineTo(-4, -54); g.lineTo(4, -54); g.lineTo(4, -44); g.quadraticCurveTo(12, -40, 12, -30); g.lineTo(12, 0); g.closePath(); g.fill();
-    g.fillStyle = food ? 'rgba(160,184,80,.85)' : 'rgba(214,140,40,.85)'; const lv = -30 * full; g.fillRect(-10, lv, 20, -lv - 2);
+    g.fillStyle = kill ? 'rgba(150,80,175,.85)' : food ? 'rgba(160,184,80,.85)' : 'rgba(214,140,40,.85)'; const lv = -30 * full; g.fillRect(-10, lv, 20, -lv - 2);
     g.fillStyle = 'rgba(255,230,180,.45)'; g.fillRect(-8, -38, 3, 34);
-    g.fillStyle = '#efe4c8'; g.fillRect(-11, -26, 22, 14); g.scale(d, 1); g.fillStyle = '#7a3f1a'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText(food ? 'FOOD' : 'FEED', 0, -16); g.scale(d, 1);
+    g.fillStyle = '#efe4c8'; g.fillRect(-11, -26, 22, 14); g.scale(d, 1); g.fillStyle = '#7a3f1a'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText(kill ? 'WEEDS' : food ? 'FOOD' : 'FEED', 0, -16); if (kill) { g.fillStyle = '#6b1f1f'; g.font = '700 5px Figtree, sans-serif'; g.fillText('POISON', 0, -21); } g.scale(d, 1);
     g.fillStyle = '#b08a5a'; g.fillRect(-4, -59, 8, 6);
     g.restore();
   },
@@ -533,6 +533,47 @@ function drawPulley(g, u, tick) {
   g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(tx, gy + 4, 3, 0, 7); g.fill();
 }
 
+/* The brake weight that drives a screw or belt: an iron weight on a cord round a brass drum, sinking as it runs. */
+function driveWeight(g, x, y, k) {
+  const wy = y + 18 + k * 90;
+  g.strokeStyle = '#3a2e22'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 11, y); g.lineTo(x + 11, wy); g.stroke();
+  g.fillStyle = lin(g, x - 14, 0, x + 14, 0, [[0, '#8a6a2a'], [.5, '#e2c06a'], [1, '#7a5a20']]); g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill();
+  g.strokeStyle = '#5a4418'; g.lineWidth = 1.5; for (let a = 0; a < 3; a++) { const r = a * 2.1 + k * 40; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 * Math.cos(r), y + 10 * Math.sin(r)); g.stroke(); }
+  g.fillStyle = lin(g, x + 3, 0, x + 19, 0, [[0, '#2b2b2b'], [.5, '#5a5a5a'], [1, '#222']]); rr(g, x + 3, wy, 16, 20, 3); g.fill();
+  g.fillStyle = '#c9a14f'; g.fillRect(x + 9, wy - 3, 4, 4);
+}
+/* An Archimedes screw in a glass-windowed copper tube. Its flights turn while the weight runs down, and what it
+   has scooped up rides up inside it. */
+function drawScrew(g, u, tick) {
+  const x1 = u.x1 * C, y1 = u.y1 * C, x2 = u.x2 * C, y2 = u.y2 * C, L = Math.hypot(x2 - x1, y2 - y1), r = (u.r + 1.5) * C;
+  const run = u.on >= 0 ? Math.min(1, (tick - u.on) / u.run) : 0, turning = u.on >= 0 && tick - u.on < u.run;
+  g.save(); g.translate(x1, y1); g.rotate(Math.atan2(y2 - y1, x2 - x1));
+  g.fillStyle = 'rgba(30,20,12,.55)'; g.fillRect(0, -r, L, 2 * r);
+  // the flights: slanted blades, sliding along while it turns
+  const ph = turning ? ((tick - u.on) * u.speed * C) % 18 : (u.on >= 0 ? (u.run * u.speed * C) % 18 : 0);
+  g.strokeStyle = '#c98a4a'; g.lineWidth = 3;
+  for (let s = -18 + ph; s < L; s += 18) { if (s < 0) continue; g.beginPath(); g.moveTo(s, -r + 3); g.lineTo(Math.min(L, s + 9), r - 3); g.stroke(); }
+  g.fillStyle = '#7a5a3a'; g.fillRect(0, -2, L, 4);   // the shaft
+  // what is riding up inside
+  for (const b of u.tube) { const col = LIQ[b.m] || (b.m === 8 ? [150, 144, 132] : [70, 50, 34]); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(b.d * C, ((b.tone % 7) - 3) * 1.6, 3, 0, 7); g.fill(); }
+  // copper casing with a long glass window
+  g.strokeStyle = '#a2562c'; g.lineWidth = 7; g.strokeRect(0, -r, L, 2 * r);
+  g.fillStyle = 'rgba(220,240,250,.10)'; g.fillRect(4, -r + 4, L - 8, 2 * r - 8);
+  g.fillStyle = '#d9a35a'; for (let s = 10; s < L; s += 34) { g.beginPath(); g.arc(s, -r, 2, 0, 7); g.arc(s, r, 2, 0, 7); g.fill(); }
+  g.restore();
+  // the intake well and the drive at the top
+  g.fillStyle = '#6b3a1e'; g.fillRect(x1 - (u.r + 2) * C, y1 + 4, (2 * u.r + 4) * C, 8);
+  driveWeight(g, x2 + (x2 > x1 ? 18 : -18), y2 - 14, run);
+}
+function drawBelt(g, u, tick) {
+  const x = u.x * C, y = u.y * C, w = u.w * C, h = 3 * C;
+  const run = u.on >= 0 ? Math.min(1, (tick - u.on) / u.run) : 0, off = (u.moved * C * u.dir) % 16;
+  g.fillStyle = '#2a2420'; rr(g, x - 6, y - 2, w + 12, h + 4, h / 2 + 2); g.fill();
+  g.fillStyle = '#4a3a2c'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#6b5640'; for (let s = -16 + ((off % 16) + 16) % 16; s < w; s += 16) if (s >= 0) g.fillRect(x + s, y, 3, h);
+  for (const cx of [x, x + w]) { g.fillStyle = lin(g, cx - 7, 0, cx + 7, 0, [[0, '#8a6a2a'], [.5, '#e2c06a'], [1, '#7a5a20']]); g.beginPath(); g.arc(cx, y + h / 2, h / 2 + 2, 0, 7); g.fill(); g.fillStyle = '#3a2e22'; g.beginPath(); g.arc(cx, y + h / 2, 2.5, 0, 7); g.fill(); }
+  driveWeight(g, (u.dir > 0 ? x + w + 22 : x - 22), y + h / 2, run);
+}
 /* A loose wall on a slide, linked by a brass rod to its weighing plate: enough stones on the plate push it aside. */
 function drawPush(g, u, tick, w) {
   const k = u.done ? Math.min(1, (tick - u.at) / 24) : 0, wl = u.wall, d = u.pad;
@@ -667,9 +708,10 @@ function floret(g, x, y, s, k) {
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
 /* ================= Water, feed and pebbles ================= */
-const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70] };
+const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70], 11: [128, 62, 150] };
+const isLiq = m => (m >= 5 && m <= 7) || m === 11;
 function makeSprites(dpr) {
-  const out = { 8: [], 9: [], 10: [] };
+  const out = { 8: [], 9: [], 10: [], 12: [], 13: [] };
   for (let k = 0; k < 6; k++) {
     const c = document.createElement('canvas'), s = 8 * dpr; c.width = c.height = s; const g = c.getContext('2d'); g.scale(dpr, dpr);
     const t = k / 6, base = [[140, 134, 122], [168, 158, 140], [110, 104, 96], [150, 128, 104], [124, 118, 110], [178, 170, 156]][k];
@@ -686,9 +728,18 @@ function makeSprites(dpr) {
     q.beginPath(); q.moveTo(1, 4 + k % 2); q.lineTo(4, 1); q.lineTo(7, 3 + k % 3); q.lineTo(5, 7); q.lineTo(2, 6.5); q.closePath(); q.fill();
     q.fillStyle = 'rgba(40,30,25,.5)'; q.fillRect(3, 3, 1.5, 1.5);
     out[10].push(a);
+    const wd = document.createElement('canvas'); wd.width = wd.height = s; const e = wd.getContext('2d'); e.scale(dpr, dpr);   // weeds: tangled leaf blades
+    e.strokeStyle = ['#5c7a2a', '#6f8f30', '#4d6b22', '#7a9a36', '#587826', '#668a2c'][k]; e.lineWidth = 1.6; e.lineCap = 'round';
+    e.beginPath(); e.moveTo(1 + k % 3, 8); e.quadraticCurveTo(3, 3, 6 - k % 2, 0.5); e.moveTo(5, 8); e.quadraticCurveTo(6.5, 5, 7.5, 2 + k % 3); e.stroke();
+    if (k % 3 === 0) { e.fillStyle = '#e8c63a'; e.beginPath(); e.arc(6, 1.5, 1.4, 0, 7); e.fill(); }   // the odd dandelion flower
+    out[12].push(wd);
+    const wl = document.createElement('canvas'); wl.width = wl.height = s; const f = wl.getContext('2d'); f.scale(dpr, dpr);   // withering weeds: brown and limp
+    f.strokeStyle = ['#7a6232', '#8a7040', '#6a5428', '#94784a', '#705a2e', '#806838'][k]; f.lineWidth = 1.5; f.lineCap = 'round';
+    f.beginPath(); f.moveTo(1 + k % 3, 8); f.quadraticCurveTo(4, 5, 7, 6 - k % 2); f.moveTo(5, 8); f.quadraticCurveTo(6, 6, 8, 7); f.stroke();
+    out[13].push(wl);
   }
   out.drop = {};
-  for (const m of [5, 6, 7]) {
+  for (const m of [5, 6, 7, 11]) {
     const c = document.createElement('canvas'), s = 8 * dpr; c.width = c.height = s; const g = c.getContext('2d'); g.scale(dpr, dpr);
     const [R, Gc, B] = LIQ[m];
     g.fillStyle = rad(g, 3.5, 3.5, 0, 3.6, [[0, `rgba(${R + 30},${Gc + 30},${B + 30},.95)`], [.7, `rgba(${R},${Gc},${B},.85)`], [1, `rgba(${R},${Gc},${B},0)`]]);
@@ -703,7 +754,7 @@ function drawMatter(g, w, buf, bctx, sprites) {
   const BW = W * 2, BH = H * 2, img = bctx.createImageData(BW, BH), d = img.data;
   for (let cy = 0; cy < H - 1; cy++) for (let cx = 0; cx < W - 1; cx++) {
     const i = cy * W + cx, a = t[i], b = t[i + 1], c = t[i + W], e = t[i + W + 1];
-    const la = a >= 5 && a <= 7, lb = b >= 5 && b <= 7, lc = c >= 5 && c <= 7, le = e >= 5 && e <= 7;
+    const la = isLiq(a), lb = isLiq(b), lc = isLiq(c), le = isLiq(e);
     if (!(la || lb || lc || le)) continue;
     for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++) {
       const fx = sx ? .75 : .25, fy = sy ? .75 : .25;
@@ -722,7 +773,7 @@ function drawMatter(g, w, buf, bctx, sprites) {
   // every drop also gets a small round body, so thin films and falling streams stay joined up
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const m = t[y * W + x];
-    if (m < 5 || m > 7) continue;
+    if (!isLiq(m)) continue;
     g.drawImage(sprites.drop[m], x * C - 1.5, y * C - 1.5, 7, 7);
   }
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -730,7 +781,7 @@ function drawMatter(g, w, buf, bctx, sprites) {
   // pebbles and compost, each drawn as its own little sprite
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const m = t[y * W + x];
-    if (m < 8) continue;
+    if (m < 8 || m === 11) continue;
     const s = sprites[m][tone[y * W + x] % 6];
     g.drawImage(s, x * C - 2, y * C - 2, 8, 8);
   }
@@ -955,5 +1006,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { drawScrew, drawBelt, C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

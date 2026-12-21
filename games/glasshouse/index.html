@@ -227,7 +227,7 @@ function frame(now) {
   for (const u of world.pulleys) A.drawPulley(ctx, u, world.tick);
   for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
   A.drawMatter(ctx, world, buf, bctx, sprites);
-  if (world.machine) A.drawJar(ctx, world); else A.drawPlant(ctx, world, world.level, now);
+  if (world.machine) { A.drawGauges(ctx, world, Date.now()); A.drawJar(ctx, world); } else A.drawPlant(ctx, world, world.level, now);
   for (const s of world.seesaws) A.drawSeesaw(ctx, s, world.tick);
   for (const f of world.flaps) A.drawFlap(ctx, f, hover === f, now);
   for (const p of world.pins) A.drawPin(ctx, p, hover === p, now);

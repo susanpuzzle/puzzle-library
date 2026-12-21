@@ -747,12 +747,38 @@ function gaugeFace(g, x, y, R, r, kind) {
     g.beginPath(); g.moveTo(x + Math.cos(a) * R * .78, y + Math.sin(a) * R * .78); g.lineTo(x + Math.cos(a) * R * .92, y + Math.sin(a) * R * .92); g.stroke();
   }
   if (kind !== 'clock') { g.strokeStyle = '#a8321f'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * .85, Math.PI * 1.95, Math.PI * 2.25); g.stroke(); }
-  const a1 = kind === 'clock' ? -1.1 : Math.PI * (1 + r() * .9), a2 = 1.9;
-  g.strokeStyle = '#1e140a'; g.lineCap = 'round'; g.lineWidth = 2.5;
-  g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a1) * R * .75, y + Math.sin(a1) * R * .75); g.stroke();
-  if (kind === 'clock') { g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a2) * R * .5, y + Math.sin(a2) * R * .5); g.stroke(); }
+}
+/* The hands are drawn live, over the painted face: clocks keep the real time, gauges read how full their chamber is. */
+function gaugeHands(g, x, y, R, kind, value, now) {
+  g.strokeStyle = '#1e140a'; g.lineCap = 'round';
+  const hand = (a, len, wd) => { g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * R * len, y + Math.sin(a) * R * len); g.stroke(); };
+  if (kind === 'clock') {
+    const d = new Date(now || Date.now()), m = d.getMinutes() + d.getSeconds() / 60, h = (d.getHours() % 12) + m / 60;
+    hand(h / 12 * Math.PI * 2 - Math.PI / 2, .5, 3.5); hand(m / 60 * Math.PI * 2 - Math.PI / 2, .75, 2.5);
+    if (R > 30) { g.strokeStyle = '#a8321f'; hand(d.getSeconds() / 60 * Math.PI * 2 - Math.PI / 2, .82, 1.2); }
+  } else hand(Math.PI * .75 + Math.max(0, Math.min(1, value)) * Math.PI * 1.5, .75, 2.5);
   g.fillStyle = '#6a4a14'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - R * .35, y - R * .4, R * .35, R * .18, -.6, 0, 7); g.fill();
+}
+function drawGauges(g, w, now) {
+  const L = w.level, W = w.W || 320;
+  if (!w.gauges) {   // each gauge watches the nearest glass chamber; the fullest chamber at the start sets full scale
+    const ch = L.pieces.filter(p => p.type === 'chamber');
+    const count = c => { let n = 0; for (let y = Math.max(0, c.y); y < Math.min(212, c.y + c.h); y++) for (let x = c.x; x < c.x + c.w; x++) if (w.t[y * W + x] >= 5) n++; return n; };
+    w.gauges = [{ x: (L.spine || 160) * C, y: 66, R: 44, kind: 'clock' }];
+    for (const p of L.pieces) if (p.type === 'gauge') {
+      let best = null, bd = 1e9;
+      if (p.kind !== 'clock') for (const c of ch) { const d = Math.hypot(c.x + c.w / 2 - p.x, c.y + c.h / 2 - p.y); if (d < bd) { bd = d; best = c; } }
+      w.gauges.push({ x: p.x * C, y: p.y * C, R: (p.r || 7) * C, kind: p.kind, ch: best, v: 0 });
+    }
+    w.gaugeCount = count; w.gaugeScale = Math.max(1, ...ch.map(count));
+  }
+  const fresh = w.tick % 6 === 0;
+  for (const u of w.gauges) {
+    if (u.ch && fresh) u.target = w.gaugeCount(u.ch) / w.gaugeScale;
+    if (u.ch) u.v += ((u.target || 0) - u.v) * .15;   // the needle swings rather than jumps
+    gaugeHands(g, u.x, u.y, u.R, u.kind, u.v, now);
+  }
 }
 function lantern(g, x, y) {
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -866,5 +892,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

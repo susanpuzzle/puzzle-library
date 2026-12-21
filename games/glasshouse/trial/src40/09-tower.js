@@ -18,7 +18,7 @@ L.push({ name: 'The tower', kind: 'machine', makes: 'FOOD', need: 400, well: 520
     { type: 'pin', id: '3', x: 198, y: 70, len: 22, vertical: true, end: -1 },
     { type: 'chute', x1: 202, y1: 94, x2: 272, y2: 112 },
     { type: 'plate', x: 198, y: 92, w: 4, h: 84 },
-    { type: 'drain', x: 266, w: 30 },
+    { type: 'drain', x: 236, w: 80 },
     { type: 'fill', mat: 'WATER', x: 122, y: 150, w: 76, h: 10 },
     { type: 'plate', x: 118, y: 172, w: 28, h: 4 }, { type: 'plate', x: 174, y: 172, w: 28, h: 4 },
     { type: 'pin', id: '4', x: 146, y: 172, len: 28 },

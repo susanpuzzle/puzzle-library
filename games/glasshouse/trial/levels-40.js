@@ -315,7 +315,7 @@ L.push({ name: 'Open and shut', tip: 'The wooden flap above the plant opens and 
     { type: 'post', x: 260, y: 116, w: 5, h: 96 },
     { type: 'plant', x: 209, y: 212 },
   ] });
-L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, well: 150, rich: 300,
+L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, well: 150, rich: 270,
   tip: 'Rich compost. The oak wall slides aside when enough stones weigh down its brass plate.',
   spine: 60,
   pieces: [
@@ -332,10 +332,12 @@ L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, 
     { type: 'fill', mat: 'WATER', x: 84, y: 20, w: 44, h: 8 },
     { type: 'pin', id: '2', x: 84, y: 30, len: 44 },
     { type: 'chute', x1: 76, y1: 36, x2: 162, y2: 46 },
+    { type: 'plate', x: 68, y: 28, w: 8, h: 10 },
     { type: 'plate', x: 224, y: 6, w: 4, h: 24 }, { type: 'plate', x: 272, y: 6, w: 4, h: 24 },
     { type: 'fill', mat: 'FEED', x: 228, y: 24, w: 44, h: 4 },
     { type: 'pin', id: '3', x: 228, y: 30, len: 44 },
     { type: 'chute', x1: 280, y1: 36, x2: 194, y2: 46 },
+    { type: 'plate', x: 280, y: 28, w: 8, h: 10 },
     // the mixing chamber over the compost
     { type: 'plate', x: 148, y: 50, w: 4, h: 40 }, { type: 'plate', x: 204, y: 50, w: 4, h: 64 },
     { type: 'pin', id: '4', x: 152, y: 66, len: 52 },
@@ -350,7 +352,7 @@ L.push({ name: 'The stone press', kind: 'machine', makes: 'COMPOST', need: 120, 
     { type: 'plate', x: 234, y: 84, w: 4, h: 30 }, { type: 'plate', x: 286, y: 84, w: 4, h: 30 },
     { type: 'fill', mat: 'STONE', x: 238, y: 96, w: 48, h: 14 },
     { type: 'pin', id: '1', x: 238, y: 112, len: 48 },
-    { type: 'drain', x: 226, w: 70 },
+    { type: 'drain', x: 214, w: 102 },
   ] });
 L.push({ name: 'Tip it your way', tip: 'A seesaw tips when pebbles pile on its high end. Water and compost just run off it.', need: 240, well: 360, feed: 150,
   pieces: [

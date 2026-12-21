@@ -785,25 +785,36 @@ function gaugeHands(g, x, y, R, kind, value, now) {
   g.fillStyle = '#6a4a14'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - R * .35, y - R * .4, R * .35, R * .18, -.6, 0, 7); g.fill();
 }
+/* Where the gauges go: the big clock on the brass column is the only clock; every other gauge reads one glass
+   chamber, and a chamber with no gauge of its own gets a small dial on its frame. */
+function gaugeLayout(L) {
+  if (L._gauges) return L._gauges;
+  const ch = L.pieces.filter(p => p.type === 'chamber'), used = new Set();
+  const out = [{ x: (L.spine || 160) * C, y: 66, R: 44, kind: 'clock', spine: true }];
+  for (const p of L.pieces) if (p.type === 'gauge') {
+    let best = null, bd = 1e9;
+    for (const c of ch) { if (used.has(c)) continue; const d = Math.hypot(c.x + c.w / 2 - p.x, c.y + c.h / 2 - p.y); if (d < bd) { bd = d; best = c; } }
+    if (best) used.add(best);
+    out.push({ x: p.x * C, y: p.y * C, R: (p.r || 7) * C, kind: 'gauge', ch: best });
+  }
+  for (const c of ch) if (!used.has(c)) out.push({ x: (c.x + 14) * C, y: (c.y + c.h * .3) * C, R: 18, kind: 'gauge', ch: c });
+  return (L._gauges = out);
+}
 function drawGauges(g, w, now) {
-  const L = w.level, W = w.W || 320;
-  if (!w.gauges) {   // each gauge watches the nearest glass chamber; the fullest chamber at the start sets full scale
-    const ch = L.pieces.filter(p => p.type === 'chamber');
+  const L = w.level, W = 320;
+  if (!w.gauges) {   // the fullest chamber at the start sets full scale
     const count = c => { let n = 0; for (let y = Math.max(0, c.y); y < Math.min(212, c.y + c.h); y++) for (let x = c.x; x < c.x + c.w; x++) if (w.t[y * W + x] >= 5) n++; return n; };
-    w.gauges = [{ x: (L.spine || 160) * C, y: 66, R: 44, kind: 'clock' }];
-    for (const p of L.pieces) if (p.type === 'gauge') {
-      let best = null, bd = 1e9;
-      if (p.kind !== 'clock') for (const c of ch) { const d = Math.hypot(c.x + c.w / 2 - p.x, c.y + c.h / 2 - p.y); if (d < bd) { bd = d; best = c; } }
-      w.gauges.push({ x: p.x * C, y: p.y * C, R: (p.r || 7) * C, kind: p.kind, ch: best, v: 0 });
-    }
-    w.gaugeCount = count; w.gaugeScale = Math.max(1, ...ch.map(count));
+    w.gauges = gaugeLayout(L).map(u => ({ ...u, v: u.ch ? count(u.ch) : 0 }));
+    w.gaugeCount = count; w.gaugeScale = Math.max(1, ...w.gauges.filter(u => u.ch).map(u => u.v));
+    for (const u of w.gauges) u.v /= w.gaugeScale;
   }
   const fresh = w.tick % 6 === 0;
   for (const u of w.gauges) {
     if (u.ch && fresh) u.target = w.gaugeCount(u.ch) / w.gaugeScale;
-    if (u.ch) u.v += ((u.target || 0) - u.v) * .15;   // the needle swings rather than jumps
-    gaugeHands(g, u.x, u.y, u.R, u.kind, u.v, now);
+    if (u.ch && u.target !== undefined) u.v += (u.target - u.v) * .15;   // the needle swings rather than jumps
+    if (!u.spine) gaugeHands(g, u.x, u.y, u.R, u.kind, u.v, now);
   }
+  gaugeHands(g, w.gauges[0].x, w.gauges[0].y, w.gauges[0].R, 'clock', 0, now);
 }
 function lantern(g, x, y) {
   g.save(); g.globalCompositeOperation = 'lighter';
@@ -868,9 +879,9 @@ function paintMachine(g, level) {
     g.strokeStyle = 'rgba(255,210,160,.55)'; g.lineWidth = 4; path(); g.stroke();
     for (const [x, y] of p.pts) { g.fillStyle = '#7a5a1c'; g.beginPath(); g.arc(x * C, y * C, 13, 0, 7); g.fill(); g.fillStyle = '#e2c06e'; g.beginPath(); g.arc(x * C, y * C, 9, 0, 7); g.fill(); }
   }
-  for (const p of level.pieces) if (p.type === 'gauge') gaugeFace(g, p.x * C, p.y * C, (p.r || 7) * C, r, p.kind);
   // --- glass chambers behind the tanks
   for (const p of level.pieces) if (p.type === 'chamber') domedGlass(g, p.x * C, p.y * C, p.w * C, p.h * C, r);
+  for (const u of gaugeLayout(level)) if (!u.spine) gaugeFace(g, u.x, u.y, u.R, r, 'gauge');
   for (const p of level.pieces) if (p.type === 'chamber' && p.label) plaque(g, (p.x + p.w / 2) * C, (p.y + p.w * .32) * C + 20, p.label);
   // --- the floor: worn flagstones
   const fy = FLOOR * C;

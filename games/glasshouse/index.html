@@ -246,12 +246,12 @@ function frame(now) {
     if (r.leaves === 3 || (!world.pinsLeft() && !world.flaps.length)) return finish('saved');
     if ($('finish').hidden || world.shownLeaves !== r.leaves) {
       world.shownLeaves = r.leaves; $('finish').hidden = false;
-      say(world.machine ? `The jar holds ${r.made} drops: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
+      say(world.machine ? `The jar holds ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'}: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
         : `The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
     }
   } else if (!world.pinsLeft() && !world.flaps.length && !world.shownThirst) {
     world.shownThirst = true;
-    say(world.machine ? `Only ${r.made} drops made, and the next glasshouse needs ${L.need}. Try <strong>Redo</strong>.` : 'The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
+    say(world.machine ? `Only ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'} made, and the next glasshouse needs ${L.need}. Try <strong>Redo</strong>.` : 'The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
   }
 }
 function finish(why) {
@@ -264,8 +264,9 @@ function finish(why) {
       save.best[n] = Math.max(save.best[n] || 0, r.leaves);
       save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
       store(); $('score').textContent = totalLeaves();
-      $('wtitle').textContent = r.leaves === 3 ? 'A full jar' : 'Plant food made';
-      $('wtext').textContent = `You made ${r.made} drops of plant food. That’s enough for the next glasshouse` + (r.leaves < 3 ? ', and more would make it easier.' : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
+      const compost = world.level.makes === 'COMPOST', what = compost ? 'scoops of compost' : 'drops of plant food';
+      $('wtitle').textContent = r.leaves === 3 ? (compost && world.level.rich ? 'Rich compost' : 'A full jar') : compost ? 'Compost made' : 'Plant food made';
+      $('wtext').textContent = `You made ${r.made} ${what}. That’s enough for the next glasshouse` + (r.leaves < 3 ? (compost && world.level.rich && r.leaves === 2 ? ', though soaking it in plant food would make it richer.' : ', and more would make it easier.') : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
       $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wnext').textContent = 'Take it to the glasshouse'; $('wagain').textContent = 'Make it again';
     } else if (why === 'spoiled') {

@@ -617,7 +617,7 @@ const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 /* ================= Water, feed and pebbles ================= */
 const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70] };
 function makeSprites(dpr) {
-  const out = { 8: [], 9: [] };
+  const out = { 8: [], 9: [], 10: [] };
   for (let k = 0; k < 6; k++) {
     const c = document.createElement('canvas'), s = 8 * dpr; c.width = c.height = s; const g = c.getContext('2d'); g.scale(dpr, dpr);
     const t = k / 6, base = [[140, 134, 122], [168, 158, 140], [110, 104, 96], [150, 128, 104], [124, 118, 110], [178, 170, 156]][k];
@@ -629,6 +629,11 @@ function makeSprites(dpr) {
     h.beginPath(); h.ellipse(4, 4, 3.4, 2.8, k, 0, 7); h.fill();
     h.fillStyle = 'rgba(160,120,70,.5)'; h.fillRect(2 + k % 3, 3, 1.2, 1.2);
     out[9].push(d);
+    const a = document.createElement('canvas'); a.width = a.height = s; const q = a.getContext('2d'); q.scale(dpr, dpr);   // ash: pale grey flakes
+    q.fillStyle = ['#8d8a84', '#6f6c68', '#a7a39b', '#57544f', '#9a958c', '#7b7771'][k];
+    q.beginPath(); q.moveTo(1, 4 + k % 2); q.lineTo(4, 1); q.lineTo(7, 3 + k % 3); q.lineTo(5, 7); q.lineTo(2, 6.5); q.closePath(); q.fill();
+    q.fillStyle = 'rgba(40,30,25,.5)'; q.fillRect(3, 3, 1.5, 1.5);
+    out[10].push(a);
   }
   out.drop = {};
   for (const m of [5, 6, 7]) {

@@ -1,4 +1,30 @@
 (function (root) {'use strict'; const L = root.Glasshouse.LEVELS;
+// try-out helper: blow a machine level up by k about (ox, oy), keeping plate and pin thickness
+const big = (lv, k, ox, oy) => {
+  const X = x => Math.round(ox + (x - ox) * k), Y = y => Math.min(212, Math.round(oy + (y - oy) * k));
+  for (const key of ['need', 'well', 'best', 'rich']) if (lv[key]) lv[key] = Math.round(lv[key] * k * k);
+  if (lv.spine) lv.spine = X(lv.spine);
+  for (const p of lv.pieces) {
+    const t = p.type;
+    if (t === 'plate') {
+      if (p.h >= p.w) { const y0 = Y(p.y), y1 = Y(p.y + p.h), x0 = X(p.x); p.w = Math.max(p.w, X(p.x + p.w) - x0); p.x = x0; p.y = Math.max(0, y0 - 2); p.h = Math.min(212, y1 + 2) - p.y; }
+      else { const x0 = X(p.x), x1 = X(p.x + p.w), y0 = Y(p.y); p.h = Math.max(p.h, Y(p.y + p.h) - y0); p.x = x0 - 2; p.w = x1 - x0 + 4; p.y = y0; }
+    } else if (t === 'pin' && p.x2 !== undefined) {   // stretch a little past both ends so it still meets the walls
+      p.x1 = X(p.x1); p.y1 = Y(p.y1); p.x2 = X(p.x2); p.y2 = Y(p.y2);
+      const l = Math.hypot(p.x2 - p.x1, p.y2 - p.y1), ux = (p.x2 - p.x1) / l, uy = (p.y2 - p.y1) / l;
+      p.x1 = Math.round(p.x1 - ux * 3); p.y1 = Math.round(p.y1 - uy * 3); p.x2 = Math.round(p.x2 + ux * 2); p.y2 = Math.round(p.y2 + uy * 2);
+    }
+    else if (t === 'pin') { if (p.vertical) { const y0 = Y(p.y), y1 = Y(p.y + p.len); p.x = X(p.x); p.y = y0 - 1; p.len = y1 - y0 + 2; } else { const x0 = X(p.x), x1 = X(p.x + p.len); p.x = x0 - 1; p.len = x1 - x0 + 2; p.y = Y(p.y); } }
+    else if (t === 'fill' || t === 'chamber') { const x0 = X(p.x), x1 = X(p.x + p.w), y0 = Y(p.y), y1 = Y(p.y + p.h); Object.assign(p, { x: x0, w: x1 - x0, y: y0, h: y1 - y0 }); }
+    else if (t === 'chute') { p.x1 = X(p.x1); p.y1 = Y(p.y1); p.x2 = X(p.x2); p.y2 = Y(p.y2); }
+    else if (t === 'pipe') p.pts = p.pts.map(([x, y]) => [X(x), Y(y)]);
+    else if (t === 'gauge') { p.x = X(p.x); p.y = Y(p.y); }
+    else if (t === 'jar') { const x0 = X(p.x), x1 = X(p.x + p.w); p.x = x0; p.w = x1 - x0; }
+    else if (t === 'drain') { const x0 = X(p.x), x1 = X(p.x + p.w); p.x = x0; p.w = Math.min(316 - x0, x1 - x0); }
+    else if (t === 'pulley') { for (const o of [p.bucket, p.gate]) { const x0 = X(o.x), x1 = X(o.x + o.w); o.x = x0 - 1; o.w = x1 - x0 + 2; o.y = Y(o.y); } if (p.wheels) p.wheels = p.wheels.map(([x, y]) => [X(x), y]); p.need = Math.round(p.need * k * k); }
+  }
+  return lv;
+};
 L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
   tip: 'Make plant food for the next glasshouse. Grit has sunk to the bottom of the feed tank.',
   spine: 148,
@@ -31,176 +57,6 @@ L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, we
     { type: 'pin', id: '4', x: 138, y: 172, len: 24 },
     { type: 'jar', x: 128, y: 182, w: 44, h: 30 },
   ] });
-/* ---------- The fertiliser machine: greenhouse meets steampunk ---------- */
-// Riveted copper, brass bands and domed glass chambers in a warm, lamp-lit glasshouse workshop.
-function copperPlate(g, x, y, w, h, r) {
-  g.fillStyle = lin(g, x, 0, x + w, 0, [[0, '#6e3a1e'], [.25, '#c27a45'], [.5, '#e3a46a'], [.75, '#a8602f'], [1, '#5a2e17']]);
-  rr(g, x, y, w, h, Math.min(4, w / 3, h / 3)); g.fill();
-  g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(x + w * .3, y + 2, Math.max(1.5, w * .12), h - 4);
-  g.strokeStyle = 'rgba(50,22,8,.7)'; g.lineWidth = 1.5; rr(g, x, y, w, h, Math.min(4, w / 3, h / 3)); g.stroke();
-  // brass bands and rivets
-  const vertical = h >= w;
-  const step = 34;
-  if (vertical) for (let yy = y + 10; yy < y + h - 6; yy += step) { band(g, x - 2, yy, w + 4, 6); }
-  else for (let xx = x + 10; xx < x + w - 6; xx += step) { band(g, xx, y - 2, 6, h + 4); }
-  const rv = (cx, cy) => { g.fillStyle = '#4a2410'; g.beginPath(); g.arc(cx + .6, cy + .6, 2.2, 0, 7); g.fill(); g.fillStyle = '#f0b880'; g.beginPath(); g.arc(cx - .4, cy - .4, 1.6, 0, 7); g.fill(); };
-  if (vertical) for (let yy = y + 6; yy < y + h - 3; yy += 11) { rv(x + 4, yy); if (w > 12) rv(x + w - 4, yy); }
-  else for (let xx = x + 6; xx < x + w - 3; xx += 11) { rv(xx, y + 4); if (h > 12) rv(xx, y + h - 4); }
-}
-function band(g, x, y, w, h) {
-  g.fillStyle = lin(g, x, y, x + (w > h ? 0 : w), y + (w > h ? h : 0), [[0, '#7a5a1c'], [.5, '#e8c873'], [1, '#6a4a14']]);
-  g.fillRect(x, y, w, h);
-}
-function domedGlass(g, x, y, w, h, r) {   // a glass chamber with a domed top and brass glazing bars, seen from the front
-  const top = y + w * .32;
-  g.save();
-  g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, top); g.bezierCurveTo(x, y - w * .02, x + w, y - w * .02, x + w, top); g.lineTo(x + w, y + h); g.closePath();
-  g.fillStyle = lin(g, x, 0, x + w, 0, [[0, 'rgba(255,214,150,.20)'], [.35, 'rgba(255,236,200,.10)'], [.7, 'rgba(120,80,40,.10)'], [1, 'rgba(255,210,140,.22)']]);
-  g.fill();
-  g.clip();
-  // glazing bars: arched like the glasshouse roof
-  g.strokeStyle = 'rgba(176,128,58,.55)'; g.lineWidth = 2.5;
-  for (let k = 1; k < 4; k++) { const xx = x + w * k / 4; g.beginPath(); g.moveTo(xx, y + h); g.lineTo(xx, top - 10); g.stroke(); }
-  for (let yy = top + 60; yy < y + h; yy += 70) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + w, yy); g.stroke(); }
-  g.strokeStyle = 'rgba(255,240,210,.35)'; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(x + w * .12, y + h - 10); g.lineTo(x + w * .12, top); g.stroke();
-  g.restore();
-  // the brass rim of the dome and a finial
-  g.strokeStyle = '#7a5a1c'; g.lineWidth = 5;
-  g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, top); g.bezierCurveTo(x, y - w * .02, x + w, y - w * .02, x + w, top); g.lineTo(x + w, y + h); g.stroke();
-  g.strokeStyle = '#e2c06e'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, top); g.bezierCurveTo(x, y - w * .02, x + w, y - w * .02, x + w, top); g.lineTo(x + w, y + h); g.stroke();
-  const fx = x + w / 2, fy = y + w * .07;
-  g.fillStyle = '#6a4a14'; g.fillRect(fx - 3, fy - 16, 6, 16);
-  g.fillStyle = rad(g, fx - 2, fy - 20, 1, 8, [[0, '#fff0b0'], [.5, '#d9b05a'], [1, '#6a4a14']]); g.beginPath(); g.arc(fx, fy - 18, 7, 0, 7); g.fill();
-}
-function gaugeFace(g, x, y, R, r, kind) {
-  g.fillStyle = rad(g, x - R * .3, y - R * .3, 2, R + 6, [[0, '#fff2c0'], [.6, '#d4ad5c'], [1, '#5e4212']]); g.beginPath(); g.arc(x, y, R + 6, 0, 7); g.fill();
-  g.fillStyle = rad(g, x, y, 2, R, [[0, '#fbf3dc'], [1, '#dccb9e']]); g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
-  g.strokeStyle = '#3a2a14'; g.lineWidth = 1.5;
-  const n = kind === 'clock' ? 12 : 9;
-  for (let k = 0; k < n; k++) {
-    const a = kind === 'clock' ? k / n * Math.PI * 2 : Math.PI * .75 + k / (n - 1) * Math.PI * 1.5;
-    g.beginPath(); g.moveTo(x + Math.cos(a) * R * .78, y + Math.sin(a) * R * .78); g.lineTo(x + Math.cos(a) * R * .92, y + Math.sin(a) * R * .92); g.stroke();
-  }
-  if (kind !== 'clock') { g.strokeStyle = '#a8321f'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, R * .85, Math.PI * 1.95, Math.PI * 2.25); g.stroke(); }
-  const a1 = kind === 'clock' ? -1.1 : Math.PI * (1 + r() * .9), a2 = 1.9;
-  g.strokeStyle = '#1e140a'; g.lineCap = 'round'; g.lineWidth = 2.5;
-  g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a1) * R * .75, y + Math.sin(a1) * R * .75); g.stroke();
-  if (kind === 'clock') { g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a2) * R * .5, y + Math.sin(a2) * R * .5); g.stroke(); }
-  g.fillStyle = '#6a4a14'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - R * .35, y - R * .4, R * .35, R * .18, -.6, 0, 7); g.fill();
-}
-function lantern(g, x, y) {
-  g.save(); g.globalCompositeOperation = 'lighter';
-  g.fillStyle = rad(g, x, y + 14, 2, 120, [[0, 'rgba(255,200,110,.55)'], [.3, 'rgba(255,170,80,.18)'], [1, 'rgba(255,170,80,0)']]);
-  g.beginPath(); g.arc(x, y + 14, 120, 0, 7); g.fill(); g.restore();
-  g.strokeStyle = '#2a1c10'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - 12); g.stroke();
-  g.fillStyle = '#2a1c10'; g.beginPath(); g.moveTo(x - 12, y); g.lineTo(x + 12, y); g.lineTo(x + 6, y - 12); g.lineTo(x - 6, y - 12); g.fill();
-  g.fillStyle = rad(g, x, y + 14, 1, 14, [[0, '#fff6d0'], [.5, '#ffc060'], [1, '#c77a20']]); g.fillRect(x - 9, y, 18, 26);
-  g.strokeStyle = '#2a1c10'; g.lineWidth = 2; g.strokeRect(x - 9, y, 18, 26); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 26); g.stroke();
-  g.fillStyle = '#2a1c10'; g.fillRect(x - 11, y + 26, 22, 4);
-}
-function paintMachine(g, level) {
-  const r = rng(level.seed || 9);
-  // --- the workshop: a tall glasshouse in warm evening light
-  g.fillStyle = lin(g, 0, 0, 0, SH, [[0, '#4a3a22'], [.35, '#7a6238'], [.7, '#5a4a2c'], [1, '#2e2414']]);
-  g.fillRect(0, 0, SW, SH);
-  g.fillStyle = rad(g, SW * .5, 160, 20, 700, [[0, 'rgba(255,214,140,.75)'], [.4, 'rgba(240,180,90,.25)'], [1, 'rgba(200,140,60,0)']]);
-  g.fillRect(0, 0, SW, SH);
-  const blob = (x, y, rr0, col) => { g.fillStyle = rad(g, x, y, 0, rr0, [[0, col], [1, col.replace(/[\d.]+\)$/, '0)')]]); g.beginPath(); g.arc(x, y, rr0, 0, 7); g.fill(); };
-  for (let k = 0; k < 90; k++) blob(r() * SW, 380 + r() * 300, 30 + r() * 80, `rgba(${70 + r() * 40 | 0},${90 + r() * 30 | 0},${40 + r() * 20 | 0},.28)`);
-  // amber panes and dark timber glazing bars, a pitched roof
-  const bar = (x0, y0, x1, y1, w) => {
-    g.lineCap = 'round';
-    g.strokeStyle = '#1f150b'; g.lineWidth = w + 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-    g.strokeStyle = '#4a3220'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-    g.strokeStyle = 'rgba(255,200,130,.25)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0 - w / 4, y0); g.lineTo(x1 - w / 4, y1); g.stroke();
-  };
-  for (let x = 0; x <= SW; x += 128) { bar(x, 200, x, 760, 9); bar(x + 64, 230, x + 64, 760, 4); }
-  for (const y of [200, 420, 600]) bar(0, y, SW, y, 7);
-  for (let x = -200; x <= SW + 200; x += 110) { bar(SW / 2, -40, x, 200, 5); }
-  g.fillStyle = 'rgba(255,220,160,.06)'; for (let x = 0; x < SW; x += 128) { g.beginPath(); g.moveTo(x + 20, 760); g.lineTo(x + 50, 760); g.lineTo(x + 110, 210); g.lineTo(x + 90, 210); g.fill(); }
-  // hanging ferns and ivy at the sides
-  for (let k = 0; k < 10; k++) {
-    let x = (k < 5 ? 20 + r() * 220 : SW - 240 + r() * 220), y = 200;
-    const len = 120 + r() * 260;
-    g.strokeStyle = 'rgba(60,80,30,.8)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y);
-    const pts = [];
-    for (let s = 0; s < len; s += 12) { x += (r() - .5) * 8; y += 12; g.lineTo(x, y); pts.push([x, y]); }
-    g.stroke();
-    for (const [lx, ly] of pts) ivyLeaf(g, lx + (r() < .5 ? -6 : 6), ly, 6 + r() * 5, r() * 6, r());
-  }
-  // shelves of potted seedlings in the background
-  for (const sy of [520, 690]) {
-    g.fillStyle = 'rgba(40,26,14,.7)'; g.fillRect(0, sy, SW, 10);
-    for (let x = 30 + r() * 40; x < SW - 20; x += 60 + r() * 70) backPot(g, x, sy, r);
-  }
-  for (let k = 0; k < 5; k++) lantern(g, 120 + k * 260 + r() * 40, 120 + r() * 60);
-  // haze so the back sits behind the machine
-  g.fillStyle = 'rgba(60,40,18,.38)'; g.fillRect(0, 0, SW, SH);
-  // --- the machine's spine: a brass column with a great clock, behind the chambers
-  const cx = (level.spine || 160) * C;
-  g.fillStyle = lin(g, cx - 40, 0, cx + 40, 0, [[0, '#3c2a0e'], [.3, '#a8823a'], [.5, '#e8cc80'], [.7, '#9a7430'], [1, '#3a280c']]);
-  g.fillRect(cx - 34, 0, 68, FLOOR * C);
-  for (let y = 40; y < FLOOR * C; y += 90) band(g, cx - 42, y, 84, 10);
-  gaugeFace(g, cx, 70, 46, r, 'clock');
-  // --- pipes and gauges listed by the level (decoration only)
-  for (const p of level.pieces) if (p.type === 'pipe') {
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    const path = () => { g.beginPath(); p.pts.forEach(([x, y], k) => k ? g.lineTo(x * C, y * C) : g.moveTo(x * C, y * C)); };
-    g.strokeStyle = '#3a1c0c'; g.lineWidth = 20; path(); g.stroke();
-    g.strokeStyle = '#b0683a'; g.lineWidth = 16; path(); g.stroke();
-    g.strokeStyle = 'rgba(255,210,160,.55)'; g.lineWidth = 4; path(); g.stroke();
-    for (const [x, y] of p.pts) { g.fillStyle = '#7a5a1c'; g.beginPath(); g.arc(x * C, y * C, 13, 0, 7); g.fill(); g.fillStyle = '#e2c06e'; g.beginPath(); g.arc(x * C, y * C, 9, 0, 7); g.fill(); }
-  }
-  for (const p of level.pieces) if (p.type === 'gauge') gaugeFace(g, p.x * C, p.y * C, (p.r || 7) * C, r, p.kind);
-  // --- glass chambers behind the tanks
-  for (const p of level.pieces) if (p.type === 'chamber') domedGlass(g, p.x * C, p.y * C, p.w * C, p.h * C, r);
-  // --- the floor: worn flagstones
-  const fy = FLOOR * C;
-  g.fillStyle = lin(g, 0, fy, 0, SH, [[0, '#6a5a44'], [1, '#3a3024']]); g.fillRect(0, fy, SW, SH - fy);
-  for (let x = 0; x < SW; x += 90 + (r() * 40 | 0)) { g.fillStyle = 'rgba(20,14,8,.45)'; g.fillRect(x, fy, 2, SH - fy); }
-  g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(0, fy, SW, 2);
-  // --- copper plates, chutes and the jar
-  for (const p of level.pieces) {
-    if (p.type === 'plate') copperPlate(g, p.x * C, p.y * C, p.w * C, p.h * C, r);
-    else if (p.type === 'chute') {
-      const t = (p.t || 3) * C, x1 = p.x1 * C, y1 = p.y1 * C, x2 = p.x2 * C, y2 = p.y2 * C;
-      g.lineCap = 'round';
-      g.strokeStyle = '#3a1c0c'; g.lineWidth = t + 4; g.beginPath(); g.moveTo(x1, y1 + t / 2); g.lineTo(x2, y2 + t / 2); g.stroke();
-      g.strokeStyle = lin(g, 0, Math.min(y1, y2), 0, Math.max(y1, y2) + t, [[0, '#d08a52'], [1, '#8a4a24']]); g.lineWidth = t; g.beginPath(); g.moveTo(x1, y1 + t / 2); g.lineTo(x2, y2 + t / 2); g.stroke();
-      g.strokeStyle = 'rgba(255,215,165,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y1 + 2); g.lineTo(x2, y2 + 2); g.stroke();
-      const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 60));
-      for (let k = 0; k <= n; k++) { const xx = x1 + (x2 - x1) * k / n, yy = y1 + (y2 - y1) * k / n + t / 2; g.fillStyle = '#4a2410'; g.beginPath(); g.arc(xx, yy, 2.4, 0, 7); g.fill(); g.fillStyle = '#f0b880'; g.beginPath(); g.arc(xx - .5, yy - .5, 1.5, 0, 7); g.fill(); }
-    } else if (p.type === 'drain') {
-      const x = p.x * C, w = p.w * C;
-      g.fillStyle = '#120c06'; g.fillRect(x, fy, w, SH - fy);
-      g.fillStyle = '#5a4a30'; for (let xx = x + 3; xx < x + w; xx += 8) g.fillRect(xx, fy, 3, 10);
-    }
-  }
-  // soft vignette
-  g.fillStyle = rad(g, SW / 2, SH * .45, SH * .45, SH * .95, [[0, 'rgba(20,10,0,0)'], [1, 'rgba(20,10,0,.4)']]);
-  g.fillRect(0, 0, SW, SH);
-}
-// The collecting jar is drawn over the matter, so the glass and the label sit in front of what is inside.
-function drawJar(g, w) {
-  const j = w.jar; if (!j) return;
-  const x = j.x * C, y = j.y * C, wd = j.w * C, h = j.h * C;
-  g.save();
-  g.fillStyle = 'rgba(220,240,235,.10)'; rr(g, x, y, wd, h, 10); g.fill();
-  g.strokeStyle = 'rgba(210,235,230,.75)'; g.lineWidth = 3; rr(g, x + 2, y, wd - 4, h - 2, 10); g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 12, y + 16); g.lineTo(x + 12, y + h - 18); g.stroke();
-  band(g, x - 4, y - 6, wd + 8, 10);
-  const c = w.jarCount(), L = w.level;
-  // the label: cream card, copperplate lettering, and a fill line for "enough"
-  const lw = Math.min(wd - 30, 120), lx = x + (wd - lw) / 2, ly = y + h * .42;
-  g.fillStyle = 'rgba(239,230,207,.94)'; rr(g, lx, ly, lw, 34, 3); g.fill();
-  g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.5; rr(g, lx + 3, ly + 3, lw - 6, 28, 2); g.stroke();
-  g.fillStyle = '#3a2c1c'; g.font = 'italic 17px "IM Fell English", Georgia, serif'; g.textAlign = 'center';
-  g.fillText(L.makes === 'COMPOST' ? 'Compost' : 'Plant food', lx + lw / 2, ly + 23);
-  g.restore();
-}
 L.push({ name: 'Your own plant food', tip: 'Pour the plant food you made into the tank. The pulley, the seesaw and the grating all matter.', need: 240, well: 480, feed: 200,
   pieces: [
     { type: 'seesaw', id: 'S', x: 150, y: 110, len: 40, tilt: -1, need: 24 },
@@ -225,4 +81,87 @@ L.push({ name: 'Your own plant food', tip: 'Pour the plant food you made into th
     { type: 'can', id: 'c', x: 118, y: 34, dir: 1, mat: 'WATER', amount: 320 },
     { type: 'pin', id: '3', holds: 'c', x: 82, y: 26 },
   ] });
+L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 320, well: 420, rich: 200,
+  tip: 'Compost soaked in plant food is the richest. But neat feed burns compost to ash.',
+  spine: 70,
+  pieces: [
+    { type: 'chamber', x: 146, y: 0, w: 60, h: 40, label: 'Water' },
+    { type: 'chamber', x: 146, y: 40, w: 60, h: 16 },
+    { type: 'chamber', x: 146, y: 54, w: 60, h: 44, label: 'Compost' },
+    { type: 'pipe', pts: [[70, 30], [110, 30], [110, 120], [146, 120]] },
+    { type: 'gauge', x: 260, y: 50, r: 9, kind: 'clock' },
+    { type: 'gauge', x: 110, y: 150, r: 8 },
+    { type: 'plate', x: 148, y: 14, w: 4, h: 86 },
+    { type: 'plate', x: 200, y: 14, w: 4, h: 56 },
+    { type: 'fill', mat: 'WATER', x: 152, y: 28, w: 48, h: 10 },
+    { type: 'pin', id: '1', x: 152, y: 40, len: 48 },
+    { type: 'fill', mat: 'FEED', x: 152, y: 48, w: 48, h: 6 },
+    { type: 'pin', id: '2', x: 152, y: 56, len: 48 },
+    { type: 'fill', mat: 'COMPOST', x: 152, y: 84, w: 48, h: 10 },
+    { type: 'pin', id: '3', x: 152, y: 96, len: 48 },
+    { type: 'pin', id: '4', x: 200, y: 70, len: 26, vertical: true },
+    { type: 'plate', x: 200, y: 96, w: 4, h: 4 },
+    { type: 'plate', x: 222, y: 60, w: 4, h: 152 },
+    { type: 'chute', x1: 204, y1: 98, x2: 222, y2: 104 },
+    { type: 'drain', x: 204, w: 18 },
+    { type: 'jar', x: 148, y: 182, w: 56, h: 30 },
+  ] }, 1.45, 176, 14));
+L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 380, well: 470, best: 530,
+  tip: 'Make compost. Neat feed burns compost to ash, and grit spoils the jar.',
+  spine: 230,
+  pieces: [
+    { type: 'chamber', x: 104, y: 14, w: 56, h: 50, label: 'Leaf mould' },
+    { type: 'chamber', x: 160, y: 14, w: 54, h: 50, label: 'Feed' },
+    { type: 'chamber', x: 104, y: 62, w: 58, h: 40, label: 'Grit' },
+    { type: 'pipe', pts: [[230, 20], [260, 20], [260, 150], [240, 150]] },
+    { type: 'gauge', x: 280, y: 60, r: 9, kind: 'clock' },
+    { type: 'gauge', x: 60, y: 120, r: 8 },
+    // top row: leaf mould on the left, feed on the right, with a pin between them
+    { type: 'plate', x: 106, y: 24, w: 4, h: 78 },
+    { type: 'plate', x: 210, y: 24, w: 4, h: 40 },
+    { type: 'fill', mat: 'COMPOST', x: 110, y: 46, w: 50, h: 12 },
+    { type: 'pin', id: '1', x: 110, y: 60, len: 50 },
+    { type: 'pin', id: '2', x: 160, y: 30, len: 30, vertical: true, end: -1 },
+    { type: 'fill', mat: 'FEED', x: 162, y: 50, w: 48, h: 10 },
+    { type: 'plate', x: 162, y: 60, w: 52, h: 4 },
+    // the grit chamber: a sloping pin floor, and a door into the waste shaft
+    { type: 'fill', mat: 'STONE', x: 110, y: 76, w: 50, h: 8 },
+    { type: 'pin', id: '3', x1: 110, y1: 86, x2: 159, y2: 100 },
+    { type: 'pin', id: '4', x: 160, y: 66, len: 34, vertical: true, end: -1 },
+    { type: 'plate', x: 160, y: 102, w: 4, h: 110 },
+    { type: 'plate', x: 210, y: 64, w: 4, h: 148 },
+    { type: 'drain', x: 164, w: 46 },
+    // the shaft down to the jar
+    { type: 'plate', x: 106, y: 102, w: 4, h: 74 },
+    { type: 'jar', x: 110, y: 182, w: 48, h: 30 },
+  ] }, 1.45, 160, 20));
+L.push(big({ name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 450, well: 600, best: 700,
+  tip: 'The jar valve opens when the bucket on the rope is heavy enough. Grit is heavy.',
+  spine: 240,
+  pieces: [
+    { type: 'chamber', x: 56, y: 10, w: 46, h: 36, label: 'Grit' },
+    { type: 'chamber', x: 102, y: 10, w: 50, h: 36, label: 'Feed' },
+    { type: 'chamber', x: 100, y: 40, w: 52, h: 54, label: 'Water' },
+    { type: 'pipe', pts: [[240, 40], [200, 40], [200, 120], [160, 120]] },
+    { type: 'gauge', x: 200, y: 160, r: 10, kind: 'clock' },
+    { type: 'gauge', x: 290, y: 90, r: 8 },
+    { type: 'pulley', id: 'P', bucket: { x: 58, y: 150, w: 40, h: 16 }, gate: { x: 112, y: 90, w: 26, h: 3 }, need: 300, drop: 14, wheels: [[78, 4], [125, 4]] },
+    // grit hopper: a sloping pin floor over the shaft, and a door into the feed tank
+    { type: 'plate', x: 56, y: 16, w: 4, h: 112 },
+    { type: 'plate', x: 100, y: 16, w: 2, h: 14 },
+    { type: 'fill', mat: 'STONE', x: 60, y: 34, w: 40, h: 5 },
+    { type: 'pin', id: '1', x1: 60, y1: 40, x2: 99, y2: 46 },
+    { type: 'pin', id: '2', x: 100, y: 30, len: 16, vertical: true, end: -1 },
+    // feed tank above the water tank
+    { type: 'plate', x: 150, y: 16, w: 4, h: 78 },
+    { type: 'fill', mat: 'FEED', x: 102, y: 36, w: 48, h: 8 },
+    { type: 'pin', id: '3', x: 102, y: 46, len: 48 },
+    // water tank: a door low in its left wall, and the valve in its floor
+    { type: 'plate', x: 100, y: 46, w: 2, h: 30 },
+    { type: 'pin', id: '4', x: 100, y: 76, len: 14, vertical: true, end: -1 },
+    { type: 'fill', mat: 'WATER', x: 102, y: 78, w: 48, h: 10 },
+    { type: 'plate', x: 98, y: 90, w: 14, h: 4 }, { type: 'plate', x: 138, y: 90, w: 16, h: 4 },
+    { type: 'plate', x: 98, y: 94, w: 4, h: 34 },
+    { type: 'jar', x: 104, y: 182, w: 46, h: 30 },
+  ] }, 1.5, 105, 16));
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,7 +9,7 @@
 'use strict';
 
 const W = 320, H = 220;
-const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9 };
+const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9, ASH: 10 };
 const solid = m => m >= 1 && m <= 4;
 const liquid = m => m >= 5 && m <= 7;
 const grain = m => m >= 8;
@@ -116,7 +116,8 @@ function World(level) {
   if (this.machine) {   // a machine level: what lands in the jar is counted instead of a plant
     const j = level.pieces.find(p => p.type === 'jar');
     if (!j) throw new Error('Machine level "' + level.name + '" has no jar');
-    this.jar = { ...j, cells: Shapes.rect(j.x + 2, j.y - 6, j.w - 4, j.h - 2 + 6).map(([x, y]) => y * W + x) };
+    this.jar = { ...j, cells: Shapes.rect(j.x + 2, j.y - 6, j.w - 4, j.h - 2 + 6).map(([x, y]) => y * W + x), neat: 0 };
+    this.jarMask = new Uint8Array(W * H); for (const i of this.jar.cells) this.jarMask[i] = 1;
     this.mouth = []; this.leaf = [];
   } else if (!pot) throw new Error('Level "' + level.name + '" has no plant');
   if (pot) {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
@@ -363,6 +364,10 @@ World.prototype.step = function () {
   // or a little way off through plant food). Feed with no water left to take stays neat.
   for (let i = W; i < W * (H - 1); i++) {
     if (t[i] !== M.FEED) continue;
+    // in the machine, neat feed that reaches the jar spoils it, even if it would mix there
+    if (this.machine && this.jarMask[i]) this.jar.neat++;
+    // in the machine, neat feed burns compost into useless ash
+    if (this.machine) { let burnt = false; for (const j of [i + W, i - W, i + 1, i - 1]) if (t[j] === M.COMPOST) { t[j] = M.ASH; t[i] = M.ASH; act++; burnt = true; break; } if (burnt) continue; }
     // it needs a drop of water close by: next to it, or a short way off through plant food
     let near = false;
     for (const j of [i + W, i - W, i + 1, i - 1]) { if (t[j] === M.WATER) { t[i] = M.FOOD; t[j] = M.FOOD; act++; near = true; break; } }
@@ -410,7 +415,8 @@ World.prototype.result = function () {
     const want = M[L.makes || 'FOOD'], c = this.jarCount();
     if (c.bad > 4) return { state: 'spoiled', leaves: 0, made: c.good, bad: c.bad };
     if (c.good < L.need) return { state: 'short', leaves: 0, made: c.good };
-    return { state: 'saved', leaves: 1 + (c.good >= L.well ? 1 : 0) + (c.good >= L.best ? 1 : 0), made: c.good };
+    const third = L.rich ? c.food >= L.rich : c.good >= L.best;   // rich compost: soaked in plant food
+    return { state: 'saved', leaves: 1 + (c.good >= L.well ? 1 : 0) + (third ? 1 : 0), made: c.good, food: c.food };
   }
   if (p.harm) return { state: 'lost', leaves: 0 };
   if (p.water < L.need) return { state: 'thirsty', leaves: 0 };
@@ -419,10 +425,11 @@ World.prototype.result = function () {
 
 World.prototype.jarCount = function () {
   const want = M[this.level.makes || 'FOOD'];
-  let good = 0, bad = 0, water = 0;
-  const settled = this.settled();   // neat feed may still be mixing into water as it lands, so it only counts once all is still
-  for (const i of this.jar.cells) { const m = this.t[i]; if (m === want) good++; else if (m === M.WATER) water++; else if (m === M.FEED ? settled : m >= 5) bad++; }
-  return { good, bad, water };
+  let good = 0, water = 0, food = 0;
+  const wet = want === M.COMPOST;   // compost may be wet with water or plant food
+  let bad = this.jar.neat;   // every drop of neat feed that ever reached the jar
+  for (const i of this.jar.cells) { const m = this.t[i]; if (m === want) good++; else if (m === M.WATER) water++; else if (m === M.FOOD && wet) food++; else if (m >= 5 && m !== M.FEED) bad++; }
+  return { good, bad, water, food };
 };
 
 root.Glasshouse = { W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, weightOf };

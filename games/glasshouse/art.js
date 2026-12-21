@@ -320,6 +320,7 @@ const PIECE = {
     }
   },
   netting(g, p) {
+    if (p.id) return;   // a net on a lever is drawn as it moves
     const x = p.x * C, y = p.y * C, w = p.w * C, h = Math.max(2, p.h || 2) * C;
     g.strokeStyle = 'rgba(46,96,52,.95)'; g.lineWidth = 1.3;
     for (let xx = x; xx <= x + w; xx += 7) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx + 4, y + h); g.stroke(); g.beginPath(); g.moveTo(xx + 4, y); g.lineTo(xx, y + h); g.stroke(); }
@@ -340,6 +341,14 @@ const PIECE = {
     g.fillStyle = '#1e1a16'; g.fillRect(x, fy, w, SH - fy);
     g.fillStyle = '#4a433b'; for (let xx = x + 3; xx < x + w; xx += 7) g.fillRect(xx, fy, 3, SH - fy);
     g.fillStyle = '#5a5248'; g.fillRect(x - 3, fy - 2, w + 6, 4);
+  },
+  rose(g, p) {   // a rose bush in a small pot (the aphids on it are drawn as they come and go)
+    const x = p.x * C, y = p.y * C;
+    g.strokeStyle = '#4a5a2a'; g.lineWidth = 3;
+    for (const [a, b, c2, d] of [[0, -14, -20, -46], [0, -14, 18, -50], [0, -14, 2, -58], [0, -14, -30, -32], [0, -14, 28, -34]]) { g.beginPath(); g.moveTo(x + a * C / 4, y + b * C); g.quadraticCurveTo(x + c2, y + d + 20, x + c2 * 1.4, y + d * 1.05); g.stroke(); }
+    for (let k = 0; k < 26; k++) { const a = k * 2.4, rr2 = 14 + (k * 7) % 22; g.fillStyle = k % 3 ? '#3f6a2e' : '#56803a'; g.beginPath(); g.ellipse(x + Math.cos(a) * rr2 * 1.3, y - 46 * C / 4 * 4 / 4 - 10 + Math.sin(a) * rr2 * .7 - 26, 7, 4, a, 0, 7); g.fill(); }
+    for (const [dx, dy] of [[-22, -70], [18, -78], [2, -92], [-34, -54], [30, -58]]) { g.fillStyle = '#c23a4a'; g.beginPath(); g.arc(x + dx, y + dy, 6, 0, 7); g.fill(); g.fillStyle = '#e06070'; g.beginPath(); g.arc(x + dx - 1, y + dy - 1, 3, 0, 7); g.fill(); }
+    terracotta(g, x, y, 16 * C + 4, 14 * C);
   },
   plant(g, p) {
     const r = (p.r || 18) * C, h = (p.h || 28) * C, x = p.x * C, y = p.y * C;
@@ -395,14 +404,14 @@ const VESSEL = {
     g.restore(); void full;
   },
   bottle(g, x, y, d, full, mat) {   // an amber glass bottle of concentrated feed, or a green one of plant food
-    const food = mat === 7, kill = mat === 11;
+    const food = mat === 7, kill = mat === 11, bug = mat === 15;
     g.save(); g.translate(x, y); g.scale(d, 1);
     g.fillStyle = 'rgba(30,20,10,.25)'; g.beginPath(); g.ellipse(0, 1, 13, 3, 0, 0, 7); g.fill();
-    g.fillStyle = kill ? 'rgba(62,30,80,.94)' : food ? 'rgba(52,84,34,.92)' : 'rgba(120,60,10,.92)';
+    g.fillStyle = bug ? 'rgba(28,70,66,.94)' : kill ? 'rgba(62,30,80,.94)' : food ? 'rgba(52,84,34,.92)' : 'rgba(120,60,10,.92)';
     g.beginPath(); g.moveTo(-12, 0); g.lineTo(-12, -30); g.quadraticCurveTo(-12, -40, -4, -44); g.lineTo(-4, -54); g.lineTo(4, -54); g.lineTo(4, -44); g.quadraticCurveTo(12, -40, 12, -30); g.lineTo(12, 0); g.closePath(); g.fill();
-    g.fillStyle = kill ? 'rgba(150,80,175,.85)' : food ? 'rgba(160,184,80,.85)' : 'rgba(214,140,40,.85)'; const lv = -30 * full; g.fillRect(-10, lv, 20, -lv - 2);
+    g.fillStyle = bug ? 'rgba(90,170,160,.85)' : kill ? 'rgba(150,80,175,.85)' : food ? 'rgba(160,184,80,.85)' : 'rgba(214,140,40,.85)'; const lv = -30 * full; g.fillRect(-10, lv, 20, -lv - 2);
     g.fillStyle = 'rgba(255,230,180,.45)'; g.fillRect(-8, -38, 3, 34);
-    g.fillStyle = '#efe4c8'; g.fillRect(-11, -26, 22, 14); g.scale(d, 1); g.fillStyle = '#7a3f1a'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText(kill ? 'WEEDS' : food ? 'FOOD' : 'FEED', 0, -16); if (kill) { g.fillStyle = '#6b1f1f'; g.font = '700 5px Figtree, sans-serif'; g.fillText('POISON', 0, -21); } g.scale(d, 1);
+    g.fillStyle = '#efe4c8'; g.fillRect(-11, -26, 22, 14); g.scale(d, 1); g.fillStyle = '#7a3f1a'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText(bug ? 'BUGS' : kill ? 'WEEDS' : food ? 'FOOD' : 'FEED', 0, -16); if (kill || bug) { g.fillStyle = '#6b1f1f'; g.font = '700 5px Figtree, sans-serif'; g.fillText('POISON', 0, -21); } g.scale(d, 1);
     g.fillStyle = '#b08a5a'; g.fillRect(-4, -59, 8, 6);
     g.restore();
   },
@@ -533,6 +542,51 @@ function drawPulley(g, u, tick) {
   g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(tx, gy + 4, 3, 0, 7); g.fill();
 }
 
+/* Pests and helpers: aphids on leaves, ladybirds in flight, the ladybird box, nets on levers, and paddle wheels. */
+function drawCritters(g, w, now) {
+  const Mesh = q => q.y * W + q.x;
+  const t = w.t, M = G.M;
+  if (w.aphids > 0) for (let i = 0; i < t.length; i++) if (t[i] === M.APHID) {
+    const x = (i % W) * C + 2, y = ((i / W) | 0) * C + 2;
+    g.fillStyle = '#b5d86a'; g.beginPath(); g.ellipse(x, y, 2.6, 1.9, .4, 0, 7); g.fill();
+    g.fillStyle = '#6f8f30'; g.fillRect(x + 1.5, y - .5, 1, 1);
+  }
+  for (const b of w.boxes) {
+    const x = b.x * C, y = b.y * C, open = b.open >= 0;
+    g.fillStyle = lin(g, x - 22, 0, x + 22, 0, [[0, '#6b4424'], [.5, '#9a6a3c'], [1, '#5a3a1e']]); g.fillRect(x - 22, y - 26, 44, 26);
+    g.strokeStyle = '#3e2814'; g.lineWidth = 1.5; g.strokeRect(x - 22, y - 26, 44, 26);
+    g.fillStyle = '#efe4c8'; g.fillRect(x - 15, y - 19, 30, 11); g.fillStyle = '#7a1f1f'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText('LADYBIRDS', x, y - 11);
+    g.save(); g.translate(x - 22, y - 26); g.rotate(open ? -1.2 : 0); g.fillStyle = '#7a5030'; g.fillRect(0, -5, 46, 5); g.restore();
+  }
+  for (const b of w.bugs) {
+    if (w.tick < b.start) continue;
+    const x = b.x * C + 2, y = b.y * C + 2, fly = !b.dead && !b.full;
+    if (b.dead) { g.fillStyle = 'rgba(60,20,20,.6)'; g.beginPath(); g.ellipse(x, y, 4, 2.5, 0, 0, 7); g.fill(); continue; }
+    if (fly) { g.fillStyle = 'rgba(230,240,255,.55)'; const f = Math.sin(now / 30 + b.start) * 2; g.beginPath(); g.ellipse(x - 4, y - 3 + f, 4, 2, -.5, 0, 7); g.ellipse(x + 4, y - 3 - f, 4, 2, .5, 0, 7); g.fill(); }
+    g.fillStyle = '#c8202a'; g.beginPath(); g.arc(x, y, 4.2, Math.PI, 0); g.lineTo(x + 4.2, y + 1.5); g.lineTo(x - 4.2, y + 1.5); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(x, y - 3.2, 1.8, 0, 7); g.fill(); g.fillRect(x - .3, y - 4, .8, 5.5);
+    for (const [dx, dy] of [[-2.2, -1.2], [2.2, -1.2], [-2.6, .6], [2.6, .6]]) { g.beginPath(); g.arc(x + dx, y + dy, .9, 0, 7); g.fill(); }
+  }
+  for (const n of w.nets) {
+    const p = w.level.pieces.find(q => q.type === 'netting' && q.id === n.id && Mesh(q) === n.cells[0]), k0 = n.up < 0 ? 0 : Math.min(1, (w.tick - n.up) / 40), k = n.rolled ? 1 - k0 : k0;
+    const x = p.x * C, y = p.y * C, ww = p.w * C, h = Math.max(2, p.h || 2) * C;
+    const vertical = h > ww, len = (vertical ? h : ww) * (1 - k);
+    g.strokeStyle = 'rgba(46,96,52,.95)'; g.lineWidth = 1.3;
+    if (vertical) { for (let yy = y; yy <= y + len; yy += 7) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + ww, yy + 4); g.moveTo(x + ww, yy); g.lineTo(x, yy + 4); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + len); g.moveTo(x + ww, y); g.lineTo(x + ww, y + len); g.stroke(); }
+    else { for (let xx = x; xx <= x + len; xx += 7) { g.beginPath(); g.moveTo(xx, y); g.lineTo(xx + 4, y + h); g.moveTo(xx + 4, y); g.lineTo(xx, y + h); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.moveTo(x, y + h); g.lineTo(x + len, y + h); g.stroke(); }
+    g.fillStyle = lin(g, 0, y - 10, 0, y + 20, [[0, '#6f9a5c'], [.5, '#3f6c3a'], [1, '#274526']]);
+    if (vertical) { rr(g, x - 8, y - 12 + 0, ww + 16, 14 + k * 4, 6); } else { rr(g, x + len - 4, y - 9, 14 + k * 4, h + 18, 7); }
+    g.fill();
+  }
+  for (const wh of w.wheels) {
+    const x = wh.x * C, y = wh.y * C, r = wh.r * C;
+    g.fillStyle = '#5a3a1e'; g.fillRect(x - 3, y, 6, r + 30);
+    g.save(); g.translate(x, y); g.rotate(wh.turn);
+    g.strokeStyle = '#7a5030'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.stroke();
+    for (let k = 0; k < 8; k++) { g.rotate(Math.PI / 4); g.fillStyle = '#9a6a3c'; g.fillRect(r * .3, -3, r * .9, 6); g.fillStyle = '#6b4424'; g.fillRect(r * .95, -6, 4, 12); }
+    g.restore(); g.fillStyle = '#c9a14f'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+  }
+}
 /* The brake weight that drives a screw or belt: an iron weight on a cord round a brass drum, sinking as it runs. */
 function driveWeight(g, x, y, k) {
   const wy = y + 18 + k * 90;
@@ -708,8 +762,8 @@ function floret(g, x, y, s, k) {
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
 /* ================= Water, feed and pebbles ================= */
-const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70], 11: [128, 62, 150] };
-const isLiq = m => (m >= 5 && m <= 7) || m === 11;
+const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70], 11: [128, 62, 150], 15: [70, 150, 140] };
+const isLiq = m => (m >= 5 && m <= 7) || m === 11 || m === 15;
 function makeSprites(dpr) {
   const out = { 8: [], 9: [], 10: [], 12: [], 13: [] };
   for (let k = 0; k < 6; k++) {
@@ -739,7 +793,7 @@ function makeSprites(dpr) {
     out[13].push(wl);
   }
   out.drop = {};
-  for (const m of [5, 6, 7, 11]) {
+  for (const m of [5, 6, 7, 11, 15]) {
     const c = document.createElement('canvas'), s = 8 * dpr; c.width = c.height = s; const g = c.getContext('2d'); g.scale(dpr, dpr);
     const [R, Gc, B] = LIQ[m];
     g.fillStyle = rad(g, 3.5, 3.5, 0, 3.6, [[0, `rgba(${R + 30},${Gc + 30},${B + 30},.95)`], [.7, `rgba(${R},${Gc},${B},.85)`], [1, `rgba(${R},${Gc},${B},0)`]]);
@@ -781,7 +835,7 @@ function drawMatter(g, w, buf, bctx, sprites) {
   // pebbles and compost, each drawn as its own little sprite
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const m = t[y * W + x];
-    if (m < 8 || m === 11) continue;
+    if (m < 8 || m === 11 || m >= 14) continue;
     const s = sprites[m][tone[y * W + x] % 6];
     g.drawImage(s, x * C - 2, y * C - 2, 8, 8);
   }
@@ -1006,5 +1060,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { drawScrew, drawBelt, C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { drawCritters, drawScrew, drawBelt, C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,36 @@
+L.push({ solution: '314', name: 'Rain on the wheel', kind: 'machine', makes: 'FOOD', need: 420, well: 560, best: 640,
+  tip: 'Plant food, with no grit. The screw turns only while rain turns the wheel.',
+  spine: 290,
+  pieces: [
+    { type: 'chamber', x: 14, y: 104, w: 64, h: 54, label: 'Sump' },
+    { type: 'chamber', x: 14, y: 4, w: 64, h: 40, label: 'Rain' },
+    { type: 'chamber', x: 152, y: 92, w: 60, h: 80, label: 'Feed' },
+    { type: 'pipe', pts: [[230, 40], [262, 40], [262, 160], [240, 160]] },
+    { type: 'gauge', x: 290, y: 40, r: 9, kind: 'clock' },
+    // the sump: water over a bed of grit, a pin floor over a grating, and a door at the side
+    { type: 'plate', x: 16, y: 110, w: 4, h: 46 },
+    { type: 'plate', x: 72, y: 110, w: 2, h: 32 },
+    { type: 'fill', mat: 'STONE', x: 20, y: 148, w: 52, h: 6 },
+    { type: 'fill', mat: 'WATER', x: 20, y: 142, w: 52, h: 6 },
+    // the rain barrel pours over the paddle wheel and into the sump
+    { type: 'plate', x: 16, y: 12, w: 4, h: 30 }, { type: 'plate', x: 72, y: 12, w: 4, h: 30 },
+    { type: 'fill', mat: 'WATER', x: 20, y: 30, w: 52, h: 10 },
+    { type: 'plate', x: 20, y: 42, w: 24, h: 2 }, { type: 'plate', x: 46, y: 42, w: 26, h: 2 },
+    { type: 'pin', id: '1', x: 44, y: 42, len: 2, vertical: true, end: 1 },
+    { type: 'wheel', id: 'Wh', x: 45, y: 64, r: 7, drives: 'S' },
+    { type: 'pin', id: '3', x: 20, y: 156, len: 54 },
+    { type: 'pin', id: '2', x: 72, y: 142, len: 14, vertical: true, end: -1 },
+    { type: 'grate', x: 18, y: 168, w: 58 },
+    { type: 'plate', x: 16, y: 156, w: 4, h: 14 }, { type: 'plate', x: 74, y: 156, w: 2, h: 14 },
+    // under the grating, a chute down to the screw's foot
+    { type: 'chute', x1: 14, y1: 172, x2: 50, y2: 184 },
+    { type: 'plate', x: 10, y: 162, w: 4, h: 12 },
+    { type: 'chute', x1: 76, y1: 146, x2: 82, y2: 150 },
+    { type: 'screw', id: 'S', x1: 74, y1: 203, x2: 162, y2: 114, r: 4, rate: 4, speed: 1.2 },
+    { type: 'plate', x: 36, y: 204, w: 52, h: 3 }, { type: 'plate', x: 36, y: 182, w: 4, h: 22 }, { type: 'plate', x: 84, y: 176, w: 4, h: 28 },
+    // the mixing chamber with the feed in it, over the jar
+    { type: 'plate', x: 154, y: 122, w: 4, h: 54 }, { type: 'plate', x: 208, y: 122, w: 4, h: 54 },
+    { type: 'fill', mat: 'FEED', x: 158, y: 154, w: 50, h: 7 },
+    { type: 'pin', id: '4', x: 158, y: 162, len: 50 },
+    { type: 'jar', x: 150, y: 182, w: 64, h: 30 },
+  ] });

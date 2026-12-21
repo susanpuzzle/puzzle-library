@@ -9,11 +9,11 @@
 'use strict';
 
 const W = 320, H = 220;
-const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9, ASH: 10, WEEDKILLER: 11, WEED: 12, WILT: 13 };
+const M = { EMPTY: 0, SOLID: 1, PIN: 2, FLAP: 3, POT: 4, WATER: 5, FEED: 6, FOOD: 7, STONE: 8, COMPOST: 9, ASH: 10, WEEDKILLER: 11, WEED: 12, WILT: 13, APHID: 14, INSECTICIDE: 15 };
 const solid = m => m >= 1 && m <= 4;
-const liquid = m => (m >= 5 && m <= 7) || m === 11;   // water, neat feed, plant food, weedkiller
+const liquid = m => (m >= 5 && m <= 7) || m === 11 || m === 15;   // water, neat feed, plant food, weedkiller, insecticide
 const grain = m => m >= 8 && m <= 10;                  // pebbles, compost, ash
-const rooted = m => m >= 12;                           // weeds stay where they grow
+const rooted = m => m >= 12 && m <= 14;               // weeds and aphids stay where they are
 const FLOOR = H - 8;          // top of the stone floor
 const VESSELS = ['can', 'bottle', 'bucket', 'sack', 'jug'];
 /* How each vessel tips, in screen pixels before scaling: it rocks over its front foot (pivot) by ang radians,
@@ -82,6 +82,7 @@ const Pieces = {
   wall: p => Shapes.rect(p.x, p.y, p.w, p.h),
   stake: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, 1),
   spade: p => [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.line(p.x2, p.y2, p.x2 + (p.blade || 14) * Math.sign(p.x2 - p.x1 || 1), p.y2 + Math.round((p.blade || 14) * (p.y2 - p.y1) / Math.max(1, Math.abs(p.x2 - p.x1))), 3)],
+  rose: p => Shapes.pot(p.x, p.y, 8, 14).wall.concat(Shapes.pot(p.x, p.y, 8, 14).inside),
   flowerpot: p => Shapes.pot(p.x, p.y, p.r || 9, p.h || 16).wall.filter(([x, y]) => !(y === p.y && Math.abs(x - p.x) <= ((p.hole || 3) >> 1)))
 };
 // Pieces that are a mesh: liquids pass, pebbles and compost don't.
@@ -101,7 +102,7 @@ function World(level) {
   this.mv = new Uint32Array(W * H);     // last tick a cell moved, so nothing moves twice
   this.rand = rng(level.seed || 11);
   this.tick = 0; this.quiet = 0; this.drained = 0;
-  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = []; this.pushers = []; this.screws = []; this.belts = [];
+  this.pins = []; this.flaps = []; this.vessels = []; this.seesaws = []; this.pulleys = []; this.pushers = []; this.screws = []; this.belts = []; this.bugs = []; this.boxes = []; this.nets = []; this.wheels = [];
   this.plant = { water: 0, fed: 0, harm: null };
   const put = (cells, m) => { for (const [x, y] of cells) if (x >= 0 && x < W && y >= 0 && y < H) this.t[y * W + x] = m; };
   put(Shapes.rect(0, FLOOR, W, H - FLOOR), M.SOLID);
@@ -144,6 +145,10 @@ function World(level) {
       const sr = r + 5;
       put([[pot.x - sr - 1, FLOOR - 1], [pot.x - sr - 1, FLOOR - 2], [pot.x - sr - 1, FLOOR - 3], [pot.x + sr, FLOOR - 1], [pot.x + sr, FLOOR - 2], [pot.x + sr, FLOOR - 3]], M.SOLID);
       for (let y = FLOOR - 3; y < FLOOR; y++) for (let x = pot.x - sr; x < pot.x + sr; x++) if (this.t[y * W + x] === M.EMPTY) this.saucer.push(y * W + x);
+    }
+    if (pot.aphids) {   // aphids feeding on the plant's leaves
+      let k = 0;
+      for (const i of this.leaf) { const x = i % W, y = (i / W) | 0; if (y > top + 6 && ((x * 13 + y * 7) % 11 === 0) && k < pot.aphids) { this.t[i] = M.APHID; k++; } }
     }
     Object.assign(this.plant, { x: pot.x, y: pot.y, r, h, tall, spread });
   }
@@ -192,6 +197,17 @@ function World(level) {
       const u = { id: p.id, x: p.x, y: p.y, w: p.w, dir: p.dir || 1, run: p.run || 900, pace: p.pace || 3, on: -1, moved: 0 };
       put(Shapes.rect(p.x, p.y, p.w, 3), M.SOLID);
       this.belts.push(u);
+    } else if (p.type === 'aphids' || p.type === 'rose') {   // a colony of aphids (on a rose bush, if it is one)
+      const a = p.type === 'rose' ? { x: p.x - 7, y: p.y - 40, w: 15, h: 14 } : p;
+      for (const [x, y] of Shapes.rect(a.x, a.y, a.w, a.h)) { const i = y * W + x; if (this.t[i] === M.EMPTY && ((x * 7 + y * 5) % 4 === 0)) this.t[i] = M.APHID; }
+    } else if (p.type === 'bugbox') {   // a box of ladybirds; its lever opens the lid
+      this.boxes.push({ id: p.id, x: p.x, y: p.y, n: p.n || 6, open: -1 });
+    } else if (p.type === 'netting' && p.id) {   // netting rolled down on a cane; its lever rolls it up
+      const n = { id: p.id, cells: Mesh.netting(p).map(([x, y]) => y * W + x), up: -1, rolled: !!p.rolled };
+      if (n.rolled) for (const i of n.cells) this.net[i] = 0;   // rolled up for now; its lever lets it down
+      this.nets.push(n);
+    } else if (p.type === 'wheel') {   // a paddle wheel: water pouring over it turns it, and it drives a screw or belt
+      this.wheels.push({ id: p.id, x: p.x, y: p.y, r: p.r || 6, drives: p.drives, gear: p.gear || 3, charge: 0, last: -999, turn: 0 });
     } else if (p.type === 'weeds') {   // a clump of weeds: they choke whatever they grow in until weedkiller clears them
       // they grow from the top of the clump down to whatever they are rooted in
       for (let x = p.x; x < p.x + p.w; x++) for (let y = p.y; y < p.y + p.h + 30; y++) {
@@ -219,7 +235,7 @@ function World(level) {
     p.side = v && v.x < p.x ? 1 : -1;
   }
   for (let i = 0; i < W * H; i++) this.tone[i] = (this.rand() * 255) | 0;
-  this.weeds = 0; for (let i = 0; i < W * H; i++) if (this.t[i] === M.WEED) this.weeds++;
+  this.weeds = 0; this.aphids = 0; for (let i = 0; i < W * H; i++) { if (this.t[i] === M.WEED) this.weeds++; if (this.t[i] === M.APHID) this.aphids++; }
   this.totalWater = 0;
   for (let i = 0; i < W * H; i++) if (this.t[i] === M.WATER) this.totalWater++;
   for (const v of this.vessels) if (v.mat === M.WATER) this.totalWater += v.left;
@@ -233,6 +249,11 @@ World.prototype.pull = function (id) {
   if (p.holds) for (const vid of [].concat(p.holds)) {
     const v = this.vessels.find(v => v.id === vid); if (v) v.tipped = this.tick;
     for (const u of this.screws.concat(this.belts)) if (u.id === vid && u.on < 0) u.on = this.tick;   // the brake is off: the weight starts to fall
+    for (const b of this.boxes) if (b.id === vid && b.open < 0) {   // out fly the ladybirds
+      b.open = this.tick;
+      for (let k = 0; k < b.n; k++) this.bugs.push({ x: b.x - 3 + (k % 4) * 2, y: b.y - 6 - (k >> 2) * 2, start: this.tick + k * 12, eaten: 0, dead: false, full: false });
+    }
+    for (const n of this.nets) if (n.id === vid && n.up < 0) { n.up = this.tick; for (const i of n.cells) this.net[i] = n.rolled ? 1 : 0; this.fieldAt = -99; }
   }
   this.quiet = 0;
   return true;
@@ -281,11 +302,54 @@ World.prototype.seesawLoad = function (s) {
   }
   return w;
 };
+/* Ladybirds fly by the shortest open way to the nearest aphids and eat them, a few each, then settle.
+   They can't get through netting or anything solid, and insecticide kills them. */
+const LADYBIRD_APPETITE = 14;
+World.prototype.ladybirds = function () {
+  const t = this.t, tk = this.tick, net = this.net;
+  const flying = this.bugs.filter(b => !b.dead && !b.full && tk >= b.start);
+  if (!flying.length) return this.bugs.some(b => !b.dead && !b.full) ? 1 : 0;
+  const open = i => (t[i] === M.EMPTY || (liquid(t[i]) && t[i] !== M.INSECTICIDE)) && !net[i];
+  if (!this.field || tk - this.fieldAt >= 8) {   // distance to the nearest aphid, through open air
+    const d = this.field || (this.field = new Int32Array(W * H));
+    d.fill(-1); const q = new Int32Array(W * H); let qh = 0, qt = 0;
+    for (let i = 0; i < W * H; i++) if (t[i] === M.APHID) { d[i] = 0; q[qt++] = i; }
+    while (qh < qt) { const i = q[qh++], x = i % W; for (const j of [i - W, i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1]) if (j >= 0 && j < W * H && d[j] < 0 && open(j)) { d[j] = d[i] + 1; q[qt++] = j; } }
+    this.fieldAt = tk;
+  }
+  const d = this.field;
+  let act = 0;
+  for (const b of flying) {
+    const i = b.y * W + b.x;
+    if (t[i] === M.INSECTICIDE || [i - W, i + W, i - 1, i + 1].some(j => t[j] === M.INSECTICIDE)) { b.dead = true; act++; continue; }
+    if ((tk + b.start) % 2) { act++; continue; }
+    // next to an aphid? eat it
+    const prey = [i - W, i + W, i - 1, i + 1, i - W - 1, i - W + 1, i + W - 1, i + W + 1].find(j => t[j] === M.APHID);
+    if (prey !== undefined) { t[prey] = M.EMPTY; this.aphids--; b.eaten++; if (b.eaten >= LADYBIRD_APPETITE) b.full = true; this.fieldAt = -99; act++; continue; }
+    // otherwise fly one cell downhill on the distance map (no way through: hover)
+    let best = -1, bd = d[i] >= 0 ? d[i] : 1e9;
+    for (const j of [i - W, i + W, i - 1, i + 1, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (d[j] >= 0 && d[j] < bd && (open(j) || t[j] === M.APHID)) { bd = d[j]; best = j; }
+    if (best >= 0 && t[best] !== M.APHID) { b.x = best % W; b.y = (best / W) | 0; act++; }
+    else if (best < 0) b.stuck = (b.stuck || 0) + 1;
+    if (!this.aphids) b.full = true;
+  }
+  return act && flying.some(b => !b.stuck || b.stuck < 200) ? act : 0;
+};
 World.prototype.machines = function () {
   let act = 0;
   const t = this.t, tk = this.tick;
+  // paddle wheels turn while water pours over them, and drive what they are linked to
+  for (const wh of this.wheels) {
+    let f = 0;
+    for (let y = wh.y - wh.r; y <= wh.y + wh.r; y++) for (let x = wh.x - wh.r; x <= wh.x + wh.r; x++) { const i = y * W + x; if (liquid(t[i]) && this.mv[i] === tk) f++; }
+    // the water winds up the wheel's weight: each drop that turns it keeps the machine going a little longer
+    if (f) { wh.last = tk; wh.charge = (wh.charge || 0) + f * (wh.gear || 3); }
+    const on = (wh.charge || 0) > 0;
+    if (on) { wh.charge--; wh.turn += 0.04; }
+    for (const u of this.screws.concat(this.belts)) if (u.id === wh.drives) { u.powered = on; if (on && u.on < 0) u.on = tk; }
+  }
   for (const u of this.screws) {
-    const running = u.on >= 0 && tk - u.on < u.run;
+    const running = u.powered !== undefined ? u.powered : u.on >= 0 && tk - u.on < u.run;
     if (running) {
       act++;
       // scoop from the intake, lowest first
@@ -305,7 +369,7 @@ World.prototype.machines = function () {
     }
   }
   for (const u of this.belts) {
-    if (u.on < 0 || tk - u.on >= u.run) continue;
+    if (u.powered !== undefined ? !u.powered : (u.on < 0 || tk - u.on >= u.run)) continue;
     act++;
     if ((tk - u.on) % u.pace) continue;
     u.moved++;
@@ -377,7 +441,7 @@ World.prototype.step = function () {
   for (let y = H - 1; y >= 0; y--) {
     for (let k = 0; k < W; k++) {
       const x = flip ? k : W - 1 - k, i = y * W + x, m = t[i];
-      if (m < 5 || m >= 12 || mv[i] === tk) continue;
+      if (m < 5 || rooted(m) || mv[i] === tk) continue;
       if (y === H - 1) { if (liquid(m)) this.drained++; t[i] = M.EMPTY; act++; continue; }   // gone down the drain
       const b = i + W;
       if (grain(m)) {
@@ -495,6 +559,16 @@ World.prototype.step = function () {
   }
   if (this.wilting) for (const c of this.wilting) for (let n = 0; n < 2 && c.length; n++) { const j = c.shift(); if (t[j] === M.WILT) t[j] = M.EMPTY; this.weeds--; act++; }
   if (this.wilting) this.wilting = this.wilting.filter(c => c.length);
+  // Insecticide kills the aphids it touches, and any ladybird that lands in it
+  if (this.aphids) for (let i = W; i < W * (H - 1); i++) {
+    if (t[i] !== M.INSECTICIDE) continue;
+    let near = false; for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (t[i + dy * W + dx] === M.APHID) { near = true; break; }
+    if (!near) continue;
+    let hit = false;
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const j = i + dy * W + dx; if (j > 0 && j < W * H && t[j] === M.APHID) { t[j] = M.EMPTY; this.aphids--; hit = true; } }   // a fine mist kills all round about
+    if (hit) { t[i] = M.EMPTY; act++; }
+  }
+  if (this.bugs.length) act += this.ladybirds();
   // The plant
   const p = this.plant;
   if (!p.harm) {
@@ -505,20 +579,20 @@ World.prototype.step = function () {
       else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
       else if (m === M.COMPOST) { p.fed += 2; t[i] = M.EMPTY; act++; }
       else if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
-      else if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
+      else if (m === M.WEEDKILLER || m === M.INSECTICIDE) { p.harm = 'poisoned'; act++; break; }
       else if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
     }
     if (!p.harm && this.saucer) for (const i of this.saucer) {
       const m = t[i];
       if (m === M.WATER) { p.water++; t[i] = M.EMPTY; act++; }
       else if (m === M.FOOD) { p.water++; p.fed++; t[i] = M.EMPTY; act++; }
-      else if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
+      else if (m === M.WEEDKILLER || m === M.INSECTICIDE) { p.harm = 'poisoned'; act++; break; }
     }
     if (!p.harm) for (const i of this.leaf) {
       const m = t[i];
       if (m === M.STONE) { p.harm = 'crushed'; act++; break; }
       if (m === M.FEED) { p.harm = 'scorched'; act++; break; }
-      if (m === M.WEEDKILLER) { p.harm = 'poisoned'; act++; break; }
+      if (m === M.WEEDKILLER || m === M.INSECTICIDE) { p.harm = 'poisoned'; act++; break; }
     }
   }
   this.quiet = act ? 0 : this.quiet + 1;
@@ -542,6 +616,8 @@ World.prototype.result = function () {
   }
   if (p.harm) return { state: 'lost', leaves: 0 };
   if (this.weeds > 0) return { state: 'weedy', leaves: 0, weeds: this.weeds };   // weeds left would choke it
+  const bugs = this.aphids > 0 ? this.leaf.filter(i => this.t[i] === M.APHID).length : 0;
+  if (bugs > 0) return { state: 'infested', leaves: 0, aphids: bugs };   // aphids on its leaves would eat it
   if (p.water < L.need) return { state: 'thirsty', leaves: 0 };
   return { state: 'saved', leaves: 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= (L.feed || 30) ? 1 : 0) };
 };

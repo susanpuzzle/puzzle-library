@@ -250,6 +250,7 @@ function frame(now) {
   A.drawMatter(ctx, world, buf, bctx, sprites);
   if (!world.machine) A.drawBins(ctx, world.level);
   if (world.machine) { A.drawGauges(ctx, world, Date.now()); A.drawJar(ctx, world); } else A.drawPlant(ctx, world, world.level, now);
+  A.drawCritters(ctx, world, now);
   for (const s of world.seesaws) A.drawSeesaw(ctx, s, world.tick);
   for (const f of world.flaps) A.drawFlap(ctx, f, hover === f || world.hintId === f.id && (now >> 9) % 2 === 0, now);
   for (const p of world.pins) A.drawPin(ctx, p, hover === p || world.hintId === p.id && (now >> 9) % 2 === 0, now);
@@ -273,6 +274,9 @@ function frame(now) {
       say(world.machine ? `The jar holds ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'}: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
         : `The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
     }
+  } else if (r.state === 'infested' && world.settled() && !world.shownBugs) {
+    world.shownBugs = true;
+    say('Aphids are still here, and they would eat the plant. Every last one has to go.');
   } else if (r.state === 'weedy' && world.settled() && !world.shownWeeds) {
     world.shownWeeds = true;
     say('Weeds are still growing here, and they would choke the plant. Clear them all with weedkiller.');

@@ -1,0 +1,21 @@
+L.push({ solution: '231', name: 'The rose bush', tip: 'Ladybirds fly to the nearest aphids, and each can only eat so many.', need: 300, well: 540, feed: 540,
+  pieces: [
+    { type: 'shelf', x: 196, y: 40, w: 34 },
+    { type: 'bottle', id: 'f', x: 206, y: 40, dir: -1, mat: 'FOOD', amount: 0, carry: true },
+    { type: 'pin', id: '3', holds: 'f', x: 224, y: 32 },
+    { type: 'plate', x: 184, y: 52, w: 4, h: 10 },
+    { type: 'gutter', x1: 182, y1: 62, x2: 80, y2: 92, cap: false },
+    { type: 'post', x: 140, y: 74, w: 5, h: 66 },
+    { type: 'funnel', x: 72, y: 106, top: 26, neck: 5, h: 10 },
+    { type: 'plant', x: 72, y: 212, aphids: 18 },
+    // the rose, in a drip tray on a table, with the insecticide above it
+    { type: 'table', x: 146, y: 150, w: 48 },
+    { type: 'tray', x: 152, y: 136, w: 36, h: 14 },
+    { type: 'rose', x: 170, y: 148 },
+    { type: 'shelf', x: 136, y: 76, w: 22 },
+    { type: 'bottle', id: 'i', x: 145, y: 76, dir: 1, mat: 'INSECTICIDE', amount: 30 },
+    { type: 'pin', id: '2', holds: 'i', x: 138, y: 68, side: -1 },
+    { type: 'table', x: 236, y: 168, w: 60 },
+    { type: 'bugbox', id: 'L', x: 266, y: 168, n: 3 },
+    { type: 'pin', id: '1', holds: 'L', x: 290, y: 140 },
+  ] });

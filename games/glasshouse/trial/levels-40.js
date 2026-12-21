@@ -94,7 +94,7 @@ L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 80,
     { type: 'plate', x: 222, y: 60, w: 4, h: 152 },
     { type: 'chute', x1: 204, y1: 98, x2: 222, y2: 104 },
     { type: 'drain', x: 204, w: 18 },
-    { type: 'jar', x: 148, y: 182, w: 56, h: 30 },
+    { type: 'jar', x: 128, y: 182, w: 76, h: 30 },
   ] }, 1.45, 176, 14));
 L.push({ name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
   pieces: [

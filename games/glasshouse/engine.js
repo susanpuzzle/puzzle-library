@@ -74,6 +74,10 @@ const Pieces = {
     return out;
   },
   post: p => Shapes.rect(p.x, p.y, p.w || 5, p.h),
+  // the fertiliser machine: riveted copper plates, sloping chutes, and the glass jar that collects what is made
+  plate: p => Shapes.rect(p.x, p.y, p.w, p.h),
+  chute: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, p.t || 3),
+  jar: p => [...Shapes.rect(p.x, p.y, 2, p.h), ...Shapes.rect(p.x + p.w - 2, p.y, 2, p.h), ...Shapes.rect(p.x, p.y + p.h - 2, p.w, 2)],
   wall: p => Shapes.rect(p.x, p.y, p.w, p.h),
   stake: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, 1),
   spade: p => [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.line(p.x2, p.y2, p.x2 + (p.blade || 14) * Math.sign(p.x2 - p.x1 || 1), p.y2 + Math.round((p.blade || 14) * (p.y2 - p.y1) / Math.max(1, Math.abs(p.x2 - p.x1))), 3)],
@@ -108,8 +112,14 @@ function World(level) {
     else if (Pieces[p.type]) put(Pieces[p.type](p), M.SOLID);
     if (Mesh[p.type]) for (const [x, y] of Mesh[p.type](p)) { this.net[y * W + x] = 1; if (this.t[y * W + x] === M.SOLID && p.type !== 'flowerpot') this.t[y * W + x] = M.EMPTY; }
   }
-  if (!pot) throw new Error('Level "' + level.name + '" has no plant');
-  {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
+  this.machine = level.kind === 'machine';
+  if (this.machine) {   // a machine level: what lands in the jar is counted instead of a plant
+    const j = level.pieces.find(p => p.type === 'jar');
+    if (!j) throw new Error('Machine level "' + level.name + '" has no jar');
+    this.jar = { ...j, cells: Shapes.rect(j.x + 2, j.y - 6, j.w - 4, j.h - 2 + 6).map(([x, y]) => y * W + x) };
+    this.mouth = []; this.leaf = [];
+  } else if (!pot) throw new Error('Level "' + level.name + '" has no plant');
+  if (pot) {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
     const r = pot.r || 18, h = pot.h || 28, shape = Shapes.pot(pot.x, pot.y, r, h);
     put(shape.wall, M.POT);
     const soil = pot.y - h + 5;
@@ -130,6 +140,10 @@ function World(level) {
     }
     if (p.type === 'fill') {
       for (const [x, y] of Shapes.rect(p.x, p.y, p.w, p.h)) { const i = y * W + x; if (this.t[i] === M.EMPTY) this.t[i] = M[p.mat]; }
+    } else if (p.type === 'pin' && p.x2 !== undefined) {   // a sloping pin from (x1, y1) to (x2, y2), pulled out towards its ring end
+      const cells = Shapes.line(p.x1, p.y1, p.x2, p.y2, 2).map(([x, y]) => y * W + x);
+      for (const i of cells) this.t[i] = M.PIN;
+      this.pins.push({ id: p.id, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, x: p.x2, y: p.y2, sloped: true, end: p.end || 1, cells, holds: null, side: 0, pulled: false });
     } else if (p.type === 'pin') {
       const cells = p.holds ? [] : (p.vertical ? Shapes.rect(p.x, p.y, 2, p.len) : Shapes.rect(p.x, p.y, p.len, 2)).map(([x, y]) => y * W + x);
       for (const i of cells) this.t[i] = M.PIN;
@@ -392,9 +406,23 @@ World.prototype.pinsLeft = function () { return this.pins.filter(p => !p.pulled)
 /* Leaves: one for saving the plant (watered, unharmed), one for watering it well, one for a bloom (fed). */
 World.prototype.result = function () {
   const L = this.level, p = this.plant;
+  if (this.machine) {   // what is in the jar: the thing to make, anything that spoils it, and plain water
+    const want = M[L.makes || 'FOOD'], c = this.jarCount();
+    if (c.bad > 4) return { state: 'spoiled', leaves: 0, made: c.good, bad: c.bad };
+    if (c.good < L.need) return { state: 'short', leaves: 0, made: c.good };
+    return { state: 'saved', leaves: 1 + (c.good >= L.well ? 1 : 0) + (c.good >= L.best ? 1 : 0), made: c.good };
+  }
   if (p.harm) return { state: 'lost', leaves: 0 };
   if (p.water < L.need) return { state: 'thirsty', leaves: 0 };
   return { state: 'saved', leaves: 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= (L.feed || 30) ? 1 : 0) };
+};
+
+World.prototype.jarCount = function () {
+  const want = M[this.level.makes || 'FOOD'];
+  let good = 0, bad = 0, water = 0;
+  const settled = this.settled();   // neat feed may still be mixing into water as it lands, so it only counts once all is still
+  for (const i of this.jar.cells) { const m = this.t[i]; if (m === want) good++; else if (m === M.WATER) water++; else if (m === M.FEED ? settled : m >= 5) bad++; }
+  return { good, bad, water };
 };
 
 root.Glasshouse = { W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, weightOf };

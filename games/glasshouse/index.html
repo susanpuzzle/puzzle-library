@@ -103,8 +103,9 @@ dialog .btn{color:var(--ink)}
 </section>
 <div class="controls">
   <p id="msg" class="msg" aria-live="polite"></p>
-  <div class="meter" title="Water the plant has taken in"><span>Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
+  <div class="meter" title="Water the plant has taken in"><span id="glabel">Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
   <button class="btn gold" id="finish" hidden>Finish</button>
+  <button class="btn" id="remake" hidden>Remake it</button>
   <button class="btn" id="restart">Restart</button>
   <button class="btn" id="levels">Levels</button>
 </div>
@@ -157,12 +158,24 @@ function start(n) {
   world = new World(L);
   window.world = world;   // handy for testing from the console
   scene = document.createElement('canvas'); scene.width = cv.width; scene.height = cv.height;
-  const g = scene.getContext('2d'); g.scale(dpr, dpr); A.paintScene(g, L);
+  const machine = L.kind === 'machine';
+  const g = scene.getContext('2d'); g.scale(dpr, dpr); (machine ? A.paintMachine : A.paintScene)(g, L);
   ended = false; hover = null;
+  // a glasshouse level after a machine level gets whatever the machine made
+  let made = null;
+  for (const p of L.pieces) if (p.carry) {
+    const v = world.vessels.find(v => v.id === p.id);
+    made = (save.made || {})[n - 1] || 0;
+    if (v) v.amount = v.left = made;
+  }
+  $('remake').hidden = made === null;
+  $('restart').textContent = machine ? 'Redo' : 'Restart';
+  $('glabel').textContent = machine ? (L.makes === 'COMPOST' ? 'Compost' : 'Plant food') : 'Water';
   $('win').hidden = true; $('finish').hidden = true;
   $('lvl').textContent = 'No. ' + n; $('lname').textContent = L.name;
   $('gneed').style.left = (L.need / L.well * 75) + '%'; $('gwell').style.left = '75%';
-  say(L.tip); $('score').textContent = totalLeaves();
+  say(L.tip + (made === null ? '' : made ? ` Your bottle holds the ${made} drops of plant food you made.` : ' Your bottle is empty: make some plant food in the machine first (<strong>Remake it</strong>).'));
+  $('score').textContent = totalLeaves();
 }
 const say = html => { $('msg').innerHTML = html; };
 
@@ -182,7 +195,8 @@ function itemAt(ev) {
       const [bx, by, ang, len] = A.leverPose(p, 0);
       nearSeg(p, bx, by, bx + Math.sin(ang) * len, by - Math.cos(ang) * len);
       for (const id of [].concat(p.holds)) { const v = world.vessels.find(v => v.id === id); if (v && px > v.x * C - 26 && px < v.x * C + 26 && py > v.y * C - 60 && py < v.y * C) { bd = 0; best = p; } }
-    } else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
+    } else if (p.sloped) nearSeg(p, p.x1 * C, p.y1 * C + 4, p.x2 * C + 12, p.y2 * C + 4);
+    else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
     else nearSeg(p, p.x * C - (p.end < 0 ? 12 : 0), p.y * C + 4, (p.x + p.len) * C + (p.end > 0 ? 12 : 0), p.y * C + 4);
   }
   for (const f of world.flaps) { nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4); if (!f.open) { const [kx, ky] = A.flapKnob(f); near(f, kx, ky); } }
@@ -211,15 +225,17 @@ function frame(now) {
   for (const u of world.pulleys) A.drawPulley(ctx, u, world.tick);
   for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
   A.drawMatter(ctx, world, buf, bctx, sprites);
-  A.drawPlant(ctx, world, world.level, now);
+  if (world.machine) A.drawJar(ctx, world); else A.drawPlant(ctx, world, world.level, now);
   for (const s of world.seesaws) A.drawSeesaw(ctx, s, world.tick);
   for (const f of world.flaps) A.drawFlap(ctx, f, hover === f, now);
   for (const p of world.pins) A.drawPin(ctx, p, hover === p, now);
   const L = world.level, p = world.plant;
-  $('gfill').style.width = Math.min(100, p.water / L.well * 75) + '%';
+  const amount = world.machine ? world.jarCount().good : p.water;
+  $('gfill').style.width = Math.min(100, amount / L.well * 75) + '%';
   if (ended) return;
   if (p.harm) return finish(p.harm);
   const r = world.result();
+  if (r.state === 'spoiled') return finish('spoiled');
   // full marks end the level shortly after, without waiting for the last drips to stop
   if (r.state === 'saved' && r.leaves === 3) {
     world.fullAt = world.fullAt || world.tick;
@@ -230,17 +246,35 @@ function frame(now) {
     if (r.leaves === 3 || (!world.pinsLeft() && !world.flaps.length)) return finish('saved');
     if ($('finish').hidden || world.shownLeaves !== r.leaves) {
       world.shownLeaves = r.leaves; $('finish').hidden = false;
-      say(`The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
+      say(world.machine ? `The jar holds ${r.made} drops: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
+        : `The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
     }
   } else if (!world.pinsLeft() && !world.flaps.length && !world.shownThirst) {
-    world.shownThirst = true; say('The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
+    world.shownThirst = true;
+    say(world.machine ? `Only ${r.made} drops made, and the next glasshouse needs ${L.need}. Try <strong>Redo</strong>.` : 'The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
   }
 }
 function finish(why) {
   ended = true; hover = null; cv.classList.remove('over'); $('finish').hidden = true;
   const n = save.level, r = world.result();
   setTimeout(() => {
-    if (why === 'saved') {
+    if (why === 'saved' && world.machine) {
+      save.made = save.made || {};
+      save.made[n] = Math.max(save.made[n] || 0, r.made);
+      save.best[n] = Math.max(save.best[n] || 0, r.leaves);
+      save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
+      store(); $('score').textContent = totalLeaves();
+      $('wtitle').textContent = r.leaves === 3 ? 'A full jar' : 'Plant food made';
+      $('wtext').textContent = `You made ${r.made} drops of plant food. That’s enough for the next glasshouse` + (r.leaves < 3 ? ', and more would make it easier.' : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
+      $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
+      $('wnext').hidden = n >= LEVELS.length; $('wnext').textContent = 'Take it to the glasshouse'; $('wagain').textContent = 'Make it again';
+    } else if (why === 'spoiled') {
+      const c = world.jarCount();
+      $('wtitle').textContent = 'Spoiled';
+      $('wtext').textContent = 'Something got into the jar that shouldn’t be there: grit, compost or neat feed. Tip it away and try again.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Redo';
+    } else if (why === 'saved') {
+      $('wnext').textContent = 'Next level';
       save.best[n] = Math.max(save.best[n] || 0, r.leaves);
       save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
       store(); $('score').textContent = totalLeaves();
@@ -263,12 +297,13 @@ function leafSVG(on) {
 }
 $('finish').onclick = () => { if (world && !ended && world.result().state === 'saved') finish('saved'); };
 $('restart').onclick = () => start(save.level);
+$('remake').onclick = () => start(Math.max(1, save.level - 1));
 $('wagain').onclick = () => start(save.level);
 $('wnext').onclick = () => start(Math.min(LEVELS.length, save.level + 1));
 $('levels').onclick = () => {
   $('grid').innerHTML = LEVELS.map((L, i) => {
     const n = i + 1, b = save.best[n] || 0;
-    return `<button class="lv${n === save.level ? ' cur' : ''}" data-n="${n}" ${n > save.open ? 'disabled' : ''} title="${L.name}"><b>${n}</b><span>${'❦'.repeat(b) || '&nbsp;'}</span></button>`;
+    return `<button class="lv${n === save.level ? ' cur' : ''}" data-n="${n}" ${n > save.open ? 'disabled' : ''} title="${L.name}"><b>${L.kind === 'machine' ? '⚙' : n}</b><span>${'❦'.repeat(b) || '&nbsp;'}</span></button>`;
   }).join('');
   $('dlg').showModal();
 };

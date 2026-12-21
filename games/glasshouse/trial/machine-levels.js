@@ -26,7 +26,7 @@ const big = (lv, k, ox, oy) => {
   return lv;
 };
 L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
-  tip: 'Make plant food for the next glasshouse. Grit has sunk to the bottom of the feed tank.',
+  tip: 'Make plant food for the next glasshouse.',
   spine: 148,
   pieces: [
     { type: 'chamber', x: 18, y: 14, w: 64, h: 68, label: 'Water' },
@@ -82,7 +82,7 @@ L.push({ name: 'Your own plant food', tip: 'Pour the plant food you made into th
     { type: 'pin', id: '3', holds: 'c', x: 82, y: 26 },
   ] });
 L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 320, well: 420, rich: 200,
-  tip: 'Compost soaked in plant food is the richest. But neat feed burns compost to ash.',
+  tip: 'Rich compost, please.',
   spine: 70,
   pieces: [
     { type: 'chamber', x: 146, y: 0, w: 60, h: 40, label: 'Water' },
@@ -106,12 +106,12 @@ L.push(big({ name: 'Feed the heap', kind: 'machine', makes: 'COMPOST', need: 320
     { type: 'drain', x: 204, w: 18 },
     { type: 'jar', x: 148, y: 182, w: 56, h: 30 },
   ] }, 1.45, 176, 14));
-L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 380, well: 470, best: 530,
-  tip: 'Make compost. Neat feed burns compost to ash, and grit spoils the jar.',
+L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 380, well: 470, rich: 200,
+  tip: 'Rich compost, please. No grit.',
   spine: 230,
   pieces: [
     { type: 'chamber', x: 104, y: 14, w: 56, h: 50, label: 'Leaf mould' },
-    { type: 'chamber', x: 160, y: 14, w: 54, h: 50, label: 'Feed' },
+    { type: 'chamber', x: 160, y: 14, w: 54, h: 50, label: 'Plant food' },
     { type: 'chamber', x: 104, y: 62, w: 58, h: 40, label: 'Grit' },
     { type: 'pipe', pts: [[230, 20], [260, 20], [260, 150], [240, 150]] },
     { type: 'gauge', x: 280, y: 60, r: 9, kind: 'clock' },
@@ -122,7 +122,7 @@ L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 380, w
     { type: 'fill', mat: 'COMPOST', x: 110, y: 46, w: 50, h: 12 },
     { type: 'pin', id: '1', x: 110, y: 60, len: 50 },
     { type: 'pin', id: '2', x: 160, y: 30, len: 30, vertical: true, end: -1 },
-    { type: 'fill', mat: 'FEED', x: 162, y: 50, w: 48, h: 10 },
+    { type: 'fill', mat: 'FOOD', x: 162, y: 50, w: 48, h: 10 },
     { type: 'plate', x: 162, y: 60, w: 52, h: 4 },
     // the grit chamber: a sloping pin floor, and a door into the waste shaft
     { type: 'fill', mat: 'STONE', x: 110, y: 76, w: 50, h: 8 },
@@ -136,7 +136,7 @@ L.push(big({ name: 'Leaf mould', kind: 'machine', makes: 'COMPOST', need: 380, w
     { type: 'jar', x: 110, y: 182, w: 48, h: 30 },
   ] }, 1.45, 160, 20));
 L.push(big({ name: 'Counterweight', kind: 'machine', makes: 'FOOD', need: 450, well: 600, best: 700,
-  tip: 'The jar valve opens when the bucket on the rope is heavy enough. Grit is heavy.',
+  tip: 'Plant food. The valve to the jar hangs on a rope.',
   spine: 240,
   pieces: [
     { type: 'chamber', x: 56, y: 10, w: 46, h: 36, label: 'Grit' },

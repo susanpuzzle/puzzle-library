@@ -1,0 +1,18 @@
+L.push({ name: 'Your own compost', tip: 'Water drops through the holes in the gutter. Pebbles and compost roll on.', need: 260, well: 420, feed: 200,
+  pieces: [
+    { type: 'shelf', x: 14, y: 60, w: 50 },
+    { type: 'tray', x: 30, y: 38, w: 60, h: 22, hole: [40, 8] },
+    { type: 'fill', mat: 'WATER', x: 32, y: 38, w: 56, h: 13 },
+    { type: 'fill', mat: 'STONE', x: 32, y: 51, w: 56, h: 5 },
+    { type: 'pin', id: '1', x: 70, y: 58, len: 8 },
+    { type: 'gutter', x1: 36, y1: 80, x2: 178, y2: 104, sieve: [158, 176] },
+    { type: 'pin', id: '2', x: 178, y: 104, len: 14 },
+    { type: 'gutter', x1: 192, y1: 106, x2: 300, y2: 122, cap: false },
+    { type: 'post', x: 110, y: 94, w: 5, h: 118 },
+    { type: 'post', x: 240, y: 116, w: 5, h: 96 },
+    { type: 'drain', x: 298, w: 16 },
+    { type: 'shelf', x: 100, y: 40, w: 54 },
+    { type: 'sack', id: 's', x: 120, y: 40, dir: -1, mat: 'COMPOST', amount: 0, carry: true },
+    { type: 'pin', id: '3', holds: 's', x: 140, y: 32 },
+    { type: 'plant', x: 174, y: 212 },
+  ] });

@@ -1,0 +1,32 @@
+L.push({ name: 'The mixing still', kind: 'machine', makes: 'FOOD', need: 380, well: 520, best: 620,
+  tip: 'Plant food again. Keep the grit out of the jar.',
+  spine: 148,
+  pieces: [
+    { type: 'chamber', x: 18, y: 14, w: 64, h: 68, label: 'Water' },
+    { type: 'chamber', x: 234, y: 44, w: 64, h: 78, label: 'Feed & grit' },
+    { type: 'chamber', x: 98, y: 92, w: 100, h: 82, label: 'Mixing' },
+    { type: 'pipe', pts: [[148, 34], [100, 34], [100, 60], [84, 60]] },
+    { type: 'pipe', pts: [[148, 26], [266, 26], [266, 40]] },
+    { type: 'gauge', x: 214, y: 60, r: 8 },
+    { type: 'gauge', x: 120, y: 60, r: 6 },
+    { type: 'gauge', x: 236, y: 172, r: 9, kind: 'clock' },
+    // water tank, top left
+    { type: 'plate', x: 16, y: 40, w: 4, h: 42 }, { type: 'plate', x: 80, y: 40, w: 4, h: 42 },
+    { type: 'fill', mat: 'WATER', x: 20, y: 72, w: 60, h: 8 },
+    { type: 'pin', id: '1', x: 20, y: 80, len: 60 },
+    { type: 'chute', x1: 18, y1: 92, x2: 104, y2: 118 },
+    { type: 'plate', x: 2, y: 84, w: 16, h: 12 },
+    // feed tank, right: grit at the bottom, feed above; a door in its side and a floor pin
+    { type: 'plate', x: 232, y: 70, w: 4, h: 34 }, { type: 'plate', x: 232, y: 116, w: 4, h: 6 },
+    { type: 'pin', id: '2', x: 232, y: 104, len: 12, vertical: true, end: -1 },
+    { type: 'plate', x: 296, y: 70, w: 4, h: 52 },
+    { type: 'fill', mat: 'STONE', x: 236, y: 116, w: 60, h: 4 },
+    { type: 'fill', mat: 'FEED', x: 236, y: 110, w: 60, h: 6 },
+    { type: 'pin', id: '3', x: 236, y: 120, len: 60 },
+    { type: 'chute', x1: 298, y1: 126, x2: 192, y2: 142 },
+    // the mixing chamber and its outlet to the jar
+    { type: 'plate', x: 96, y: 122, w: 4, h: 54 }, { type: 'plate', x: 196, y: 146, w: 4, h: 30 },
+    { type: 'plate', x: 96, y: 172, w: 42, h: 4 }, { type: 'plate', x: 162, y: 172, w: 38, h: 4 },
+    { type: 'pin', id: '4', x: 138, y: 172, len: 24 },
+    { type: 'jar', x: 128, y: 182, w: 44, h: 30 },
+  ] });

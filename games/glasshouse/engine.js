@@ -135,9 +135,9 @@ function World(level) {
     Object.assign(this.plant, { x: pot.x, y: pot.y, r, h, tall, spread });
   }
   for (const p of level.pieces) {
-    if (p.type === 'flowerpot' && p.fill) {   // a pot filled with pebbles (or compost) up to just below the rim
+    if (p.type === 'flowerpot' && p.fill) {   // a pot filled with pebbles (or compost) up to just below the rim, or fillH cells deep
       const sh = Shapes.pot(p.x, p.y, p.r || 9, p.h || 16);
-      for (const [x, y] of sh.inside) { const i = y * W + x; if (y > p.y - (p.h || 16) + 1 && this.t[i] === M.EMPTY) this.t[i] = M[p.fill]; }
+      for (const [x, y] of sh.inside) { const i = y * W + x; if (y > p.y - (p.fillH || (p.h || 16) - 1) && this.t[i] === M.EMPTY) this.t[i] = M[p.fill]; }
     }
     if (p.type === 'fill') {
       for (const [x, y] of Shapes.rect(p.x, p.y, p.w, p.h)) { const i = y * W + x; if (this.t[i] === M.EMPTY) this.t[i] = M[p.mat]; }
@@ -429,6 +429,7 @@ World.prototype.jarCount = function () {
   const wet = want === M.COMPOST;   // compost may be wet with water or plant food
   let bad = this.jar.neat;   // every drop of neat feed that ever reached the jar
   for (const i of this.jar.cells) { const m = this.t[i]; if (m === want) good++; else if (m === M.WATER) water++; else if (m === M.FOOD && wet) food++; else if (m >= 5 && m !== M.FEED) bad++; }
+  if (wet) good = Math.round(good / 4);   // compost is counted in scoops of four cells
   return { good, bad, water, food };
 };
 

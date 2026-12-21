@@ -174,7 +174,9 @@ function start(n) {
   $('win').hidden = true; $('finish').hidden = true;
   $('lvl').textContent = 'No. ' + n; $('lname').textContent = L.name;
   $('gneed').style.left = (L.need / L.well * 75) + '%'; $('gwell').style.left = '75%';
-  say(L.tip + (made === null ? '' : made ? ` Your bottle holds the ${made} drops of plant food you made.` : ' Your bottle is empty: make some plant food in the machine first (<strong>Remake it</strong>).'));
+  const cv0 = L.pieces.find(p => p.carry), heap = cv0 && cv0.mat === 'COMPOST';
+  say(L.tip + (made === null ? '' : made ? (heap ? ` Your sack holds the ${made} scoops of compost you made.` : ` Your bottle holds the ${made} drops of plant food you made.`)
+    : (heap ? ' Your sack is empty: make some compost in the machine first (<strong>Remake it</strong>).' : ' Your bottle is empty: make some plant food in the machine first (<strong>Remake it</strong>).')));
   $('score').textContent = totalLeaves();
 }
 const say = html => { $('msg').innerHTML = html; };

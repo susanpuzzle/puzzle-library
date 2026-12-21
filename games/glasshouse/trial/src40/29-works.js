@@ -1,0 +1,38 @@
+L.push({ solution: '31A2', name: 'Rain, grit and a sliding floor', kind: 'machine', makes: 'FOOD', need: 420, well: 560, best: 640,
+  tip: 'Plant food, with no grit.',
+  spine: 300,
+  pieces: [
+    { type: 'chamber', x: 216, y: 2, w: 56, h: 34, label: 'Rain' },
+    { type: 'chamber', x: 216, y: 56, w: 56, h: 50, label: 'Sump' },
+    { type: 'chamber', x: 40, y: 30, w: 64, h: 76, label: 'Feed' },
+    { type: 'gauge', x: 300, y: 30, r: 9, kind: 'clock' },
+    // rain over the paddle wheel, into the sump
+    { type: 'plate', x: 218, y: 10, w: 4, h: 24 }, { type: 'plate', x: 266, y: 10, w: 4, h: 24 },
+    { type: 'fill', mat: 'WATER', x: 222, y: 20, w: 44, h: 12 },
+    { type: 'plate', x: 222, y: 34, w: 20, h: 2 }, { type: 'plate', x: 244, y: 34, w: 22, h: 2 },
+    { type: 'pin', id: '1', x: 242, y: 34, len: 2, vertical: true, end: 1 },
+    { type: 'wheel', id: 'Wh', x: 243, y: 48, r: 6, drives: 'S', gear: 4 },
+    // the sump: water over grit, on a pin floor over a grating; a door in the side for the grit
+    { type: 'plate', x: 218, y: 62, w: 4, h: 62 }, { type: 'plate', x: 266, y: 62, w: 4, h: 50 },
+    { type: 'fill', mat: 'WATER', x: 222, y: 86, w: 44, h: 10 },
+    { type: 'fill', mat: 'STONE', x: 222, y: 96, w: 44, h: 6 },
+    { type: 'pin', id: '3', x: 222, y: 103, len: 44 },
+    { type: 'grate', x: 222, y: 122, w: 46 },
+    { type: 'pin', id: '2', x: 266, y: 112, len: 12, vertical: true, end: -1 },
+    { type: 'chute', x1: 270, y1: 126, x2: 284, y2: 132 },
+    { type: 'plate', x: 276, y: 140, w: 2, h: 14 }, { type: 'plate', x: 312, y: 140, w: 2, h: 14 },
+    // under the grating, a basin at the foot of the screw
+    { type: 'chute', x1: 266, y1: 130, x2: 236, y2: 146 },
+    { type: 'plate', x: 268, y: 124, w: 2, h: 8 },
+    { type: 'plate', x: 196, y: 150, w: 4, h: 54 }, { type: 'plate', x: 196, y: 204, w: 76, h: 3 }, { type: 'plate', x: 268, y: 150, w: 4, h: 54 },
+    { type: 'screw', id: 'S', x1: 204, y1: 203, x2: 90, y2: 40, r: 4, rate: 4, speed: 1.2 },
+    // the feed chamber, whose oak floor slides away when grit weighs down the plate
+    { type: 'plate', x: 42, y: 44, w: 4, h: 76 }, { type: 'plate', x: 100, y: 44, w: 4, h: 76 },
+    { type: 'fill', mat: 'FEED', x: 46, y: 106, w: 54, h: 6 },
+    { type: 'push', id: 'W', wall: { x: 46, y: 112, w: 54, h: 4 }, pad: { x: 278, y: 140, w: 34, h: 14 }, need: 120, dir: -1 },
+    { type: 'flap', id: 'A', x: 46, y: 130, w: 54, hinge: 'left' },
+    { type: 'plate', x: 42, y: 120, w: 4, h: 14 }, { type: 'plate', x: 100, y: 120, w: 4, h: 6 },
+    { type: 'chute', x1: 104, y1: 132, x2: 150, y2: 150 },
+    { type: 'drain', x: 140, w: 40 },
+    { type: 'jar', x: 36, y: 176, w: 74, h: 36 },
+  ] });

@@ -343,7 +343,7 @@ World.prototype.machines = function () {
     let f = 0;
     for (let y = wh.y - wh.r; y <= wh.y + wh.r; y++) for (let x = wh.x - wh.r; x <= wh.x + wh.r; x++) { const i = y * W + x; if (liquid(t[i]) && this.mv[i] === tk) f++; }
     // the water winds up the wheel's weight: each drop that turns it keeps the machine going a little longer
-    if (f) { wh.last = tk; wh.charge = (wh.charge || 0) + f * (wh.gear || 3); }
+    if (f) { wh.last = tk; wh.charge = (wh.charge || 0) + f / (2 * wh.r + 1) * (wh.gear || 3); }   // about one turn's worth per drop
     const on = (wh.charge || 0) > 0;
     if (on) { wh.charge--; wh.turn += 0.04; }
     for (const u of this.screws.concat(this.belts)) if (u.id === wh.drives) { u.powered = on; if (on && u.on < 0) u.on = tk; }
@@ -373,13 +373,13 @@ World.prototype.machines = function () {
     act++;
     if ((tk - u.on) % u.pace) continue;
     u.moved++;
-    // the layer resting on the belt moves one cell along; the leading end goes first
-    const y = u.y - 1, xs = [];
+    // whatever rests on the belt, the whole heap, moves one cell along; the leading end goes first
+    const xs = [];
     for (let x = u.x; x < u.x + u.w; x++) xs.push(x);
     if (u.dir > 0) xs.reverse();
-    for (const x of xs) {
+    for (const x of xs) for (let y = u.y - 1; y > u.y - 40; y--) {
       const i = y * W + x, m = t[i], j = i + u.dir;
-      if (!(liquid(m) || grain(m))) continue;
+      if (!(liquid(m) || grain(m))) break;
       if (t[j] === M.EMPTY) { t[j] = m; this.tone[j] = this.tone[i]; t[i] = M.EMPTY; this.mv[j] = tk; }
     }
   }

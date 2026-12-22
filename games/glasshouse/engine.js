@@ -58,6 +58,9 @@ const Shapes = {
   }
 };
 
+/* Clutter on the staging, in cells: each stands on its y and is solid (it blocks and divides, nothing more). */
+const PROPS = { pots: { w: 13, h: 20 }, potsLow: { w: 13, h: 13 }, gloves: { w: 17, h: 4 }, trowel: { w: 22, h: 3 }, seedtray: { w: 25, h: 6 }, twine: { w: 8, h: 8 }, can: { w: 20, h: 17 } };   // drawn at 1.4 times their art size
+
 /* What the solid pieces occupy. p is the piece from the level. */
 const Pieces = {
   shelf: p => Shapes.rect(p.x, p.y, p.w, 3),
@@ -83,6 +86,18 @@ const Pieces = {
   stake: p => Shapes.line(p.x1, p.y1, p.x2, p.y2, 1),
   spade: p => [...Shapes.line(p.x1, p.y1, p.x2, p.y2, 2), ...Shapes.line(p.x2, p.y2, p.x2 + (p.blade || 14) * Math.sign(p.x2 - p.x1 || 1), p.y2 + Math.round((p.blade || 14) * (p.y2 - p.y1) / Math.max(1, Math.abs(p.x2 - p.x1))), 3)],
   rose: p => Shapes.pot(p.x, p.y, 8, 14).wall.concat(Shapes.pot(p.x, p.y, 8, 14).inside),
+  // tiered staging: slatted boards on timber legs (the legs are only scenery), and the clutter left on them
+  board: p => Shapes.rect(p.x, p.y, p.w, 3),
+  trug: p => {   // a shallow wooden trug: catches whatever lands in it
+    const h = p.h || 8;
+    return [...Shapes.rect(p.x, p.y - h, 2, h), ...Shapes.rect(p.x + p.w - 2, p.y - h, 2, h), ...Shapes.rect(p.x + 1, p.y - 2, p.w - 2, 2)];
+  },
+  butt: p => {   // an oak water butt: thick staves and a base, open at the top; its sluice (a push wall) fills the gap low in one side
+    const gap = p.gap || 0, side = p.side || -1;
+    const lx = p.x, rx = p.x + p.w - 3, top = p.y - p.h;
+    return [...Shapes.rect(lx, top, 3, p.h - (side < 0 ? gap : 0)), ...Shapes.rect(rx, top, 3, p.h - (side > 0 ? gap : 0)), ...Shapes.rect(p.x, p.y - 3, p.w, 3)];
+  },
+  prop: p => Shapes.rect(p.x, p.y - PROPS[p.kind].h, PROPS[p.kind].w, PROPS[p.kind].h),
   flowerpot: p => Shapes.pot(p.x, p.y, p.r || 9, p.h || 16).wall.filter(([x, y]) => !(y === p.y && Math.abs(x - p.x) <= ((p.hole || 3) >> 1)))
 };
 // Pieces that are a mesh: liquids pass, pebbles and compost don't.
@@ -179,6 +194,8 @@ function World(level) {
       const u = { id: p.id, wall: { ...p.wall }, pad: { ...p.pad }, need: p.need || 60, dir: p.dir || 1, done: false, at: 0 };
       put(Shapes.rect(u.wall.x, u.wall.y, u.wall.w, u.wall.h), M.PIN);
       put(Shapes.rect(u.pad.x, u.pad.y + u.pad.h, u.pad.w, 2), M.SOLID);   // the weighing plate
+      if (u.pad.lips) { const [a, b] = u.pad.lips;   // a pan rim at each end, a and b cells high, so nothing rolls off
+        put(Shapes.rect(u.pad.x - 2, u.pad.y + u.pad.h - a, 2, a), M.SOLID); put(Shapes.rect(u.pad.x + u.pad.w, u.pad.y + u.pad.h - b, 2, b), M.SOLID); }
       this.pushers.push(u);
     } else if (p.type === 'screw') {   // an Archimedes screw in a copper tube: lifts whatever reaches its intake while its weight runs down
       const u = { id: p.id, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, r: p.r || 3, run: p.run || 900, rate: p.rate || 2, on: -1, tube: [], cap: p.cap || 80 };
@@ -245,7 +262,9 @@ World.prototype.pull = function (id) {
   const p = this.pins.find(p => p.id === id);
   if (!p || p.pulled) return false;
   p.pulled = true;
-  for (const i of p.cells) this.t[i] = M.EMPTY;
+  // where two pins cross, the one still in place keeps its share of the crossing
+  const kept = new Set(); for (const q of this.pins) if (!q.pulled) for (const i of q.cells) kept.add(i);
+  for (const i of p.cells) if (!kept.has(i)) this.t[i] = M.EMPTY;
   if (p.holds) for (const vid of [].concat(p.holds)) {
     const v = this.vessels.find(v => v.id === vid); if (v) v.tipped = this.tick;
     for (const u of this.screws.concat(this.belts)) if (u.id === vid && u.on < 0) u.on = this.tick;   // the brake is off: the weight starts to fall
@@ -632,5 +651,5 @@ World.prototype.jarCount = function () {
   return { good, bad, water, food };
 };
 
-root.Glasshouse = { binHeight, W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, rooted, weightOf };
+root.Glasshouse = { PROPS, binHeight, W, H, M, FLOOR, GEOM, spoutOf, World, Pieces, Mesh, Shapes, VESSELS, LEVELS: [], solid, liquid, grain, rooted, weightOf };
 })(typeof window !== 'undefined' ? window : globalThis);

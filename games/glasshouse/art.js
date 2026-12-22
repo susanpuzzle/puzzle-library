@@ -103,8 +103,6 @@ function paintScene(g, level) {
   g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, sill + 16, SW, 6);
   // --- pots of ferns and pelargoniums standing on the sill, softened by distance
   for (let x = 60 + r() * 60; x < SW - 40; x += 150 + r() * 120) backPot(g, x, sill, r);
-  // a tall palm in a corner
-  palm(g, r() < .5 ? 70 : SW - 70, FLOOR * C, r);
   // --- haze so the back sits behind the play pieces
   g.fillStyle = 'rgba(244,238,220,.18)'; g.fillRect(0, 0, SW, SH);
   // --- the stone floor
@@ -119,7 +117,7 @@ function paintScene(g, level) {
   g.fillStyle = rad(g, SW / 2, SH * .45, SH * .45, SH * .95, [[0, 'rgba(40,25,10,0)'], [1, 'rgba(40,25,10,.28)']]);
   g.fillRect(0, 0, SW, SH);
 }
-const ORDER = { post: 1, wall: 1, table: 2, stake: 3, netting: 6, fork: 6, plant: 7 };
+const ORDER = { board: 1.5, butt: 3, prop: 6, trug: 6, post: 1, wall: 1, table: 2, stake: 3, netting: 6, fork: 6, plant: 7 };
 
 function ivyLeaf(g, x, y, s, a, t) {
   g.save(); g.translate(x, y); g.rotate(a);
@@ -211,6 +209,49 @@ function zinc(g, x, y, w, h) {
   g.fillRect(x, y, w, h);
 }
 const PIECE = {
+  board(g, p, r) {   // a slatted staging board on timber legs that run down to the floor (or to p.to)
+    const x = p.x * C, y = p.y * C, w = p.w * C, fy = (p.to || FLOOR) * C;
+    const legs = p.legs ? p.legs.map(lx => lx * C) : [x + 10, x + w - 24];
+    for (const lx of legs) {   // square timber legs, darker for being further back
+      g.fillStyle = lin(g, lx, 0, lx + 14, 0, [[0, '#5d3f27'], [.4, '#8a6342'], [1, '#4a3220']]); g.fillRect(lx, y + 10, 14, fy - y - 10);
+      g.fillStyle = 'rgba(255,235,200,.18)'; g.fillRect(lx + 3, y + 12, 2, fy - y - 14);
+    }
+    if (legs.length > 1 && fy - y > 120) {   // a cross brace between the outer legs
+      const a = legs[0] + 7, b = legs[legs.length - 1] + 7, my = y + Math.min(110, (fy - y) * .55);
+      g.strokeStyle = '#5d3f27'; g.lineWidth = 7; g.beginPath(); g.moveTo(a, y + 22); g.lineTo(b, my); g.moveTo(b, y + 22); g.lineTo(a, my); g.stroke();
+      g.strokeStyle = 'rgba(255,235,200,.15)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a, y + 21); g.lineTo(b, my - 1); g.stroke();
+    }
+    g.fillStyle = 'rgba(30,20,10,.28)'; g.fillRect(x + 4, y + 12, w - 4, 6);
+    // the slats: three narrow boards seen edge on, with dark gaps between them, on an iron angle rail
+    g.fillStyle = '#2e241c'; g.fillRect(x, y + 8, w, 5);
+    for (let k = 0; k < 3; k++) { wood(g, x, y + k * 3, w, 3, r, k === 2); }
+    g.fillStyle = 'rgba(25,15,8,.55)'; for (let xx = x + 40 + r() * 20; xx < x + w - 10; xx += 70 + r() * 30) g.fillRect(xx, y, 1.5, 9);   // board joints
+    g.fillStyle = '#c9a14f'; for (let xx = x + 8; xx < x + w; xx += 48) { g.beginPath(); g.arc(xx, y + 10.5, 1.6, 0, 7); g.fill(); }
+  },
+  trug(g, p, r) {   // a Sussex-style trug: thin curved boards in a chestnut rim, with a carrying handle
+    const x = p.x * C, y = p.y * C, w = p.w * C, h = (p.h || 8) * C;
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(x + w * .2, y - h + 2); g.bezierCurveTo(x + w * .25, y - h - 34, x + w * .75, y - h - 34, x + w * .8, y - h + 2); g.stroke();
+    g.strokeStyle = '#b48a5a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + w * .2, y - h); g.bezierCurveTo(x + w * .25, y - h - 35, x + w * .75, y - h - 35, x + w * .8, y - h); g.stroke();
+    g.fillStyle = 'rgba(60,40,20,.55)'; g.fillRect(x + 6, y - h + 4, w - 12, h - 8);   // the inside, behind whatever lands in it
+    const body = () => { g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + 8, y - h); g.quadraticCurveTo(x + 6, y - 6, x + 18, y - 2); g.lineTo(x + w - 18, y - 2); g.quadraticCurveTo(x + w - 6, y - 6, x + w - 8, y - h); g.lineTo(x + w, y - h); g.quadraticCurveTo(x + w, y + 2, x + w - 16, y + 2); g.lineTo(x + 16, y + 2); g.quadraticCurveTo(x, y + 2, x, y - h); g.closePath(); };
+    g.fillStyle = lin(g, 0, y - h, 0, y, [[0, '#e0c08a'], [1, '#9c7444']]); body(); g.fill();
+    g.fillStyle = lin(g, 0, y - 8, 0, y + 2, [[0, '#d4b27a'], [1, '#8a6238']]); rr(g, x + 10, y - 8, w - 20, 10, 4); g.fill();
+    g.strokeStyle = 'rgba(90,60,30,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 14, y - 3); g.lineTo(x + w - 14, y - 3); g.stroke();
+    g.fillStyle = '#7a5230'; g.fillRect(x - 2, y - h - 3, 12, 5); g.fillRect(x + w - 10, y - h - 3, 12, 5);   // the rim ends
+  },
+  butt(g, p, r) {   // an oak water butt, cut away at the front so you can see what it holds
+    const x = p.x * C, y = p.y * C, w = p.w * C, h = p.h * C, gap = (p.gap || 0) * C, side = p.side || -1;
+    g.fillStyle = 'rgba(30,20,10,.3)'; g.beginPath(); g.ellipse(x + w / 2, y + 2, w / 2 + 6, 6, 0, 0, 7); g.fill();
+    g.fillStyle = lin(g, x, 0, x + w, 0, [[0, '#3b2717'], [.5, '#5a3d24'], [1, '#33210f']]); g.fillRect(x + 8, y - h + 4, w - 16, h - 12);   // the inside of the back staves
+    g.strokeStyle = 'rgba(20,10,5,.35)'; g.lineWidth = 1; for (let xx = x + 16; xx < x + w - 10; xx += 10) { g.beginPath(); g.moveTo(xx, y - h + 4); g.lineTo(xx, y - 8); g.stroke(); }
+    const stave = (sx, top, bot) => { g.fillStyle = lin(g, sx, 0, sx + 12, 0, [[0, '#6e4a2a'], [.45, '#b8875a'], [1, '#5d3f27']]); rr(g, sx, top, 12, bot - top, 3); g.fill(); };
+    stave(x, y - h - 4, side < 0 ? y - gap : y); stave(x + w - 12, y - h - 4, side > 0 ? y - gap : y);
+    g.fillStyle = lin(g, 0, y - 12, 0, y, [[0, '#9a6d44'], [1, '#5d3f27']]); g.fillRect(x, y - 12, w, 12);
+    g.fillStyle = '#2b2622';   // iron hoops on the staves
+    for (const hy of [y - h + 6, y - h * .5, y - 10]) { if (side < 0 && hy > y - gap) { g.fillRect(x + w - 14, hy - 3, 16, 6); continue; } g.fillRect(x - 2, hy - 3, 16, 6); g.fillRect(x + w - 14, hy - 3, 16, 6); }
+    g.fillStyle = '#8a8580'; g.fillRect(x - 2, y - h - 6, w + 4, 4);
+  },
+  prop(g, p, r) { g.save(); g.translate(p.x * C, p.y * C); g.scale(1.4, 1.4); PROP[p.kind](g, 0, 0, r, p); g.restore(); },
   shelf(g, p, r) {
     const x = p.x * C, y = p.y * C, w = p.w * C;
     g.fillStyle = 'rgba(30,20,10,.25)'; g.fillRect(x + 4, y + 12, w - 4, 8);
@@ -365,6 +406,48 @@ const PIECE = {
     g.fillStyle = 'rgba(255,225,190,.18)'; g.fillRect(x - r * .55, y - h + h * .25, 5, h * .6);
     g.fillStyle = lin(g, 0, y - h + 8, 0, y - h + 22, [[0, '#4a3424'], [1, '#2e2016']]);
     g.beginPath(); g.ellipse(x, y - h + 14, r - 7, 6, 0, 0, 7); g.fill();
+  }
+};
+
+
+/* Clutter on the staging: drawn to the footprints in engine.js PROPS (cells), standing on y. */
+const PROP = {
+  pots(g, x, y) {   // a stack of upturned clay pots
+    for (let k = 0; k < 3; k++) { g.save(); g.translate(x + 18, y - 22 - k * 16); g.scale(1, -1); terracotta(g, 0, 0, 34 - k * 3, 22); g.restore(); }
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 2, y - 2, 32, 2);
+  },
+  potsLow(g, x, y) {
+    for (let k = 0; k < 2; k++) { g.save(); g.translate(x + 18, y - 22 - k * 14); g.scale(1, -1); terracotta(g, 0, 0, 34 - k * 3, 22); g.restore(); }
+  },
+  gloves(g, x, y) {   // a pair of leather gardening gauntlets, one across the other
+    const glove = (gx, gy, a, col) => { g.save(); g.translate(gx, gy); g.rotate(a);
+      g.fillStyle = col; rr(g, -18, -6, 22, 12, 5); g.fill();                                 // cuff
+      g.fillStyle = '#e0b98a'; g.beginPath(); g.ellipse(10, 0, 12, 7, 0, 0, 7); g.fill();       // palm
+      for (let f = 0; f < 4; f++) { g.beginPath(); g.ellipse(22, -5 + f * 3.3, 6, 1.8, .1 * (f - 1.5), 0, 7); g.fill(); }
+      g.beginPath(); g.ellipse(12, 7, 5, 2, .8, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(90,60,30,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, -6); g.lineTo(4, 6); g.stroke(); g.restore(); };
+    glove(x + 18, y - 6, -.08, '#8f5a2e'); glove(x + 26, y - 5, .12, '#a86a36');
+  },
+  trowel(g, x, y) {   // a trowel lying flat: steel blade, turned wooden handle
+    g.fillStyle = lin(g, 0, y - 8, 0, y, [[0, '#e3e6e4'], [1, '#7d827f']]);
+    g.beginPath(); g.moveTo(x, y - 4); g.quadraticCurveTo(x + 12, y - 10, x + 34, y - 6); g.lineTo(x + 34, y - 1); g.quadraticCurveTo(x + 12, y + 1, x, y - 4); g.fill();
+    g.fillStyle = '#4a4e4c'; g.fillRect(x + 33, y - 5, 8, 3);
+    g.fillStyle = lin(g, 0, y - 8, 0, y, [[0, '#d6a068'], [1, '#7a4a26']]); rr(g, x + 40, y - 8, 24, 8, 4); g.fill();
+  },
+  seedtray(g, x, y, r) {   // a wooden seed tray with a row of seedlings
+    wood(g, x, y - 16, 72, 16, r, true);
+    g.fillStyle = '#3b2a1e'; g.fillRect(x + 4, y - 18, 64, 3);
+    for (let k = 0; k < 9; k++) { const sx = x + 8 + k * 7; g.strokeStyle = '#5a7a34'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y - 17); g.lineTo(sx, y - 24); g.stroke(); g.fillStyle = '#7aa04a'; g.beginPath(); g.ellipse(sx - 2.5, y - 25, 3, 1.6, -.4, 0, 7); g.ellipse(sx + 2.5, y - 25, 3, 1.6, .4, 0, 7); g.fill(); }
+  },
+  twine(g, x, y) {   // a ball of garden twine
+    g.fillStyle = lin(g, x, y - 24, x + 24, y, [[0, '#e6cf98'], [1, '#a88a50']]); g.beginPath(); g.arc(x + 12, y - 12, 12, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(120,90,40,.6)'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + 12, y - 12, 11, 4 + k, k * .5, 0, 7); g.stroke(); }
+    g.strokeStyle = '#b8995a'; g.beginPath(); g.moveTo(x + 22, y - 6); g.quadraticCurveTo(x + 34, y - 2, x + 40, y); g.stroke();
+  },
+  can(g, x, y) {   // an old watering can, empty and in the way
+    g.fillStyle = lin(g, 0, y - 48, 0, y, [[0, '#9fb0a6'], [1, '#5d6e66']]); rr(g, x + 4, y - 40, 40, 40, 4); g.fill();
+    g.strokeStyle = '#5d6e66'; g.lineWidth = 4; g.beginPath(); g.arc(x + 24, y - 40, 14, Math.PI, 0); g.stroke();
+    g.lineWidth = 5; g.beginPath(); g.moveTo(x + 42, y - 14); g.lineTo(x + 56, y - 44); g.stroke();
   }
 };
 
@@ -656,6 +739,8 @@ function drawPush(g, u, tick, w) {
   // the weighing plate and its link rod
   const px = (d.x + d.w / 2) * C, py = (d.y + d.h + 1) * C;
   g.fillStyle = lin(g, 0, py - 4, 0, py + 6, [[0, '#f0d890'], [1, '#7a5a1c']]); rr(g, d.x * C - 2, py - 3, d.w * C + 4, 10, 3); g.fill();
+  if (d.lips) for (const [lx, lh] of [[d.x - 2, d.lips[0]], [d.x + d.w, d.lips[1]]]) {   // the pan's brass rim
+    g.fillStyle = lin(g, lx * C, 0, lx * C + 8, 0, [[0, '#7a5a1c'], [.5, '#e8cc80'], [1, '#6b4c1a']]); rr(g, lx * C, py - lh * C, 8, lh * C + 4, 3); g.fill(); }
   let n = 0; if (w) for (let yy = d.y; yy < d.y + d.h; yy++) for (let xx = d.x; xx < d.x + d.w; xx++) if (w.t[yy * 320 + xx] === 8) n++;
   const f = u.done ? 1 : Math.min(1, n / u.need);
   g.strokeStyle = '#3a2a10'; g.lineWidth = 6; g.lineCap = 'round';

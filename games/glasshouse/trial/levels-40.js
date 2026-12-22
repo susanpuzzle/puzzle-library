@@ -932,8 +932,8 @@ L.push({ solution: 'A12A3', name: 'Stones for the tank', tip: 'The tank opens wh
     { type: 'funnel', x: 76, y: 124, top: 26, neck: 5, h: 10 },
     { type: 'plant', x: 76, y: 212 },
   ] });
-L.push({ solution: '21345', name: 'Pit, screw and press', kind: 'machine', makes: 'COMPOST', need: 110, well: 140, rich: 270,
-  tip: 'Rich compost.',
+L.push({ solution: '21345', name: 'Pit, screw and press', kind: 'machine', makes: 'COMPOST', need: 150, well: 190, rich: 270,
+  tip: 'Rich compost, with no grit.',
   spine: 20,
   pieces: [
     { type: 'chamber', x: 30, y: 136, w: 54, h: 70, label: 'Pit' },
@@ -944,10 +944,11 @@ L.push({ solution: '21345', name: 'Pit, screw and press', kind: 'machine', makes
     { type: 'gauge', x: 20, y: 40, r: 9, kind: 'clock' },
     // the compost pit, with a door into the screw's foot
     { type: 'plate', x: 32, y: 146, w: 4, h: 58 }, { type: 'plate', x: 32, y: 204, w: 76, h: 3 },
-    { type: 'plate', x: 80, y: 146, w: 2, h: 42 },
-    { type: 'chute', x1: 36, y1: 194, x2: 80, y2: 203 },
-    { type: 'fill', mat: 'COMPOST', x: 36, y: 178, w: 44, h: 14 },
-    { type: 'pin', id: '2', x: 80, y: 188, len: 16, vertical: true, end: -1 },
+    { type: 'plate', x: 80, y: 146, w: 2, h: 30 },
+    { type: 'fill', mat: 'STONE', x: 36, y: 192, w: 44, h: 12 },
+    { type: 'fill', mat: 'COMPOST', x: 36, y: 170, w: 44, h: 22 },
+    { type: 'pin', id: '2', x: 80, y: 176, len: 16, vertical: true, end: -1 },
+    { type: 'pin', id: '6', x: 80, y: 192, len: 12, vertical: true, end: -1 },
     { type: 'screw', id: 'S', x1: 94, y1: 203, x2: 168, y2: 70, r: 4, run: 1500, rate: 4, speed: 1.2 },
     { type: 'plate', x: 104, y: 186, w: 4, h: 18 },
     { type: 'pin', id: '1', holds: 'S', x: 128, y: 34, side: -1 },

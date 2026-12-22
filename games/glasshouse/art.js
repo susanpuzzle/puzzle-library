@@ -548,15 +548,19 @@ function drawCritters(g, w, now) {
   const t = w.t, M = G.M;
   if (w.aphids > 0) for (let i = 0; i < t.length; i++) if (t[i] === M.APHID) {
     const x = (i % W) * C + 2, y = ((i / W) | 0) * C + 2;
-    g.fillStyle = '#b5d86a'; g.beginPath(); g.ellipse(x, y, 2.6, 1.9, .4, 0, 7); g.fill();
-    g.fillStyle = '#6f8f30'; g.fillRect(x + 1.5, y - .5, 1, 1);
+    g.fillStyle = '#2c3a12'; g.beginPath(); g.ellipse(x, y, 3.8, 3, .4, 0, 7); g.fill();
+    g.fillStyle = '#d4ec7a'; g.beginPath(); g.ellipse(x, y, 2.9, 2.2, .4, 0, 7); g.fill();
+    g.fillStyle = '#1a2208'; g.beginPath(); g.arc(x + 2, y - 1, .9, 0, 7); g.fill();
   }
   for (const b of w.boxes) {
     const x = b.x * C, y = b.y * C, open = b.open >= 0;
-    g.fillStyle = lin(g, x - 22, 0, x + 22, 0, [[0, '#6b4424'], [.5, '#9a6a3c'], [1, '#5a3a1e']]); g.fillRect(x - 22, y - 26, 44, 26);
-    g.strokeStyle = '#3e2814'; g.lineWidth = 1.5; g.strokeRect(x - 22, y - 26, 44, 26);
-    g.fillStyle = '#efe4c8'; g.fillRect(x - 15, y - 19, 30, 11); g.fillStyle = '#7a1f1f'; g.font = '600 7px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText('LADYBIRDS', x, y - 11);
-    g.save(); g.translate(x - 22, y - 26); g.rotate(open ? -1.2 : 0); g.fillStyle = '#7a5030'; g.fillRect(0, -5, 46, 5); g.restore();
+    g.fillStyle = 'rgba(30,20,10,.25)'; g.beginPath(); g.ellipse(x, y + 1, 36, 5, 0, 0, 7); g.fill();
+    g.fillStyle = lin(g, x - 32, 0, x + 32, 0, [[0, '#6b4424'], [.5, '#a5743f'], [1, '#5a3a1e']]); g.fillRect(x - 32, y - 40, 64, 40);
+    g.strokeStyle = '#3e2814'; g.lineWidth = 2; g.strokeRect(x - 32, y - 40, 64, 40);
+    g.fillStyle = 'rgba(20,10,5,.5)'; for (let k = -2; k <= 2; k++) { g.beginPath(); g.arc(x + k * 11, y - 33, 1.6, 0, 7); g.fill(); }   // air holes
+    g.fillStyle = '#efe4c8'; g.fillRect(x - 26, y - 27, 52, 18); g.fillStyle = '#9a1f22'; g.font = '700 9px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText('LADYBIRDS', x, y - 15);
+    g.fillStyle = '#c8202a'; g.beginPath(); g.arc(x, y - 4, 3.5, Math.PI, 0); g.fill();
+    g.save(); g.translate(x - 33, y - 40); g.rotate(open ? -1.3 : 0); g.fillStyle = lin(g, 0, -7, 0, 0, [[0, '#8a5a34'], [1, '#5a3a1e']]); g.fillRect(0, -7, 66, 7); g.restore();
   }
   for (const b of w.bugs) {
     if (w.tick < b.start) continue;
@@ -580,6 +584,17 @@ function drawCritters(g, w, now) {
   }
   for (const wh of w.wheels) {
     const x = wh.x * C, y = wh.y * C, r = wh.r * C;
+    // a drive chain from the wheel's hub to the drum of whatever it drives, its links creeping while it turns
+    const sc = w.screws.find(u => u.id === wh.drives), bt = w.belts.find(u => u.id === wh.drives);
+    let dx = null, dy = null;
+    if (sc) { dx = sc.x2 * C + (sc.x2 > sc.x1 ? 18 : -18); dy = sc.y2 * C - 14; }
+    else if (bt) { dx = bt.dir > 0 ? (bt.x + bt.w) * C + 22 : bt.x * C - 22; dy = bt.y * C + 1.5 * C; }
+    if (dx !== null) {
+      g.save(); g.lineCap = 'round';
+      g.strokeStyle = 'rgba(30,22,14,.55)'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(dx, dy); g.stroke();
+      g.strokeStyle = '#b08a48'; g.lineWidth = 3; g.setLineDash([5, 4]); g.lineDashOffset = -wh.turn * r;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(dx, dy); g.stroke(); g.restore();
+    }
     g.fillStyle = '#5a3a1e'; g.fillRect(x - 3, y, 6, r + 30);
     g.save(); g.translate(x, y); g.rotate(wh.turn);
     g.strokeStyle = '#7a5030'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.stroke();

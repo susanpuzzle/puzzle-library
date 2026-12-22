@@ -315,7 +315,7 @@ function finish(why) {
       $('wtext').textContent = capped ? 'Watered well and fed. You used a hint, so 2 leaves this time.' : r.leaves === 3 ? 'Watered well and fed.' : r.leaves === 2 ? 'Watered well. Feed it for the flowers.' : 'It will live, but more water and some food would help it thrive.';
       $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wagain').textContent = 'Try again';
-      if (n >= LEVELS.length) say('That’s every level so far. More are on the way.');
+      if (n >= LEVELS.length) say('That’s the last level. Well done, head gardener!');
     } else {
       $('wtitle').textContent = why === 'crushed' ? 'Flattened' : why === 'poisoned' ? 'Poisoned' : 'Scorched';
       $('wtext').textContent = why === 'crushed' ? 'Pebbles landed on the plant.' : why === 'poisoned' ? 'Weedkiller kills any plant it touches, not just weeds.' : 'Neat feed burns. Mix it with water first.';

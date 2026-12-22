@@ -59,7 +59,7 @@ const Shapes = {
 };
 
 /* Clutter on the staging, in cells: each stands on its y and is solid (it blocks and divides, nothing more). */
-const PROPS = { pots: { w: 13, h: 20 }, potsLow: { w: 13, h: 13 }, gloves: { w: 17, h: 4 }, trowel: { w: 22, h: 3 }, seedtray: { w: 25, h: 6 }, twine: { w: 8, h: 8 }, can: { w: 20, h: 17 } };   // drawn at 1.4 times their art size
+const PROPS = { pots: { w: 12, h: 21 }, seedling: { w: 9, h: 8 }, gloves: { w: 12, h: 8 }, trowel: { w: 21, h: 3 }, seedtray: { w: 24, h: 5 }, twine: { w: 8, h: 8 }, labels: { w: 9, h: 7 }, secateurs: { w: 16, h: 4 } };
 
 /* What the solid pieces occupy. p is the piece from the level. */
 const Pieces = {
@@ -177,7 +177,7 @@ function World(level) {
     } else if (p.type === 'pin' && p.x2 !== undefined) {   // a sloping pin from (x1, y1) to (x2, y2), pulled out towards its ring end
       const cells = Shapes.line(p.x1, p.y1, p.x2, p.y2, 2).map(([x, y]) => y * W + x);
       for (const i of cells) this.t[i] = M.PIN;
-      this.pins.push({ id: p.id, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, x: p.x2, y: p.y2, sloped: true, end: p.end || 1, cells, holds: null, side: 0, pulled: false });
+      this.pins.push({ id: p.id, tool: p.tool, x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, x: p.x2, y: p.y2, sloped: true, end: p.end || 1, cells, holds: null, side: 0, pulled: false });
     } else if (p.type === 'pin') {
       const cells = p.holds ? [] : (p.vertical ? Shapes.rect(p.x, p.y, 2, p.len) : Shapes.rect(p.x, p.y, p.len, 2)).map(([x, y]) => y * W + x);
       for (const i of cells) this.t[i] = M.PIN;

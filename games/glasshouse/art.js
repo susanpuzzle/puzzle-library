@@ -228,16 +228,19 @@ const PIECE = {
     g.fillStyle = 'rgba(25,15,8,.55)'; for (let xx = x + 40 + r() * 20; xx < x + w - 10; xx += 70 + r() * 30) g.fillRect(xx, y, 1.5, 9);   // board joints
     g.fillStyle = '#c9a14f'; for (let xx = x + 8; xx < x + w; xx += 48) { g.beginPath(); g.arc(xx, y + 10.5, 1.6, 0, 7); g.fill(); }
   },
-  trug(g, p, r) {   // a Sussex-style trug: thin curved boards in a chestnut rim, with a carrying handle
-    const x = p.x * C, y = p.y * C, w = p.w * C, h = (p.h || 8) * C;
-    g.strokeStyle = '#6b4a2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(x + w * .2, y - h + 2); g.bezierCurveTo(x + w * .25, y - h - 34, x + w * .75, y - h - 34, x + w * .8, y - h + 2); g.stroke();
-    g.strokeStyle = '#b48a5a'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + w * .2, y - h); g.bezierCurveTo(x + w * .25, y - h - 35, x + w * .75, y - h - 35, x + w * .8, y - h); g.stroke();
-    g.fillStyle = 'rgba(60,40,20,.55)'; g.fillRect(x + 6, y - h + 4, w - 12, h - 8);   // the inside, behind whatever lands in it
-    const body = () => { g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + 8, y - h); g.quadraticCurveTo(x + 6, y - 6, x + 18, y - 2); g.lineTo(x + w - 18, y - 2); g.quadraticCurveTo(x + w - 6, y - 6, x + w - 8, y - h); g.lineTo(x + w, y - h); g.quadraticCurveTo(x + w, y + 2, x + w - 16, y + 2); g.lineTo(x + 16, y + 2); g.quadraticCurveTo(x, y + 2, x, y - h); g.closePath(); };
-    g.fillStyle = lin(g, 0, y - h, 0, y, [[0, '#e0c08a'], [1, '#9c7444']]); body(); g.fill();
-    g.fillStyle = lin(g, 0, y - 8, 0, y + 2, [[0, '#d4b27a'], [1, '#8a6238']]); rr(g, x + 10, y - 8, w - 20, 10, 4); g.fill();
-    g.strokeStyle = 'rgba(90,60,30,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 14, y - 3); g.lineTo(x + w - 14, y - 3); g.stroke();
-    g.fillStyle = '#7a5230'; g.fillRect(x - 2, y - h - 3, 12, 5); g.fillRect(x + w - 10, y - h - 3, 12, 5);   // the rim ends
+  trug(g, p, r) {   // a Sussex trug: broad willow boards in a pale chestnut rim, a tall carrying handle and two little feet
+    const x = p.x * C, y = p.y * C, w = p.w * C, h = (p.h || 8) * C, top = y - h;
+    const hw = w * .2, hl = x + w / 2 - hw, hr = x + w / 2 + hw, ht = top - h * 1.4;
+    const hand = () => { g.beginPath(); g.moveTo(hl - 4, top + 4); g.lineTo(hl - 4, ht + hw); g.arc(x + w / 2, ht + hw, hw + 4, Math.PI, 0); g.lineTo(hr + 4, top + 4); g.lineTo(hr - 3, top + 4); g.lineTo(hr - 3, ht + hw); g.arc(x + w / 2, ht + hw, hw - 3, 0, Math.PI, true); g.lineTo(hl + 3, top + 4); g.closePath(); };
+    hand(); g.fillStyle = lin(g, 0, ht, 0, top, [[0, '#f0d29c'], [1, '#c79a62']]); g.fill(); outline(g, 1.6);
+    g.fillStyle = 'rgba(90,60,30,.45)'; g.fillRect(x + 8, top + 3, w - 16, h - 8);   // the inside, behind whatever lands in it
+    const body = () => { g.beginPath(); g.moveTo(x, top); g.lineTo(x + w, top); g.bezierCurveTo(x + w, top + h * .8, x + w * .82, y - 3, x + w * .62, y - 3); g.lineTo(x + w * .38, y - 3); g.bezierCurveTo(x + w * .18, y - 3, x, top + h * .8, x, top); g.closePath(); };
+    body(); g.fillStyle = lin(g, 0, top, 0, y, [[0, '#f0d29c'], [.55, '#d9b073'], [1, '#a87c46']]); g.fill();
+    g.save(); body(); g.clip(); g.strokeStyle = 'rgba(120,80,40,.55)'; g.lineWidth = 1.4;   // the overlapping boards
+    for (let k = 1; k < 4; k++) { const yy = top + h * k / 4; g.beginPath(); g.moveTo(x, yy - 4); g.quadraticCurveTo(x + w / 2, yy + 5, x + w, yy - 4); g.stroke(); }
+    g.restore(); body(); outline(g, 1.8);
+    rr(g, x - 2, top - 4, w + 4, 8, 4); g.fillStyle = lin(g, 0, top - 4, 0, top + 4, [[0, '#f4d8a4'], [1, '#b88c52']]); g.fill(); outline(g, 1.6);
+    g.fillStyle = '#a87c46'; for (const fx of [x + w * .3, x + w * .7 - 8]) { rr(g, fx, y - 4, 8, 6, 2); g.fill(); }
   },
   butt(g, p, r) {   // an oak water butt, cut away at the front so you can see what it holds
     const x = p.x * C, y = p.y * C, w = p.w * C, h = p.h * C, gap = (p.gap || 0) * C, side = p.side || -1;
@@ -251,7 +254,7 @@ const PIECE = {
     for (const hy of [y - h + 6, y - h * .5, y - 10]) { if (side < 0 && hy > y - gap) { g.fillRect(x + w - 14, hy - 3, 16, 6); continue; } g.fillRect(x - 2, hy - 3, 16, 6); g.fillRect(x + w - 14, hy - 3, 16, 6); }
     g.fillStyle = '#8a8580'; g.fillRect(x - 2, y - h - 6, w + 4, 4);
   },
-  prop(g, p, r) { g.save(); g.translate(p.x * C, p.y * C); g.scale(1.4, 1.4); PROP[p.kind](g, 0, 0, r, p); g.restore(); },
+  prop(g, p, r) { PROP[p.kind](g, p.x * C, p.y * C, r, p); },
   shelf(g, p, r) {
     const x = p.x * C, y = p.y * C, w = p.w * C;
     g.fillStyle = 'rgba(30,20,10,.25)'; g.fillRect(x + 4, y + 12, w - 4, 8);
@@ -410,44 +413,68 @@ const PIECE = {
 };
 
 
-/* Clutter on the staging: drawn to the footprints in engine.js PROPS (cells), standing on y. */
+/* Clutter on the staging: drawn to the footprints in engine.js PROPS (cells), standing on y.
+   Each has a dark outline so it still reads at phone size. */
+const INK = 'rgba(40,24,12,.85)';
+function outline(g, w) { g.strokeStyle = INK; g.lineWidth = w || 2; g.stroke(); }
+function claypot(g, x, y, w, h) {   // an upright clay pot with an outline (x is its centre, y its foot)
+  const b = w * .68, rim = h * .2;
+  g.beginPath(); g.moveTo(x - w / 2 + 3, y - h + rim); g.lineTo(x + w / 2 - 3, y - h + rim); g.lineTo(x + b / 2, y); g.lineTo(x - b / 2, y); g.closePath();
+  g.fillStyle = lin(g, x - w / 2, 0, x + w / 2, 0, [[0, '#8f4a2c'], [.35, '#d4845a'], [.6, '#bf6a40'], [1, '#7a3c22']]); g.fill(); outline(g, 1.6);
+  rr(g, x - w / 2, y - h, w, rim, 2); g.fillStyle = lin(g, x - w / 2, 0, x + w / 2, 0, [[0, '#9a5232'], [.35, '#e39566'], [1, '#86422a']]); g.fill(); outline(g, 1.6);
+}
 const PROP = {
-  pots(g, x, y) {   // a stack of upturned clay pots
-    for (let k = 0; k < 3; k++) { g.save(); g.translate(x + 18, y - 22 - k * 16); g.scale(1, -1); terracotta(g, 0, 0, 34 - k * 3, 22); g.restore(); }
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 2, y - 2, 32, 2);
+  pots(g, x, y) {   // a stack of clay pots nested one inside another, rims showing
+    const w = 44;
+    claypot(g, x + 24, y, w, 40);
+    for (let k = 1; k <= 4; k++) { rr(g, x + 2, y - 40 - k * 9, w, 9, 2); g.fillStyle = lin(g, x, 0, x + w, 0, [[0, '#9a5232'], [.35, '#e39566'], [1, '#86422a']]); g.fill(); outline(g, 1.6); }
   },
-  potsLow(g, x, y) {
-    for (let k = 0; k < 2; k++) { g.save(); g.translate(x + 18, y - 22 - k * 14); g.scale(1, -1); terracotta(g, 0, 0, 34 - k * 3, 22); g.restore(); }
+  seedling(g, x, y) {   // a little pot with a young plant in it
+    claypot(g, x + 18, y, 32, 30);
+    g.fillStyle = '#3b2a1e'; g.beginPath(); g.ellipse(x + 18, y - 28, 12, 3, 0, 0, 7); g.fill();
+    g.strokeStyle = '#4f7a2e'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 18, y - 29); g.lineTo(x + 18, y - 52); g.stroke();
+    for (const [dx, dy, a] of [[-9, -40, -.5], [9, -46, .5], [-7, -54, -.3], [7, -56, .3]]) { g.fillStyle = '#6a9c3c'; g.beginPath(); g.ellipse(x + 18 + dx, y + dy, 9, 4.5, a, 0, 7); g.fill(); outline(g, 1.2); }
   },
-  gloves(g, x, y) {   // a pair of leather gardening gauntlets, one across the other
-    const glove = (gx, gy, a, col) => { g.save(); g.translate(gx, gy); g.rotate(a);
-      g.fillStyle = col; rr(g, -18, -6, 22, 12, 5); g.fill();                                 // cuff
-      g.fillStyle = '#e0b98a'; g.beginPath(); g.ellipse(10, 0, 12, 7, 0, 0, 7); g.fill();       // palm
-      for (let f = 0; f < 4; f++) { g.beginPath(); g.ellipse(22, -5 + f * 3.3, 6, 1.8, .1 * (f - 1.5), 0, 7); g.fill(); }
-      g.beginPath(); g.ellipse(12, 7, 5, 2, .8, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(90,60,30,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(4, -6); g.lineTo(4, 6); g.stroke(); g.restore(); };
-    glove(x + 18, y - 6, -.08, '#8f5a2e'); glove(x + 26, y - 5, .12, '#a86a36');
+  gloves(g, x, y) {   // a pair of leather gardening gloves propped against each other: cuffs down, fingers up
+    const glove = (gx, a, col, cuff) => { g.save(); g.translate(gx, y); g.rotate(a);
+      g.beginPath(); g.moveTo(-10, 0); g.lineTo(-11, -12);                              // cuff, left side
+      g.quadraticCurveTo(-20, -16, -19, -24); g.quadraticCurveTo(-17, -28, -13, -23); g.lineTo(-10, -20);   // thumb
+      const tips = [[-8, -36], [-3, -40], [2, -39], [7, -34]];
+      g.lineTo(-10, -26); for (const [fx, fy] of tips) { g.lineTo(fx - 2.4, fy + 4); g.arc(fx, fy + 2, 2.6, Math.PI, 0); g.lineTo(fx + 2.4, -26); }
+      g.lineTo(10, -14); g.lineTo(11, 0); g.closePath();
+      g.fillStyle = col; g.fill(); outline(g, 1.8);
+      rr(g, -12, -11, 24, 11, 2); g.fillStyle = cuff; g.fill(); outline(g, 1.4);
+      g.strokeStyle = 'rgba(60,30,10,.45)'; g.lineWidth = 1; for (const fx of [-5.5, -.5, 4.5]) { g.beginPath(); g.moveTo(fx, -26); g.lineTo(fx, -18); g.stroke(); }
+      g.restore(); };
+    glove(x + 16, -.22, '#c98d4e', '#7a8c4a'); glove(x + 32, .2, '#b67a3e', '#6d7f42');
   },
-  trowel(g, x, y) {   // a trowel lying flat: steel blade, turned wooden handle
-    g.fillStyle = lin(g, 0, y - 8, 0, y, [[0, '#e3e6e4'], [1, '#7d827f']]);
-    g.beginPath(); g.moveTo(x, y - 4); g.quadraticCurveTo(x + 12, y - 10, x + 34, y - 6); g.lineTo(x + 34, y - 1); g.quadraticCurveTo(x + 12, y + 1, x, y - 4); g.fill();
-    g.fillStyle = '#4a4e4c'; g.fillRect(x + 33, y - 5, 8, 3);
-    g.fillStyle = lin(g, 0, y - 8, 0, y, [[0, '#d6a068'], [1, '#7a4a26']]); rr(g, x + 40, y - 8, 24, 8, 4); g.fill();
+  trowel(g, x, y) {   // a garden trowel lying on the board: pointed steel blade, wooden handle
+    g.beginPath(); g.moveTo(x, y - 6); g.quadraticCurveTo(x + 14, y - 16, x + 44, y - 12); g.lineTo(x + 44, y - 2); g.quadraticCurveTo(x + 14, y + 2, x, y - 6); g.closePath();
+    g.fillStyle = lin(g, 0, y - 16, 0, y, [[0, '#eef0ee'], [.5, '#a9aeab'], [1, '#6e7370']]); g.fill(); outline(g, 1.6);
+    g.fillStyle = '#4a4e4c'; g.fillRect(x + 44, y - 9, 10, 4);
+    rr(g, x + 54, y - 11, 30, 10, 5); g.fillStyle = lin(g, 0, y - 11, 0, y, [[0, '#e0aa70'], [1, '#7a4a26']]); g.fill(); outline(g, 1.6);
   },
-  seedtray(g, x, y, r) {   // a wooden seed tray with a row of seedlings
-    wood(g, x, y - 16, 72, 16, r, true);
-    g.fillStyle = '#3b2a1e'; g.fillRect(x + 4, y - 18, 64, 3);
-    for (let k = 0; k < 9; k++) { const sx = x + 8 + k * 7; g.strokeStyle = '#5a7a34'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, y - 17); g.lineTo(sx, y - 24); g.stroke(); g.fillStyle = '#7aa04a'; g.beginPath(); g.ellipse(sx - 2.5, y - 25, 3, 1.6, -.4, 0, 7); g.ellipse(sx + 2.5, y - 25, 3, 1.6, .4, 0, 7); g.fill(); }
+  seedtray(g, x, y) {   // a wooden seed tray with a row of seedlings
+    for (let k = 0; k < 11; k++) { const sx = x + 8 + k * 8; g.strokeStyle = '#4f7a2e'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, y - 18); g.lineTo(sx, y - 30); g.stroke();
+      g.fillStyle = '#7aa84a'; g.beginPath(); g.ellipse(sx - 4, y - 31, 4.5, 2.4, -.5, 0, 7); g.ellipse(sx + 4, y - 31, 4.5, 2.4, .5, 0, 7); g.fill(); }
+    rr(g, x, y - 20, 96, 20, 2); g.fillStyle = lin(g, 0, y - 20, 0, y, [[0, '#c69a68'], [1, '#7c5332']]); g.fill(); outline(g, 1.8);
+    g.strokeStyle = 'rgba(60,35,15,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y - 10); g.lineTo(x + 93, y - 10); g.stroke();
   },
-  twine(g, x, y) {   // a ball of garden twine
-    g.fillStyle = lin(g, x, y - 24, x + 24, y, [[0, '#e6cf98'], [1, '#a88a50']]); g.beginPath(); g.arc(x + 12, y - 12, 12, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(120,90,40,.6)'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + 12, y - 12, 11, 4 + k, k * .5, 0, 7); g.stroke(); }
-    g.strokeStyle = '#b8995a'; g.beginPath(); g.moveTo(x + 22, y - 6); g.quadraticCurveTo(x + 34, y - 2, x + 40, y); g.stroke();
+  twine(g, x, y) {   // a ball of garden twine with its end trailing
+    g.beginPath(); g.arc(x + 16, y - 16, 16, 0, 7); g.fillStyle = lin(g, x, y - 32, x + 32, y, [[0, '#f0dca8'], [1, '#b0904e']]); g.fill(); outline(g, 1.6);
+    g.strokeStyle = 'rgba(120,88,40,.7)'; g.lineWidth = 1.2; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(x + 16, y - 16, 15, 3 + k * 2, .6 + k * .35, 0, 7); g.stroke(); }
+    g.strokeStyle = '#a88a50'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x + 28, y - 6); g.quadraticCurveTo(x + 40, y - 2, x + 48, y - 1); g.stroke();
   },
-  can(g, x, y) {   // an old watering can, empty and in the way
-    g.fillStyle = lin(g, 0, y - 48, 0, y, [[0, '#9fb0a6'], [1, '#5d6e66']]); rr(g, x + 4, y - 40, 40, 40, 4); g.fill();
-    g.strokeStyle = '#5d6e66'; g.lineWidth = 4; g.beginPath(); g.arc(x + 24, y - 40, 14, Math.PI, 0); g.stroke();
-    g.lineWidth = 5; g.beginPath(); g.moveTo(x + 42, y - 14); g.lineTo(x + 56, y - 44); g.stroke();
+  labels(g, x, y) {   // a pot of white plant labels
+    for (const [dx, a] of [[-8, -.18], [-2, -.05], [5, .08], [11, .2]]) { g.save(); g.translate(x + 18 + dx, y - 20); g.rotate(a);
+      g.beginPath(); g.moveTo(-3, 0); g.lineTo(-3, -30); g.lineTo(0, -34); g.lineTo(3, -30); g.lineTo(3, 0); g.closePath(); g.fillStyle = '#f6f2e6'; g.fill(); outline(g, 1.2); g.restore(); }
+    claypot(g, x + 18, y, 34, 26);
+  },
+  secateurs(g, x, y) {   // secateurs lying shut: curved steel blades, red handles
+    g.beginPath(); g.moveTo(x + 2, y - 10); g.quadraticCurveTo(x + 14, y - 16, x + 26, y - 10); g.lineTo(x + 26, y - 4); g.quadraticCurveTo(x + 14, y - 6, x + 2, y - 10); g.closePath();
+    g.fillStyle = lin(g, 0, y - 16, 0, y - 4, [[0, '#eef0ee'], [1, '#8a8f8c']]); g.fill(); outline(g, 1.4);
+    g.fillStyle = '#4a4e4c'; g.beginPath(); g.arc(x + 27, y - 8, 4.5, 0, 7); g.fill();
+    for (const [dy, a] of [[-11, -.08], [-4, .08]]) { g.save(); g.translate(x + 30, y + dy + 3); g.rotate(a); rr(g, 0, -3.5, 34, 7, 3.5); g.fillStyle = '#d0402c'; g.fill(); outline(g, 1.4); g.restore(); }
   }
 };
 
@@ -530,6 +557,31 @@ function leverPose(p, now, vessels) {
   if (p.pulled) { k = Math.min(1, (now - (p.at || 0)) / 350); k = 1 - (1 - k) * (1 - k); }
   return [p.x * C, p.y * C + 18, side * (0.42 - 1.25 * k), len];
 }
+/* In the glasshouse a sloping pin can be a garden spade or fork, pushed through the staging:
+   the blade or tines are the far third, and you pull it out by its D-shaped grip. */
+function tool(g, kind, x0, y0, x1, y1, ux, uy) {
+  const L = Math.hypot(x1 - x0, y1 - y0), bl = Math.min(64, L * .34), a = Math.atan2(uy, ux);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  // the ash shaft
+  g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.moveTo(bl - 6, 0); g.lineTo(L + 14, 0); g.stroke();
+  g.strokeStyle = '#c99a5e'; g.lineWidth = 7; g.beginPath(); g.moveTo(bl - 6, 0); g.lineTo(L + 14, 0); g.stroke();
+  g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bl, -2); g.lineTo(L + 12, -2); g.stroke();
+  // the D grip: two cheeks and a crosspiece
+  g.strokeStyle = INK; g.lineWidth = 7; g.beginPath(); g.moveTo(L + 12, 0); g.lineTo(L + 26, -11); g.lineTo(L + 36, -11); g.lineTo(L + 36, 11); g.lineTo(L + 26, 11); g.closePath(); g.stroke();
+  g.strokeStyle = '#d9ab6c'; g.lineWidth = 4; g.stroke();
+  // the steel: a socket, then a spade blade or four fork tines
+  g.fillStyle = '#5a5f5c'; rr(g, bl - 14, -5, 16, 10, 3); g.fill();
+  if (kind === 'fork') {
+    g.fillStyle = '#7d827f'; rr(g, bl - 22, -13, 10, 26, 3); g.fill();
+    for (const dy of [-10, -3.5, 3.5, 10]) { g.beginPath(); g.moveTo(bl - 20, dy - 2); g.lineTo(-2, dy - .8); g.lineTo(-6, dy + 1); g.lineTo(bl - 20, dy + 2); g.closePath();
+      g.fillStyle = lin(g, 0, dy - 2, 0, dy + 2, [[0, '#eef0ee'], [1, '#7d827f']]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1; g.stroke(); }
+  } else {
+    g.beginPath(); g.moveTo(bl - 14, -12); g.lineTo(4, -13); g.quadraticCurveTo(-6, 0, 4, 13); g.lineTo(bl - 14, 12); g.closePath();
+    g.fillStyle = lin(g, 0, -13, 0, 13, [[0, '#eef0ee'], [.5, '#a9aeab'], [1, '#6e7370']]); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bl - 18, -8); g.lineTo(6, -9); g.stroke();
+  }
+  g.restore();
+}
 function drawPin(g, p, hover, now) {
   let off = 0, alpha = 1;
   if (p.pulled && !p.holds) { const k = Math.min(1, (now - (p.at || 0)) / 500); if (k >= 1) return; off = k * k * 70; alpha = 1 - k; }
@@ -562,7 +614,7 @@ function drawPin(g, p, hover, now) {
   } else if (p.sloped) {   // a sloping pin: slides out along its own line, ring at the (x2, y2) end
     const dx = p.x2 - p.x1, dy = p.y2 - p.y1, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
     const x0 = p.x1 * C + ux * off, y0 = p.y1 * C + 4 + uy * off, x1 = p.x2 * C + ux * off, y1 = p.y2 * C + 4 + uy * off;
-    rod(x0, y0, x1, y1, 8); ring(x1 + ux * 15, y1 + uy * 15);
+    if (p.tool) tool(g, p.tool, x0, y0, x1, y1, ux, uy); else { rod(x0, y0, x1, y1, 8); ring(x1 + ux * 15, y1 + uy * 15); }
   } else if (p.vertical) {
     const x = p.x * C + 4, y0 = p.y * C - off * p.end, y1 = (p.y + p.len) * C - off * p.end;
     rod(x, y0, x, y1, 8); ring(x, p.end > 0 ? y1 + 15 : y0 - 15);
@@ -743,14 +795,20 @@ function drawPush(g, u, tick, w) {
     g.fillStyle = lin(g, lx * C, 0, lx * C + 8, 0, [[0, '#7a5a1c'], [.5, '#e8cc80'], [1, '#6b4c1a']]); rr(g, lx * C, py - lh * C, 8, lh * C + 4, 3); g.fill(); }
   let n = 0; if (w) for (let yy = d.y; yy < d.y + d.h; yy++) for (let xx = d.x; xx < d.x + d.w; xx++) if (w.t[yy * 320 + xx] === 8) n++;
   const f = u.done ? 1 : Math.min(1, n / u.need);
-  g.strokeStyle = '#3a2a10'; g.lineWidth = 6; g.lineCap = 'round';
-  const ex = x + (u.dir > 0 ? 0 : ww), ey = y + hh / 2;
-  g.beginPath(); g.moveTo(px, py + 6); g.lineTo(px, py + 18); g.lineTo(ex, py + 18); g.lineTo(ex, ey); g.stroke();
-  g.strokeStyle = '#d8b660'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(px, py + 6); g.lineTo(px, py + 18); g.lineTo(ex, py + 18); g.lineTo(ex, ey); g.stroke();
-  // a little dial on the plate shows how close it is to pushing
-  g.fillStyle = '#fbf3dc'; g.beginPath(); g.arc(px, py + 18, 9, 0, 7); g.fill(); g.strokeStyle = '#5e4212'; g.lineWidth = 2; g.stroke();
-  g.strokeStyle = '#a8321f'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py + 18); const a = Math.PI * (.75 + 1.5 * f); g.lineTo(px + Math.cos(a) * 7, py + 18 + Math.sin(a) * 7); g.stroke();
+  // the link rod from the pan to the sluice: bold, outlined, with a brass knuckle at each bend, so it reads on a phone
+  const ex = x + (u.dir > 0 ? 0 : ww), ey = y + hh / 2, ry = py + 18;
+  const path = () => { g.beginPath(); g.moveTo(px, py + 6); g.lineTo(px, ry); g.lineTo(ex, ry); g.lineTo(ex, ey); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = INK; g.lineWidth = 11; path(); g.stroke();
+  g.strokeStyle = '#d8b660'; g.lineWidth = 6; path(); g.stroke();
+  g.strokeStyle = 'rgba(255,245,200,.8)'; g.lineWidth = 1.6; g.setLineDash([8, 10]); g.lineDashOffset = -k * 60; path(); g.stroke(); g.setLineDash([]);
+  for (const [kx, ky] of [[px, ry], [ex, ry], [ex, ey]]) { g.fillStyle = '#6b4c1a'; g.beginPath(); g.arc(kx, ky, 6, 0, 7); g.fill(); g.fillStyle = '#e8cc80'; g.beginPath(); g.arc(kx, ky, 3.5, 0, 7); g.fill(); }
+  // a dial on the pan shows how close it is to pushing (it always works: it counts the pebbles in the pan)
+  const R = 14, dx = px, dy = ry;
+  g.fillStyle = '#fbf3dc'; g.beginPath(); g.arc(dx, dy, R, 0, 7); g.fill(); g.strokeStyle = '#5e4212'; g.lineWidth = 3; g.stroke();
+  g.strokeStyle = '#a8321f'; g.lineWidth = 2.5; g.beginPath(); g.arc(dx, dy, R - 4, Math.PI * 2.1, Math.PI * 2.25); g.stroke();   // the red mark: enough
+  g.strokeStyle = '#2a1e10'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(dx, dy); const a = Math.PI * (.75 + 1.5 * f); g.lineTo(dx + Math.cos(a) * (R - 3), dy + Math.sin(a) * (R - 3)); g.stroke();
+  g.fillStyle = '#2a1e10'; g.beginPath(); g.arc(dx, dy, 2.5, 0, 7); g.fill();
 }
 
 /* A galvanised bin standing over a glasshouse drain: drawn in front of the matter so what falls in vanishes. */
@@ -1160,5 +1218,5 @@ function drawJar(g, w) {
   g.restore();
 }
 
-root.GlasshouseArt = { drawCritters, drawScrew, drawBelt, C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
+root.GlasshouseArt = { PIECE, PROP, drawCritters, drawScrew, drawBelt, C, SW, SH, paintScene, paintMachine, drawJar, drawGauges, drawPush, drawBins, drawSeesaw, drawPulley, drawVessel, drawPin, leverPose, drawFlap, flapKnob, drawPlant, drawMatter, makeSprites, VESSEL };
 })(typeof window !== 'undefined' ? window : globalThis);

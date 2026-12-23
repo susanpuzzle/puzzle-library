@@ -191,7 +191,7 @@ function World(level) {
       this.seesaws.push(s); this.placeSeesaw(s);
       put(Shapes.rect(p.x - 1, p.y + 2, 3, 3), M.SOLID);   // the fulcrum block under the pivot
     } else if (p.type === 'push') {   // a loose wall on a slide, pushed aside when enough stones land on its weighing plate
-      const u = { id: p.id, wall: { ...p.wall }, pad: { ...p.pad }, need: p.need || 60, dir: p.dir || 1, done: false, at: 0 };
+      const u = { id: p.id, wall: { ...p.wall }, pad: { ...p.pad }, need: p.need || 60, dir: p.dir || 1, any: !!p.any, done: false, at: 0 };   // any: liquid and compost weigh too (pebbles count three)
       put(Shapes.rect(u.wall.x, u.wall.y, u.wall.w, u.wall.h), M.PIN);
       put(Shapes.rect(u.pad.x, u.pad.y + u.pad.h, u.pad.w, 2), M.SOLID);   // the weighing plate
       if (u.pad.lips) { const [a, b] = u.pad.lips;   // a pan rim at each end, a and b cells high, so nothing rolls off
@@ -409,7 +409,7 @@ World.prototype.machines = function () {
   for (const u of this.pushers) {
     if (u.done) continue;
     const d = u.pad; let w = 0;
-    for (let y = d.y; y < d.y + d.h; y++) for (let x = d.x; x < d.x + d.w; x++) if (this.t[y * W + x] === M.STONE) w++;
+    for (let y = d.y; y < d.y + d.h; y++) for (let x = d.x; x < d.x + d.w; x++) { const m = this.t[y * W + x]; if (u.any) w += weightOf(m); else if (m === M.STONE) w++; }
     if (w < u.need) continue;
     u.done = true; u.at = this.tick; act++;
     for (let y = u.wall.y; y < u.wall.y + u.wall.h; y++) for (let x = u.wall.x; x < u.wall.x + u.wall.w; x++) if (this.t[y * W + x] === M.PIN) this.t[y * W + x] = M.EMPTY;

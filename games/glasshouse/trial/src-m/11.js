@@ -9,7 +9,7 @@ L.push({ solution: '1A235', name: 'Two ramps', kind: 'machine', makes: 'COMPOST'
     { type: 'plate', x: 116, y: 60, w: 4, h: 34 }, { type: 'plate', x: 116, y: 116, w: 4, h: 96 },
     { type: 'plate', x: 200, y: 12, w: 4, h: 116 }, { type: 'plate', x: 200, y: 152, w: 4, h: 26 },
     { type: 'plate', x: 156, y: 12, w: 4, h: 72 }, { type: 'plate', x: 116, y: 60, w: 44, h: 4 },
-    { type: 'fill', mat: 'WATER', x: 160, y: 26, w: 40, h: 16 }, { type: 'pin', id: '2', x: 160, y: 44, len: 40 },
+    { type: 'fill', mat: 'WATER', x: 160, y: 30, w: 40, h: 12 }, { type: 'pin', id: '2', x: 160, y: 44, len: 40 },
     { type: 'fill', mat: 'FEED', x: 160, y: 76, w: 40, h: 4 }, { type: 'pin', id: '3', x: 160, y: 82, len: 40 },
     // top ramp, down to the left and out to the waste, with grit waiting behind a stop
     { type: 'pin', id: 'A', x1: 199, y1: 90, x2: 108, y2: 114 },

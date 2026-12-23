@@ -8,6 +8,9 @@ python3 - <<'PY'
 p='/home/user/m-preview/index.html'; s=open(p).read()
 hook=open('/tmp/gh/m/hook.txt').read()
 s=s.replace("const KEY = 'glasshouse-v1'","const KEY = 'glasshouse-40-test'").replace("n > save.open ? 'disabled'","n > save.open && !L.sample ? 'disabled'")
+s=s.replace("n > save.open && !L.sample ? 'disabled' : ''","''")
+s=s.replace("<b>${L.kind === 'machine' ? '⚙' : n}</b>","<b>${L.kind === 'machine' ? '⚙' + n : n}</b>")
+s=s.replace("made = (save.made || {})[n - 1] || 0;","made = (save.made || {})[n - 1] || (LEVELS[n - 2] && LEVELS[n - 2].well) || 0;")
 if 'glasshouseAct' not in s: s=s.replace('requestAnimationFrame(frame);\n', hook+'\nrequestAnimationFrame(frame);\n', 1)
 open(p,'w').write(s)
 PY

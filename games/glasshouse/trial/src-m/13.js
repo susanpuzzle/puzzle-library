@@ -16,9 +16,9 @@ L.push({ solution: '1DS23', name: 'Ramp to the sump', kind: 'machine', makes: 'F
     { type: 'fill', mat: 'STONE', x: 152, y: 88, w: 30, h: 6 },
     { type: 'drain', x: 128, w: 72 },
     // the sump: a sloping floor down to a door in its right wall, which opens over the waste
-    { type: 'plate', x: 76, y: 100, w: 4, h: 80 },
+    { type: 'plate', x: 76, y: 100, w: 4, h: 82 },
     { type: 'pin', id: 'D', x: 120, y: 124, len: 24, vertical: true, end: -1 },
     { type: 'pin', id: 'S', x1: 80, y1: 126, x2: 120, y2: 148 },
     { type: 'plate', x: 120, y: 148, w: 8, h: 2 }, { type: 'plate', x: 126, y: 156, w: 2, h: 56 },
-    { type: 'jar', x: 80, y: 182, w: 44, h: 30 },
+    { type: 'jar', x: 78, y: 182, w: 46, h: 30 },
   ] });

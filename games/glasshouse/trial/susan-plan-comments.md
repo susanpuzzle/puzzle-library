@@ -24,3 +24,4 @@
   - Panda Nap (iOS): tap to remove blocks so the sleeping panda drops gently onto her bed; a fall to the ground wakes her (fail). Structure-collapse puzzles: what you remove changes how the rest falls.
   - Kuso Physics: ball guided by shaking/tilting; less relevant.
 - 30-40 summary (Susan 12-23): glasshouse level DESCRIPTIONS look good; the DRAWINGS don't reflect them. -> Keep the descriptions as the basis for the glasshouse re-plan; build each in the engine (no sketches) after the machine levels are settled.
+- No 'finale' (Susan 12-23): she wants lots and lots of intriguing playable levels using all the elements (existing + new blocks), open-ended, not building to a climax. Design for a growing, recombinable level stream.

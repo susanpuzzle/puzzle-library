@@ -1,5 +1,5 @@
 process.env.N=1; require('./lv.js');
-for (const n of [1,3,5,7,9,11,13,15]) {
+for (const n of (process.env.LV||"1,3,5,7,9,11,13,15").split(",").map(Number)) {
   const G=globalThis.Glasshouse; const L=G.LEVELS[n-1];
   const w=new G.World(L); w.settle(); const M=G.M;
   const cnt=()=>{const c={};for(const m of w.t) c[m]=(c[m]||0)+1;return c;};

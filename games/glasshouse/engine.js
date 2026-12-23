@@ -550,7 +550,7 @@ World.prototype.step = function () {
   for (let i = W; i < W * (H - 1); i++) {
     if (t[i] !== M.FEED) continue;
     // in the machine, neat feed touching the jar's bare glass burns a hole in it (feed landing in liquid just mixes)
-    if (this.machine && !this.jar.hole) for (const j of [i + W, i + 1, i - 1]) if (t[j] === M.SOLID && this.jarGlass[j]) { this.burnJar(i % W); t[i] = M.EMPTY; act++; break; }
+    if (this.machine && !this.jar.hole && t[i + W] === M.SOLID && this.jarGlass[i + W]) { this.burnJar(i % W); t[i] = M.EMPTY; act++; }   // neat feed landing on the bare bottom of the jar
     if (t[i] !== M.FEED) continue;
     // in the machine, neat feed burns compost into useless ash
     if (this.machine) { let burnt = false; for (const j of [i + W, i - W, i + 1, i - 1]) if (t[j] === M.COMPOST) { t[j] = M.ASH; t[i] = M.ASH; act++; burnt = true; break; } if (burnt) continue; }

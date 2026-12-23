@@ -1,5 +1,5 @@
 process.env.N=1; require('./lv.js'); const G=globalThis.Glasshouse, M=G.M, W=320;
-for (const n of [1,3,5,7,9,11,13,15]) { const L=G.LEVELS[n-1]; const w=new G.World(L); w.settle();
+for (const n of (process.env.LV||"1,3,5,7,9,11,13,15").split(",").map(Number)) { const L=G.LEVELS[n-1]; const w=new G.World(L); w.settle();
   for(const ch of L.solution){ if(w.flaps.find(f=>f.id===ch)) w.toggle(ch); else w.pull(ch); for(let k=0;k<120;k++) w.step(); }
   w.settle(12000); const j=w.jar; const out={};
   w.t.forEach((m,i)=>{ if(![M.WATER,M.FEED,M.FOOD,M.STONE,M.COMPOST,M.ASH].includes(m)) return; const x=i%W,y=(i/W)|0;

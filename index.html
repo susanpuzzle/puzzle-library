@@ -12,17 +12,25 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1
 header{padding:clamp(40px,8vw,90px) max(5vw,20px) 28px;text-align:center;background:linear-gradient(#251c17,#140f0c)}
 h1{font:400 clamp(36px,6vw,58px)/1.1 Marcellus,Georgia,serif;margin:0 0 10px;letter-spacing:.02em}
 header p{margin:0 auto;max-width:34em;color:var(--muted)}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;max-width:980px;margin:0 auto;padding:20px max(5vw,20px) 60px}
+main{max-width:980px;margin:0 auto;padding:0 max(5vw,20px) 60px}
+section{padding-top:34px}
+section h2{font:400 30px/1.2 Marcellus,Georgia,serif;margin:0}
+.about{margin:4px 0 18px;color:var(--muted)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
 .game{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:transform .15s,border-color .15s}
 .game:hover,.game:focus-visible{transform:translateY(-3px);border-color:var(--brass);outline:none}
 .art{height:150px;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:0 0 18px;background:linear-gradient(180deg,#2b211b,#1a1411);border-bottom:3px solid #5a3d24}
 .art i{width:26px;height:84px;border:2px solid rgba(243,234,219,.55);border-top:none;border-radius:0 0 13px 13px;display:flex;flex-direction:column-reverse;overflow:hidden}
 .art i b{flex:1}
+.shot{padding:12px;align-items:center;background:#ebe5da}
+.shot img{max-width:100%;max-height:100%}
 .info{padding:16px 18px 20px}
-h2{font:400 24px/1.2 Marcellus,Georgia,serif;margin:0 0 4px}
+h3{font:400 24px/1.2 Marcellus,Georgia,serif;margin:0 0 4px}
+h3 small{font:15px Figtree,"Segoe UI",system-ui,sans-serif;color:var(--muted);margin-left:4px}
 .info p{margin:0;color:var(--muted);font-size:15px}
 .play{display:inline-block;margin-top:12px;color:var(--brass2);font-weight:600}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}
+footer a{color:var(--brass2)}
+footer{max-width:760px;margin:0 auto;text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}
 </style>
 </head>
 <body>
@@ -31,20 +39,91 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 40px}
   <p>Quiet, ad-free puzzles to play with friends. Your progress is saved in the browser you play on.</p>
 </header>
 <main>
-  <a class="game" href="games/assort/">
-    <div class="art" aria-hidden="true">
-      <i><b style="background:#c0504d"></b><b style="background:#4f81bd"></b><b style="background:#c0504d"></b></i>
-      <i><b style="background:#4f81bd"></b><b style="background:#9bbb59"></b><b style="background:#4f81bd"></b></i>
-      <i><b style="background:#9bbb59"></b><b style="background:#c0504d"></b><b style="background:#9bbb59"></b></i>
-      <i></i>
+  <section aria-labelledby="deduction">
+    <h2 id="deduction">Deduction</h2>
+    <p class="about">There is always a clue somewhere to work out your next step.</p>
+    <div class="games">
+      <a class="game" href="games/solo/">
+        <div class="art shot"><img src="games/solo/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Solo <small>Sudoku</small></h3>
+          <p>Fill the grid so every row, column and block holds each number once.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/boats/">
+        <div class="art shot"><img src="games/boats/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Boats <small>Battleships</small></h3>
+          <p>Find the hidden fleet using the counts along the edges.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/towers/">
+        <div class="art shot"><img src="games/towers/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Towers <small>Skyscrapers</small></h3>
+          <p>Place towers so each edge clue counts how many you can see.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/tracks/">
+        <div class="art shot"><img src="games/tracks/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Tracks <small>Train Tracks</small></h3>
+          <p>Lay one railway line from A to B that matches the counts.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/magnets/">
+        <div class="art shot"><img src="games/magnets/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Magnets</h3>
+          <p>Place magnets so the plus and minus counts come out right.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/tents/">
+        <div class="art shot"><img src="games/tents/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Tents <small>Tents and Trees</small></h3>
+          <p>Pitch a tent beside every tree, with no two tents touching.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
     </div>
-    <div class="info">
-      <h2>Assort</h2>
-      <p>Sort coloured water, sand and beads until every bottle, jar and rod holds a single colour.</p>
-      <span class="play">Play &rarr;</span>
+  </section>
+  <section aria-labelledby="trial">
+    <h2 id="trial">Trial and error</h2>
+    <p class="about">Try something, see what happens, and think again.</p>
+    <div class="games">
+      <a class="game" href="games/assort/">
+        <div class="art" aria-hidden="true">
+          <i><b style="background:#c0504d"></b><b style="background:#4f81bd"></b><b style="background:#c0504d"></b></i>
+          <i><b style="background:#4f81bd"></b><b style="background:#9bbb59"></b><b style="background:#4f81bd"></b></i>
+          <i><b style="background:#9bbb59"></b><b style="background:#c0504d"></b><b style="background:#9bbb59"></b></i>
+          <i></i>
+        </div>
+        <div class="info">
+          <h3>Assort</h3>
+          <p>Sort coloured water, sand and beads until every bottle, jar and rod holds a single colour.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
+      <a class="game" href="games/galaxies/">
+        <div class="art shot"><img src="games/galaxies/thumb.png" alt="" loading="lazy"></div>
+        <div class="info">
+          <h3>Galaxies <small>Tentai Show</small></h3>
+          <p>Divide the grid into symmetrical regions, one around each dot.</p>
+          <span class="play">Play &rarr;</span>
+        </div>
+      </a>
     </div>
-  </a>
+  </section>
 </main>
-<footer>Made by Susan, with Claude.</footer>
+<footer>
+  <p>Made by Susan, with Claude.</p>
+  <p>Solo, Boats, Towers, Tracks, Magnets, Tents and Galaxies are adapted from <a href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/">Simon Tatham's Portable Puzzle Collection</a>, by way of <a href="https://github.com/KyleDSwarner/puzzles-reloaded">Puzzles Reloaded</a>. <a href="games/solo/LICENCE.txt">Authors and licence</a></p>
+</footer>
 </body>
 </html>

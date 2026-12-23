@@ -1,0 +1,70 @@
+/* Shared look for the puzzles built from engine/. */
+:root{color-scheme:dark;--bg:#140f0c;--ink:#f3eadb;--muted:#c9baa3;--panel:#1e1713;--line:rgba(243,234,219,.18);--brass:#c9a45c;--brass2:#ecd296}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--brass2)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* The puzzle and its controls fill exactly one screen. */
+#table{height:100vh;height:100dvh;min-height:420px;max-width:900px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column}
+#table header{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px}
+#table h1{font:400 28px/1.2 Marcellus,Georgia,serif;margin:0}
+.back{font-size:14px;text-decoration:none;padding:6px 0}
+.back:last-child{text-align:right}
+#puzzle{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#puzzlecanvascontain{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#puzzlecanvas{display:block;flex:none;border-radius:6px;background:#ebe5da;font-family:Figtree,"Segoe UI",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#puzzlecanvas:focus{outline:none}
+#statusbar{text-align:center;color:var(--muted);font-size:14px;min-height:1.5em}
+#notice{margin:0;text-align:center;color:var(--brass2);font-size:15px;min-height:1.5em}
+#apology{position:absolute;top:40vh;left:0;right:0;padding:0 20px;text-align:center;color:var(--muted)}
+/* Hidden but still taking up space: the puzzle measures its area as it starts. */
+body:not(.ready) #puzzle{visibility:hidden}
+
+/* Menu */
+#gamemenu{margin:6px 0 0}
+#gamemenu ul{list-style:none;margin:0;padding:0}
+#gamemenu>ul{display:flex;justify-content:center;gap:6px}
+#gamemenu li{position:relative}
+#gamemenu>ul>li>button,#mode button,#keypad button{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 13px}
+#gamemenu button:disabled{opacity:.4;cursor:default}
+#gamemenu>ul>li>button:hover:not(:disabled),#keypad button:hover{border-color:var(--brass)}
+#gamemenu .drop>ul{display:none;position:absolute;z-index:50;top:calc(100% + 4px);left:0;min-width:230px;max-height:60vh;overflow:auto;background:#2b211b;border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#gamemenu .drop>ul.left{left:auto;right:0}
+#gamemenu .drop.open>ul{display:block}
+#gamemenu .drop li>button,#gamemenu .drop label,#gamemenu .drop li>div{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:10px;cursor:pointer}
+#gamemenu .drop li>button:hover:not(:disabled),#gamemenu .drop label:hover{background:rgba(243,234,219,.1)}
+#gamemenu .drop li>div{cursor:default;color:var(--muted)}
+#gamemenu .drop li>div>ul{color:var(--ink);padding-left:8px}
+#gamemenu input[type=radio]{accent-color:var(--brass);margin:0 9px 0 0}
+
+/* Tap mode and keypad */
+#controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:4px}
+#mode{display:flex}
+#mode button:first-child{border-radius:8px 0 0 8px}
+#mode button:last-child{border-radius:0 8px 8px 0;border-left:0}
+#mode button[aria-pressed=true]{background:var(--brass);color:#1a1310;font-weight:600}
+#keypad{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+#keypad:empty{display:none}
+#keypad button{min-width:44px;padding:6px 8px;font-size:18px}
+
+/* Settings boxes */
+#dlgdimmer{position:fixed;inset:0;background:#000;opacity:.55;z-index:99}
+#dlgform{position:fixed;z-index:100;top:8vh;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));max-height:84vh;overflow:auto;background:#2b211b;border:1px solid var(--line);border-radius:10px;padding:20px}
+#dlgform h2{font:400 22px/1.2 Marcellus,Georgia,serif;margin:0 0 14px}
+#dlgform br{display:none}
+#dlgform label{display:block;margin:0 0 12px}
+#dlgform input[type=text],#dlgform select{display:block;width:100%;margin-top:4px;padding:9px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#dlgform input[type=checkbox]{accent-color:var(--brass);margin-right:8px}
+#dlgform input[type=button]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 20px;margin:8px 8px 0 0;cursor:pointer}
+
+#how{max-width:640px;margin:0 auto;padding:28px 20px 60px}
+#how h2{font:400 26px/1.2 Marcellus,Georgia,serif;margin:0 0 8px}
+.hint,.credit{color:var(--muted);font-size:15px}
+.credit{border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:480px){
+  #gamemenu>ul{gap:4px}
+  #gamemenu>ul>li>button{padding:6px 11px}
+  #table h1{font-size:24px}
+}

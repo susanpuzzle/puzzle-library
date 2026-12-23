@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} - Puzzle Library</title>
+<!-- Built by engine/build.py from engine/web/page.html. Edit those, not this file. -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../shared/puzzle.css" rel="stylesheet">
+<script defer src="../shared/shell.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body data-game="{{ID}}">
+<div id="table">
+  <header>
+    <a class="back" href="../../index.html">&larr; Library</a>
+    <h1>{{TITLE}}</h1>
+    <a class="back" href="#how">How to play</a>
+  </header>
+  <main id="puzzle">
+    <form id="gamemenu"><ul>
+      <li><button type="button" id="new">New</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">Type</button><ul role="menu" id="gametype"></ul></li>
+      <li><button type="button" id="undo">Undo</button></li>
+      <li><button type="button" id="redo">Redo</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">More</button><ul class="left">
+        <li><button type="button" id="restart">Restart this puzzle</button></li>
+        <li><button type="button" id="solve">Show the solution</button></li>
+        <li><button type="button" id="share">Copy a link to this puzzle</button></li>
+        <li><button type="button" id="prefs">Preferences...</button></li>
+        <li><button type="button" id="specific">Enter a puzzle code...</button></li>
+        <li><button type="button" id="save">Download a save file...</button></li>
+        <li><button type="button" id="load">Open a save file...</button></li>
+      </ul></li>
+    </ul></form>
+    <div id="puzzlecanvascontain"><canvas id="puzzlecanvas" tabindex="0" aria-label="{{TITLE}} puzzle"></canvas></div>
+    <div id="statusbar"></div>
+    <p id="notice" role="status"></p>
+    <div id="controls">
+      <div id="mode" role="group" aria-label="What a tap does">
+        <button type="button" id="mode-fill" aria-pressed="true">{{TAP}}</button><button type="button" id="mode-mark" aria-pressed="false">{{MARK}}</button>
+      </div>
+      <div id="keypad" aria-label="Number keypad"></div>
+    </div>
+  </main>
+  <p id="apology">Loading the puzzle. If this message stays, your browser may be too old to run it.</p>
+</div>
+<section id="how">
+  <h2>How to play</h2>
+  {{HELP}}
+  <p class="hint">On a touch screen, press and hold does the same as switching to <b>{{MARK}}</b>. Your game is saved in this browser as you play.</p>
+  <p class="credit">{{CREDIT}} Free to use and change under the <a href="LICENCE.txt">MIT licence</a>.</p>
+</section>
+</body>
+</html>

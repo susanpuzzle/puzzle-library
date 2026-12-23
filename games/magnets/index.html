@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnets - Puzzle Library</title>
+<!-- Built by engine/build.py from engine/web/page.html. Edit those, not this file. -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../shared/puzzle.css" rel="stylesheet">
+<script defer src="../shared/shell.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body data-game="magnets">
+<div id="table">
+  <header>
+    <a class="back" href="../../index.html">&larr; Library</a>
+    <h1>Magnets</h1>
+    <a class="back" href="#how">How to play</a>
+  </header>
+  <main id="puzzle">
+    <form id="gamemenu"><ul>
+      <li><button type="button" id="new">New</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">Type</button><ul role="menu" id="gametype"></ul></li>
+      <li><button type="button" id="undo">Undo</button></li>
+      <li><button type="button" id="redo">Redo</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">More</button><ul class="left">
+        <li><button type="button" id="restart">Restart this puzzle</button></li>
+        <li><button type="button" id="solve">Show the solution</button></li>
+        <li><button type="button" id="share">Copy a link to this puzzle</button></li>
+        <li><button type="button" id="prefs">Preferences...</button></li>
+        <li><button type="button" id="specific">Enter a puzzle code...</button></li>
+        <li><button type="button" id="save">Download a save file...</button></li>
+        <li><button type="button" id="load">Open a save file...</button></li>
+      </ul></li>
+    </ul></form>
+    <div id="puzzlecanvascontain"><canvas id="puzzlecanvas" tabindex="0" aria-label="Magnets puzzle"></canvas></div>
+    <div id="statusbar"></div>
+    <p id="notice" role="status"></p>
+    <div id="controls">
+      <div id="mode" role="group" aria-label="What a tap does">
+        <button type="button" id="mode-fill" aria-pressed="true">Magnet</button><button type="button" id="mode-mark" aria-pressed="false">Neutral</button>
+      </div>
+      <div id="keypad" aria-label="Number keypad"></div>
+    </div>
+  </main>
+  <p id="apology">Loading the puzzle. If this message stays, your browser may be too old to run it.</p>
+</div>
+<section id="how">
+  <h2>How to play</h2>
+  <p>Fill each domino with either a magnet, which has a + end and a &minus; end, or a neutral green piece. The + ends in each row and column must match the numbers along the top and left, and the &minus; ends must match those along the bottom and right. Two + ends can't be side by side, and nor can two &minus; ends.</p><p>Tap a domino to place a magnet, with the + where you tap; tap again to turn it round. With <b>Neutral</b> on (or a right-click), taps go through neutral, then a ? for a magnet whose direction you don't know yet. Tap a clue to grey it out when it's done.</p>
+  <p class="hint">On a touch screen, press and hold does the same as switching to <b>Neutral</b>. Your game is saved in this browser as you play.</p>
+  <p class="credit">Magnets was written by James Harvey for Simon Tatham&#x27;s Portable Puzzle Collection. Free to use and change under the <a href="LICENCE.txt">MIT licence</a>.</p>
+</section>
+</body>
+</html>

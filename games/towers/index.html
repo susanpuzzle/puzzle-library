@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Towers - Puzzle Library</title>
+<!-- Built by engine/build.py from engine/web/page.html. Edit those, not this file. -->
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../shared/puzzle.css" rel="stylesheet">
+<script defer src="../shared/shell.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body data-game="towers">
+<div id="table">
+  <header>
+    <a class="back" href="../../index.html">&larr; Library</a>
+    <h1>Towers</h1>
+    <a class="back" href="#how">How to play</a>
+  </header>
+  <main id="puzzle">
+    <form id="gamemenu"><ul>
+      <li><button type="button" id="new">New</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">Type</button><ul role="menu" id="gametype"></ul></li>
+      <li><button type="button" id="undo">Undo</button></li>
+      <li><button type="button" id="redo">Redo</button></li>
+      <li class="drop"><button type="button" class="opener" aria-expanded="false">More</button><ul class="left">
+        <li><button type="button" id="restart">Restart this puzzle</button></li>
+        <li><button type="button" id="solve">Show the solution</button></li>
+        <li><button type="button" id="share">Copy a link to this puzzle</button></li>
+        <li><button type="button" id="prefs">Preferences...</button></li>
+        <li><button type="button" id="specific">Enter a puzzle code...</button></li>
+        <li><button type="button" id="save">Download a save file...</button></li>
+        <li><button type="button" id="load">Open a save file...</button></li>
+      </ul></li>
+    </ul></form>
+    <div id="puzzlecanvascontain"><canvas id="puzzlecanvas" tabindex="0" aria-label="Towers puzzle"></canvas></div>
+    <div id="statusbar"></div>
+    <p id="notice" role="status"></p>
+    <div id="controls">
+      <div id="mode" role="group" aria-label="What a tap does">
+        <button type="button" id="mode-fill" aria-pressed="true">Number</button><button type="button" id="mode-mark" aria-pressed="false">Pencil</button>
+      </div>
+      <div id="keypad" aria-label="Number keypad"></div>
+    </div>
+  </main>
+  <p id="apology">Loading the puzzle. If this message stays, your browser may be too old to run it.</p>
+</div>
+<section id="how">
+  <h2>How to play</h2>
+  <p>Fill the grid with towers of heights from 1 up to the grid size, so that every height appears once in each row and column. Each clue on the edge counts the towers you can see looking in from there, where taller towers hide shorter ones behind them. For example, 2,1,4,3,5 shows 3 towers from the left and 1 from the right.</p><p>Choose a square, then a height from the keypad or keyboard. With <b>Pencil</b> on (or a right-click), numbers go in as pencil marks. Tap a clue to grey it out when you've used it.</p>
+  <p class="hint">On a touch screen, press and hold does the same as switching to <b>Pencil</b>. Your game is saved in this browser as you play.</p>
+  <p class="credit">Towers was written by Simon Tatham for his Portable Puzzle Collection. Free to use and change under the <a href="LICENCE.txt">MIT licence</a>.</p>
+</section>
+</body>
+</html>

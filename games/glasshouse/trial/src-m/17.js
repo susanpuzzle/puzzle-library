@@ -1,0 +1,11 @@
+L.push({solution: "BAC",name: "The big X",kind: "machine",makes: "COMPOST",need: 150,well: 200,rich: 300,tip: "Rich compost. The water must reach the compost before the feed.",spine: 280,pieces: [{type: "chamber",x: 100,y: 14,w: 104,h: 104,label: "Water and feed",lx: 152,ly: 22},
+    {type: "chamber",x: 100,y: 132,w: 104,h: 36,label: "Compost",lx: 152,ly: 140},
+    {type: "plate",x: 100,y: 20,w: 4,h: 156},
+    {type: "plate",x: 200,y: 20,w: 4,h: 156},
+    {type: "pin",id: "A",x1: 104,y1: 30,x2: 199,y2: 110},
+    {type: "pin",id: "B",x1: 199,y1: 30,x2: 104,y2: 110},
+    {type: "fill",mat: "WATER",x: 105,y: 52,w: 24,h: 36},{type: "fill",mat: "WATER",x: 105,y: 88,w: 12,h: 11},
+    {type: "fill",mat: "FEED",x: 182,y: 70,w: 17,h: 14},
+    {type: "fill",mat: "COMPOST",x: 104,y: 148,w: 96,h: 10},
+    {type: "pin",id: "C",x: 104,y: 160,len: 96},
+    {type: "jar",x: 100,y: 182,w: 104,h: 30}]});

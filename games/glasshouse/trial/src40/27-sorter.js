@@ -1,0 +1,31 @@
+L.push({ solution: '2341', name: 'The tipping sorter', kind: 'machine', makes: 'COMPOST', need: 120, well: 160, rich: 250,
+  tip: 'Rich compost, with no grit. Only stones tip the seesaw.',
+  spine: 300,
+  pieces: [
+    { type: 'chamber', x: 152, y: 30, w: 50, h: 54, label: 'Compost' },
+    { type: 'chamber', x: 206, y: 30, w: 50, h: 54, label: 'Grit' },
+    { type: 'chamber', x: 30, y: 20, w: 60, h: 40, label: 'Water' },
+    { type: 'chamber', x: 30, y: 60, w: 60, h: 40, label: 'Feed' },
+    { type: 'gauge', x: 300, y: 40, r: 9, kind: 'clock' },
+    // compost and grit hoppers over the raised end of the seesaw
+    { type: 'plate', x: 154, y: 40, w: 4, h: 46 }, { type: 'plate', x: 198, y: 40, w: 4, h: 46 }, { type: 'plate', x: 252, y: 40, w: 4, h: 46 },
+    { type: 'fill', mat: 'COMPOST', x: 158, y: 66, w: 40, h: 18 },
+    { type: 'pin', id: '2', x: 158, y: 86, len: 40 },
+    { type: 'fill', mat: 'STONE', x: 202, y: 74, w: 50, h: 10 },
+    { type: 'pin', id: '3', x: 202, y: 86, len: 50 },
+    { type: 'chute', x1: 254, y1: 90, x2: 214, y2: 100 },
+    { type: 'seesaw', id: 'S', x: 160, y: 112, len: 44, tilt: -1, need: 30 },
+    { type: 'plate', x: 205, y: 86, w: 3, h: 14 },
+    { type: 'plate', x: 206, y: 90, w: 3, h: 10 },
+    // left: down to the jar; right: the waste drain
+    { type: 'chute', x1: 124, y1: 132, x2: 96, y2: 150 },
+    { type: 'chute', x1: 196, y1: 134, x2: 250, y2: 152 },
+    { type: 'drain', x: 240, w: 40 },
+    // water over feed, over the jar
+    { type: 'plate', x: 32, y: 26, w: 4, h: 120 }, { type: 'plate', x: 86, y: 26, w: 4, h: 120 },
+    { type: 'fill', mat: 'WATER', x: 36, y: 48, w: 50, h: 9 },
+    { type: 'pin', id: '4', x: 36, y: 58, len: 50 },
+    { type: 'fill', mat: 'FEED', x: 36, y: 93, w: 50, h: 4 },
+    { type: 'pin', id: '1', x: 36, y: 98, len: 50 },
+    { type: 'jar', x: 30, y: 176, w: 96, h: 36 },
+  ] });

@@ -1,0 +1,17 @@
+L.push({ solution: '231', name: 'Your own plant food', tip: 'Your plant food is in the green bottle. Every drop counts.', need: 200, well: 400, feed: 420,
+  pieces: [
+    { type: 'shelf', x: 40, y: 44, w: 36 },
+    { type: 'bottle', id: 's', x: 60, y: 44, dir: 1, mat: 'FOOD', amount: 0, carry: true },
+    { type: 'pin', id: '1', holds: 's', x: 48, y: 36 },
+    { type: 'gutter', x1: 40, y1: 84, x2: 208, y2: 108 },
+    { type: 'pin', id: '3', x: 208, y: 108, len: 18, end: -1 },
+    { type: 'gutter', x1: 226, y1: 110, x2: 304, y2: 120, cap: false },
+    { type: 'fill', mat: 'STONE', x: 206, y: 100, w: 30, h: 8 },
+    { type: 'pin', id: '2', x: 238, y: 96, len: 15, vertical: true, end: -1 },
+    { type: 'post', x: 120, y: 98, w: 5, h: 114 },
+    { type: 'funnel', x: 217, y: 116, top: 14, neck: 4, h: 14 },
+    { type: 'plant', x: 217, y: 212 },
+    { type: 'drain', x: 300, w: 14 },
+    { type: 'table', x: 250, y: 170, w: 60 },
+    { type: 'flowerpot', x: 268, y: 170, r: 8, h: 14 },
+  ] });

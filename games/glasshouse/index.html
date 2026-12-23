@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glasshouse</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, unhurried, a Victorian glasshouse on a summer afternoon
+   PICTURE the glasshouse scene itself, painted in code, filling the first screen
+   COLOUR deep conservatory green chrome, cream plant-label panels, copper and brass
+   TYPE IM Fell English (old botanical printing) + Figtree */
+:root{color-scheme:dark;--bg:#16211b;--bg2:#1e2c24;--ink:#f1ead8;--muted:#bfc6b4;--cream:#efe6cf;--label:#3a2c1c;--copper:#b8703f;--brass:#d4ad5c;--leaf:#8fb36a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.bar{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding:10px max(3vw,16px);background:linear-gradient(#22332a,#16211b);border-bottom:1px solid #0b120e}
+.brand{font:400 32px/1 "IM Fell English",Georgia,serif;letter-spacing:.01em;margin-right:auto;color:inherit;text-decoration:none}
+.tag{position:relative;display:flex;gap:10px;align-items:baseline;padding:6px 16px 6px 26px;background:var(--cream);color:var(--label);font-family:"IM Fell English",Georgia,serif;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.tag::before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#16211b}
+.tag b{font-weight:400;font-size:19px}
+.tag span{font-style:italic;font-size:16px}
+.score{text-align:right;line-height:1.1}
+.score span{display:block;font-size:13px;color:var(--muted)}
+.score b{font:400 24px "IM Fell English",Georgia,serif;font-variant-numeric:tabular-nums}
+.room{position:relative;display:flex;justify-content:center;padding:clamp(10px,2vw,22px) max(1.5vw,8px);background:radial-gradient(ellipse 80% 70% at 50% 40%,#2c4134,#16211b 75%)}
+.stage{position:relative;width:min(100%,1280px,calc((100vh - 170px) * 1.4545))}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1280/880;border-radius:4px;box-shadow:0 0 0 6px #4a3322,0 0 0 8px #2a1c12,0 20px 40px rgba(0,0,0,.55);touch-action:manipulation}
+canvas.over{cursor:pointer}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(3vw,16px);background:var(--bg2);border-top:1px solid #0b120e;border-bottom:1px solid rgba(241,234,216,.1)}
+.msg{flex:1 1 260px;margin:0;color:var(--muted);font-size:15px;min-height:1.5em}
+.msg strong{color:var(--ink);font-weight:600}
+.meter{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.gauge{position:relative;width:130px;height:10px;border-radius:5px;background:#0e1611;border:1px solid rgba(241,234,216,.18)}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#5f9cc9,#a8d4ea);width:0;transition:width .2s}
+.gauge u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brass)}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid rgba(212,173,92,.55);background:linear-gradient(#2a3b31,#1d2a23);cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--brass)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.btn[hidden]{display:none}
+.btn.gold{background:linear-gradient(#e2bf6e,#b08a3f);color:#1f170a;border-color:#ecd296}
+.win{position:absolute;inset:0;display:grid;place-items:start center;padding-top:5%;z-index:3;pointer-events:none}
+.win[hidden]{display:none}
+.card{pointer-events:auto;background:var(--cream);color:var(--label);border-radius:6px;padding:22px 30px;text-align:center;box-shadow:0 0 0 3px #b8703f,0 20px 50px rgba(0,0,0,.5);max-width:min(400px,90%)}
+.card h2{font:400 34px/1.1 "IM Fell English",Georgia,serif;margin:0 0 6px}
+.card p{margin:0 0 16px;color:#5a4a36}
+.card .btn{color:var(--ink)}
+.card .btn.gold{color:#1f170a}
+.leaves{display:flex;justify-content:center;gap:10px;margin:4px 0 12px}
+.leaves svg{width:36px;height:36px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+dialog{background:var(--cream);color:var(--label);border:0;border-radius:6px;padding:22px 24px;max-width:min(560px,92vw);box-shadow:0 0 0 3px #b8703f}
+dialog::backdrop{background:rgba(5,10,7,.65)}
+dialog h2{font:400 30px/1.1 "IM Fell English",Georgia,serif;margin:0 0 10px}
+dialog .btn{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-bottom:16px}
+.lv{min-height:64px;border-radius:6px;border:1px solid rgba(58,44,28,.3);background:#f8f2e2;color:var(--label);cursor:pointer;display:grid;place-items:center;padding:6px}
+.lv b{font:400 22px "IM Fell English",Georgia,serif}
+.lv span{font-size:13px;color:#4f7a36;letter-spacing:2px}
+.lv:disabled{opacity:.4;cursor:default}
+.lv.cur{border:2px solid var(--copper)}
+.note{color:#6b5a44;font-size:14px;margin:0 0 14px}
+.about{max-width:820px;margin:0 auto;padding:22px max(3vw,16px) 40px;color:var(--muted);font-size:15px}
+.about h2{font:400 26px "IM Fell English",Georgia,serif;color:var(--ink);margin:0 0 6px}
+.about ul{padding-left:20px;margin:6px 0}
+.about li{margin:4px 0}
+.key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.home{color:var(--muted)}
+.home:hover{color:var(--brass)}
+@media(max-width:600px){.brand{font-size:26px}.tag b{font-size:17px}.gauge{width:84px}}
+/* A phone turned sideways: the glasshouse fills the height of the screen, with the label and buttons in a slim column beside it */
+@media (orientation:landscape) and (max-height:560px){
+  body{display:grid;grid-template-columns:1fr minmax(150px,24vw);grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+  .bar{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px;border:0;background:#1e2c24}
+  .brand{font-size:20px;margin:0}
+  .tag{padding:4px 10px 4px 22px}.tag b{font-size:15px}.tag span{font-size:13px}
+  .score{display:flex;justify-content:space-between;align-items:baseline;text-align:left}.score span{display:inline}.score b{font-size:20px}
+  .room{grid-column:1;grid-row:1/3;padding:6px;align-items:center}
+  .stage{width:min(100%,calc((100dvh - 16px) * 1.4545))}
+  .controls{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:8px 10px;border:0;overflow:auto}
+  .msg{flex:0 0 auto;font-size:13px;line-height:1.35}
+  .meter{font-size:12px}.gauge{width:auto;flex:1}
+  .btn{min-height:40px;padding:0 10px}
+  .about{display:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../../">Glasshouse</a>
+  <div class="tag"><b id="lvl">No. 1</b><span id="lname"></span></div>
+  <div class="score"><span>Leaves</span><b id="score">0</b></div>
+</header>
+<section class="room">
+  <div class="stage" id="stage">
+    <canvas id="cv" width="1280" height="880" aria-label="Inside the glasshouse. Tap a brass ring to pull its pin, or a red-knobbed lever to tip something, or a wooden flap to open it."></canvas>
+    <div class="win" id="win" hidden>
+      <div class="card"><h2 id="wtitle"></h2><div class="leaves" id="wleaves"></div><p id="wtext"></p>
+        <div class="row"><button class="btn" id="wagain">Try again</button><button class="btn gold" id="wnext">Next level</button></div></div>
+    </div>
+  </div>
+</section>
+<div class="controls">
+  <p id="msg" class="msg" aria-live="polite"></p>
+  <div class="meter" title="Water the plant has taken in"><span id="glabel">Water</span><div class="gauge"><i id="gfill"></i><u id="gneed"></u><u id="gwell"></u></div></div>
+  <button class="btn gold" id="finish" hidden>Finish</button>
+  <button class="btn" id="remake" hidden>Remake it</button>
+  <button class="btn" id="hint" title="Shows the next move. A level solved with a hint earns at most 2 leaves.">Hint</button>
+  <button class="btn" id="restart">Restart</button>
+  <button class="btn" id="levels">Levels</button>
+</div>
+<section class="about">
+  <h2>How to play</h2>
+  <ul>
+    <li>Tap a brass ring to pull its pin. A red-knobbed lever by a watering can, bottle, bucket or sack tips it over to pour. Wooden flaps swing open and shut each time you tap them.</li>
+    <li>Get water into the plant’s pot, and keep pebbles and neat feed off the plant. The order you do things in matters.</li>
+    <li><span class="key" style="background:#609cc9"></span>Water <span class="key" style="background:#b05c12"></span>Liquid feed, which scorches if neat <span class="key" style="background:#9ab046"></span>Plant food: feed mixed with as much water <span class="key" style="background:#3b2a1e"></span>Compost <span class="key" style="background:#8c867a"></span>Pebbles</li>
+    <li>Netting and fork tines let water through but stop pebbles. An empty flowerpot drips from the hole in its bottom.</li>
+    <li>Leaves: one for saving the plant, one for watering it well, one for feeding it so it flowers.</li>
+  </ul>
+  <p><a class="home" href="../../">&larr; Back to the Puzzle Library</a></p>
+</section>
+<dialog id="dlg">
+  <h2>Levels</h2>
+  <p class="note">New levels open as you finish each one.</p>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="dclose">Close</button></div>
+</dialog>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script>
+'use strict';
+{
+const { W, H, World, LEVELS } = window.Glasshouse;
+const A = window.GlasshouseArt, C = A.C;
+const KEY = 'glasshouse-v1';            // never rename: it holds friends' saved progress
+const STEPS = 4;                        // simulation steps per frame
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = A.SW * dpr; cv.height = A.SH * dpr;
+const sprites = A.makeSprites(dpr);
+const buf = document.createElement('canvas'); buf.width = W * 2; buf.height = H * 2;
+const bctx = buf.getContext('2d');
+let save = load(), world = null, scene = null, ended = false, hover = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 2) return d; } catch (e) {}
+  return { v: 2, level: 1, open: 1, best: {} };
+}
+function store() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+const totalLeaves = () => Object.values(save.best).reduce((a, b) => a + b, 0);
+
+function start(n) {
+  save.level = n; store();
+  const L = LEVELS[n - 1];
+  world = new World(L); world.done = [];
+  window.world = world;   // handy for testing from the console
+  scene = document.createElement('canvas'); scene.width = cv.width; scene.height = cv.height;
+  const machine = L.kind === 'machine';
+  const g = scene.getContext('2d'); g.scale(dpr, dpr); (machine ? A.paintMachine : A.paintScene)(g, L);
+  ended = false; hover = null;
+  // a glasshouse level after a machine level gets whatever the machine made
+  let made = null;
+  for (const p of L.pieces) if (p.carry) {
+    const v = world.vessels.find(v => v.id === p.id);
+    made = (save.made || {})[n - 1] || 0;
+    if (v) v.amount = v.left = made;
+  }
+  $('remake').hidden = made === null;
+  $('restart').textContent = machine ? 'Redo' : 'Restart';
+  $('glabel').textContent = machine ? (L.makes === 'COMPOST' ? 'Compost' : 'Plant food') : 'Water';
+  $('win').hidden = true; $('finish').hidden = true;
+  $('lvl').textContent = 'No. ' + n; $('lname').textContent = L.name;
+  $('gneed').style.left = (L.need / L.well * 75) + '%'; $('gwell').style.left = '75%';
+  const cv0 = L.pieces.find(p => p.carry), heap = cv0 && cv0.mat === 'COMPOST';
+  say(L.tip + (made === null ? '' : made ? (heap ? ` Your sack holds the ${made} scoops of compost you made.` : ` Your bottle holds the ${made} drops of plant food you made.`)
+    : (heap ? ' Your sack is empty: make some compost in the machine first (<strong>Remake it</strong>).' : ' Your bottle is empty: make some plant food in the machine first (<strong>Remake it</strong>).')));
+  $('score').textContent = totalLeaves();
+}
+const say = html => { $('msg').innerHTML = html; };
+
+/* ---- what is under the pointer ---- */
+function itemAt(ev) {
+  const r = cv.getBoundingClientRect();
+  const px = (ev.clientX - r.left) * A.SW / r.width, py = (ev.clientY - r.top) * A.SH / r.height;
+  let best = null, bd = Math.max(30, 26 * A.SW / r.width);   // at least about 26 screen pixels, for fingers
+  const near = (it, x, y) => { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = it; } };
+  const nearSeg = (it, x0, y0, x1, y1) => {
+    const L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2, t = L2 ? Math.max(0, Math.min(1, ((px - x0) * (x1 - x0) + (py - y0) * (y1 - y0)) / L2)) : 0;
+    near(it, x0 + t * (x1 - x0), y0 + t * (y1 - y0));
+  };
+  for (const p of world.pins) {
+    if (p.pulled) continue;
+    if (p.holds) {
+      const [bx, by, ang, len] = A.leverPose(p, 0);
+      nearSeg(p, bx, by, bx + Math.sin(ang) * len, by - Math.cos(ang) * len);
+      for (const id of [].concat(p.holds)) { const v = world.vessels.find(v => v.id === id); if (v && px > v.x * C - 26 && px < v.x * C + 26 && py > v.y * C - 60 && py < v.y * C) { bd = 0; best = p; } }
+    } else if (p.sloped) nearSeg(p, p.x1 * C, p.y1 * C + 4, p.x2 * C + 12, p.y2 * C + 4);
+    else if (p.vertical) nearSeg(p, p.x * C + 4, p.y * C - (p.end < 0 ? 12 : 0), p.x * C + 4, (p.y + p.len) * C + (p.end > 0 ? 12 : 0));
+    else nearSeg(p, p.x * C - (p.end < 0 ? 12 : 0), p.y * C + 4, (p.x + p.len) * C + (p.end > 0 ? 12 : 0), p.y * C + 4);
+  }
+  for (const f of world.flaps) { nearSeg(f, f.x * C, f.y * C + 4, (f.x + f.w) * C, f.y * C + 4); if (!f.open) { const [kx, ky] = A.flapKnob(f); near(f, kx, ky); } else { const hx = (f.hinge === 'left' ? f.x : f.x + f.w) * C; nearSeg(f, hx, f.y * C + 4, hx, f.y * C + 4 + f.w * C); } }
+  return best;
+}
+function act(it) {
+  const now = performance.now();
+  let ok = false;
+  if ('pulled' in it) { if (world.pull(it.id)) { ok = true; it.at = now; say(world.pinsLeft() ? 'Watch where it goes, then choose your next move.' : 'Watch where it all ends up.'); } }
+  else if (world.toggle(it.id)) { ok = true; it.at = now; }
+  else say('Something is still falling through the opening, so the flap won’t close yet.');
+  if (ok) world.done.push(it.id);
+  if (ok && world.hintId === it.id) world.hintId = null;
+  $('finish').hidden = true;
+}
+/* ---- hints: shown only when asked; a level solved with a hint earns at most 2 leaves ---- */
+function hint() {
+  if (!world || ended) return;
+  const sol = world.level.solution || '', done = world.done.join('');
+  if (!sol) return say('No hint for this one, sorry.');
+  if (sol.startsWith(done)) {
+    if (done.length >= sol.length) return say('You have made every move. Wait and watch it finish.');
+    const id = sol[done.length];
+    world.hintId = id; world.hinted = true;
+    const it = world.pins.find(p => p.id === id) || world.flaps.find(f => f.id === id);
+    say(`Hint: the glowing ${it && !('pulled' in it) ? 'flap' : it && it.holds ? 'lever' : 'pin'} is your next move. (With a hint, this level earns at most 2 leaves.)`);
+  } else say(`That route won’t give full marks. Press <strong>${world.machine ? 'Redo' : 'Restart'}</strong>, then ask for a hint again.`);
+}
+$('hint').addEventListener('click', hint);
+window.glasshouseAct = id => { const it = world.pins.find(p => p.id === id) || world.flaps.find(f => f.id === id); if (it) act(it); };
+cv.addEventListener('pointermove', ev => { if (!world) return; hover = ended ? null : itemAt(ev); cv.classList.toggle('over', !!hover); });
+cv.addEventListener('pointerleave', () => { hover = null; cv.classList.remove('over'); });
+cv.addEventListener('click', ev => { if (!world || ended) return; const it = itemAt(ev); if (it) act(it); });
+
+/* ---- the loop ---- */
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!world) return;
+  if (!ended) for (let k = 0; k < STEPS; k++) world.step();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(scene, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const u of world.pulleys) A.drawPulley(ctx, u, world.tick);
+  for (const u of world.pushers) A.drawPush(ctx, u, world.tick, world);
+  for (const u of world.screws) A.drawScrew(ctx, u, world.tick);
+  for (const u of world.belts) A.drawBelt(ctx, u, world.tick);
+  for (const v of world.vessels) A.drawVessel(ctx, v, world.tick, 0);
+  A.drawMatter(ctx, world, buf, bctx, sprites);
+  if (!world.machine) A.drawBins(ctx, world.level);
+  if (world.machine) { A.drawGauges(ctx, world, Date.now()); A.drawJar(ctx, world); } else A.drawPlant(ctx, world, world.level, now);
+  A.drawCritters(ctx, world, now);
+  for (const s of world.seesaws) A.drawSeesaw(ctx, s, world.tick);
+  for (const f of world.flaps) A.drawFlap(ctx, f, hover === f || world.hintId === f.id && (now >> 9) % 2 === 0, now);
+  for (const p of world.pins) A.drawPin(ctx, p, hover === p || world.hintId === p.id && (now >> 9) % 2 === 0, now);
+  const L = world.level, p = world.plant;
+  const amount = world.machine ? world.jarCount().good : p.water;
+  $('gfill').style.width = Math.min(100, amount / L.well * 75) + '%';
+  if (ended) return;
+  if (p.harm) return finish(p.harm);
+  const r = world.result();
+  if (r.state === 'spoiled') return finish('spoiled');
+  if (r.state === 'holed') { world.holeAt = world.holeAt || world.tick; if (world.tick - world.holeAt > 150) return finish('holed'); return; }   // let the leak be seen first
+  // full marks end the level shortly after, without waiting for the last drips to stop
+  if (r.state === 'saved' && r.leaves === 3) {
+    world.fullAt = world.fullAt || world.tick;
+    if (world.tick - world.fullAt > 120) return finish('saved');
+  }
+  if (!world.settled()) return;
+  if (r.state === 'saved') {
+    if (r.leaves === 3 || (!world.pinsLeft() && !world.flaps.length)) return finish('saved');
+    if ($('finish').hidden || world.shownLeaves !== r.leaves) {
+      world.shownLeaves = r.leaves; $('finish').hidden = false;
+      say(world.machine ? `The jar holds ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'}: enough for the next glasshouse, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`
+        : `The plant is saved, with ${r.leaves} leaves so far. Carry on for more, or <strong>Finish</strong>.`);
+    }
+  } else if (r.state === 'infested' && world.settled() && !world.shownBugs) {
+    world.shownBugs = true;
+    say('Aphids are still here, and they would eat the plant. Every last one has to go.');
+  } else if (r.state === 'weedy' && world.settled() && !world.shownWeeds) {
+    world.shownWeeds = true;
+    say('Weeds are still growing here, and they would choke the plant. Clear them all with weedkiller.');
+  } else if (!world.pinsLeft() && !world.flaps.length && !world.shownThirst) {
+    world.shownThirst = true;
+    say(world.machine ? `Only ${r.made} ${world.level.makes === 'COMPOST' ? 'scoops' : 'drops'} made, and the next glasshouse needs ${L.need}. Try <strong>Redo</strong>.` : 'The plant is still thirsty and nothing is left to pull. Try <strong>Restart</strong>.');
+  }
+}
+function finish(why) {
+  ended = true; hover = null; cv.classList.remove('over'); $('finish').hidden = true;
+  const n = save.level, r = world.result();
+  const capped = world.hinted && r.leaves > 2; if (capped) r.leaves = 2;   // the price of a hint
+  setTimeout(() => {
+    if (why === 'saved' && world.machine) {
+      save.made = save.made || {};
+      save.made[n] = Math.max(save.made[n] || 0, r.made);
+      save.best[n] = Math.max(save.best[n] || 0, r.leaves);
+      save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
+      store(); $('score').textContent = totalLeaves();
+      const compost = world.level.makes === 'COMPOST', what = compost ? 'scoops of compost' : 'drops of plant food';
+      $('wtitle').textContent = r.leaves === 3 ? (compost && world.level.rich ? 'Rich compost' : 'A full jar') : compost ? 'Compost made' : 'Plant food made';
+      $('wtext').textContent = `You made ${r.made} ${what}. That’s enough for the next glasshouse` + (capped ? '. You used a hint, so 2 leaves this time.' : r.leaves < 3 ? (compost && world.level.rich && r.leaves === 2 ? ', though soaking it in plant food would make it richer.' : ', and more would make it easier.') : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
+      $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
+      $('wnext').hidden = n >= LEVELS.length; $('wnext').textContent = 'Take it to the glasshouse'; $('wagain').textContent = 'Make it again';
+    } else if (why === 'holed') {
+      $('wtitle').textContent = 'A hole in the jar';
+      $('wtext').textContent = 'Neat feed hit the bare glass and burnt straight through it, so the jar leaked. Feed must be mixed with water before it touches the jar.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Redo';
+    } else if (why === 'spoiled') {
+      const c = world.jarCount();
+      $('wtitle').textContent = 'Spoiled';
+      $('wtext').textContent = 'Something got into the jar that shouldn’t be there: grit, ash or compost. Tip it away and try again.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Redo';
+    } else if (why === 'saved') {
+      $('wnext').textContent = 'Next level';
+      save.best[n] = Math.max(save.best[n] || 0, r.leaves);
+      save.open = Math.max(save.open, Math.min(LEVELS.length, n + 1));
+      store(); $('score').textContent = totalLeaves();
+      $('wtitle').textContent = r.leaves === 3 ? 'In full flower' : 'Saved';
+      $('wtext').textContent = capped ? 'Watered well and fed. You used a hint, so 2 leaves this time.' : r.leaves === 3 ? 'Watered well and fed.' : r.leaves === 2 ? 'Watered well. Feed it for the flowers.' : 'It will live, but more water and some food would help it thrive.';
+      $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
+      $('wnext').hidden = n >= LEVELS.length; $('wagain').textContent = 'Try again';
+      if (n >= LEVELS.length) say('That’s the last level. Well done, head gardener!');
+    } else {
+      $('wtitle').textContent = why === 'crushed' ? 'Flattened' : why === 'poisoned' ? 'Poisoned' : 'Scorched';
+      $('wtext').textContent = why === 'crushed' ? 'Pebbles landed on the plant.' : why === 'poisoned' ? 'Weedkiller kills any plant it touches, not just weeds.' : 'Neat feed burns. Mix it with water first.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Restart';
+    }
+    $('win').hidden = false;
+    (why === 'saved' && !$('wnext').hidden ? $('wnext') : $('wagain')).focus();
+  }, why === 'saved' ? 700 : 1000);
+}
+function leafSVG(on) {
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 C8 14 20 6 34 6 C34 22 26 32 8 32Z" fill="${on ? '#6f9a4b' : 'none'}" stroke="${on ? '#3f6a2a' : '#a8977c'}" stroke-width="2"/><path d="M8 32 L26 14" stroke="${on ? '#3f6a2a' : '#a8977c'}" stroke-width="2" fill="none"/></svg>`;
+}
+$('finish').onclick = () => { if (world && !ended && world.result().state === 'saved') finish('saved'); };
+$('restart').onclick = () => start(save.level);
+$('remake').onclick = () => start(Math.max(1, save.level - 1));
+$('wagain').onclick = () => start(save.level);
+$('wnext').onclick = () => start(Math.min(LEVELS.length, save.level + 1));
+$('levels').onclick = () => {
+  $('grid').innerHTML = LEVELS.map((L, i) => {
+    const n = i + 1, b = save.best[n] || 0;
+    return `<button class="lv${n === save.level ? ' cur' : ''}" data-n="${n}" ${n > save.open ? 'disabled' : ''} title="${L.name}"><b>${L.kind === 'machine' ? '⚙' : n}</b><span>${'❦'.repeat(b) || '&nbsp;'}</span></button>`;
+  }).join('');
+  $('dlg').showModal();
+};
+$('grid').addEventListener('click', e => { const b = e.target.closest('.lv'); if (b && !b.disabled) { $('dlg').close(); start(+b.dataset.n); } });
+$('dclose').onclick = () => $('dlg').close();
+
+start(Math.min(save.level, save.open, LEVELS.length));
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

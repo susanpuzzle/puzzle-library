@@ -1,0 +1,30 @@
+L.push({ solution: '21345', name: 'The seesaw and the swarm', tip: 'The rose is nearer the ladybirds than your plant is.', need: 200, well: 330, feed: 260,
+  pieces: [
+    // water down a gutter to the plant; the compost sack pours straight into the funnel
+    { type: 'shelf', x: 8, y: 44, w: 36 },
+    { type: 'can', id: 'c', x: 16, y: 44, dir: 1, mat: 'WATER', amount: 380 },
+    { type: 'pin', id: '4', holds: 'c', x: 10, y: 36, side: -1 },
+    { type: 'plate', x: 32, y: 52, w: 4, h: 10 },
+    { type: 'gutter', x1: 35, y1: 60, x2: 72, y2: 100, cap: false },
+    { type: 'shelf', x: 96, y: 70, w: 26 },
+    { type: 'sack', id: 's', x: 104, y: 70, dir: -1, mat: 'COMPOST', amount: 0, carry: true },
+    { type: 'pin', id: '5', holds: 's', x: 118, y: 62 },
+    { type: 'funnel', x: 80, y: 138, top: 26, neck: 5, h: 10 },
+    { type: 'plant', x: 80, y: 212, aphids: 18 },
+    // the insecticide pours onto a seesaw: low end to the plant, high end to the rose
+    { type: 'shelf', x: 140, y: 56, w: 26 },
+    { type: 'bottle', id: 'i', x: 148, y: 56, dir: 1, mat: 'INSECTICIDE', amount: 30 },
+    { type: 'pin', id: '1', holds: 'i', x: 142, y: 48, side: -1 },
+    { type: 'shelf', x: 214, y: 52, w: 30 },
+    { type: 'bucket', id: 'k', x: 221, y: 52, dir: -1, mat: 'STONE', amount: 40 },
+    { type: 'pin', id: '2', holds: 'k', x: 236, y: 44 },
+    { type: 'seesaw', id: 'S', x: 180, y: 104, len: 40, tilt: -1, need: 24 },
+    { type: 'gutter', x1: 152, y1: 118, x2: 90, y2: 132, cap: false },
+    { type: 'gutter', x1: 201, y1: 112, x2: 234, y2: 120, cap: false },
+    // the rose in its tray, and the ladybirds at the end of the table
+    { type: 'table', x: 214, y: 150, w: 96 },
+    { type: 'tray', x: 216, y: 136, w: 40, h: 14 },
+    { type: 'rose', x: 236, y: 148 },
+    { type: 'bugbox', id: 'L', x: 290, y: 150, n: 3 },
+    { type: 'pin', id: '3', holds: 'L', x: 304, y: 122 },
+  ] });

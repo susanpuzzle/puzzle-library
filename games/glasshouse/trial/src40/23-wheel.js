@@ -1,0 +1,26 @@
+L.push({ solution: '143', name: 'The water wheel', kind: 'machine', makes: 'COMPOST', need: 110, well: 160, rich: 250,
+  tip: 'Rich compost. The belt runs only while water turns the wheel.',
+  spine: 20,
+  pieces: [
+    { type: 'chamber', x: 44, y: 40, w: 70, h: 46, label: 'Water' },
+    { type: 'chamber', x: 44, y: 84, w: 70, h: 46, label: 'Feed' },
+    { type: 'chamber', x: 150, y: 2, w: 54, h: 36, label: 'Rain' },
+    { type: 'gauge', x: 20, y: 40, r: 9, kind: 'clock' },
+    { type: 'pipe', pts: [[220, 60], [250, 60], [250, 120], [270, 120]] },
+    // the rain barrel over the paddle wheel; the wheel's water runs on into the water tank
+    { type: 'plate', x: 152, y: 8, w: 4, h: 28 }, { type: 'plate', x: 198, y: 8, w: 4, h: 28 },
+    { type: 'fill', mat: 'WATER', x: 156, y: 22, w: 42, h: 12 },
+    { type: 'pin', id: '1', x: 156, y: 36, len: 42 },
+    { type: 'wheel', id: 'Wh', x: 176, y: 50, r: 7, drives: 'B' },
+    { type: 'chute', x1: 186, y1: 62, x2: 100, y2: 70 },
+    { type: 'plate', x: 186, y: 54, w: 4, h: 8 },
+    // water over feed, over the compost on the belt
+    { type: 'plate', x: 46, y: 50, w: 4, h: 80 }, { type: 'plate', x: 110, y: 50, w: 4, h: 18 }, { type: 'plate', x: 110, y: 74, w: 4, h: 56 },
+    { type: 'pin', id: '4', x: 50, y: 82, len: 60 },
+    { type: 'fill', mat: 'FEED', x: 50, y: 123, w: 60, h: 4 },
+    { type: 'pin', id: '3', x: 50, y: 128, len: 60 },
+    { type: 'plate', x: 26, y: 136, w: 4, h: 16 },
+    { type: 'fill', mat: 'COMPOST', x: 50, y: 136, w: 58, h: 14 },
+    { type: 'belt', id: 'B', x: 30, y: 152, w: 100, dir: 1, pace: 1 },
+    { type: 'jar', x: 126, y: 182, w: 70, h: 30 },
+  ] });

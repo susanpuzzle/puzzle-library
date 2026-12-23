@@ -1,0 +1,26 @@
+L.push({ solution: 'A12A3', name: 'Stones for the tank', tip: 'The tank opens when its bucket is heavy enough.', need: 700, well: 900, feed: 500,
+  pieces: [
+    // the water tank, held shut by the pulley's gate
+    { type: 'wall', x: 6, y: 50, w: 6, h: 50 }, { type: 'wall', x: 6, y: 96, w: 48, h: 4 },
+    { type: 'wall', x: 50, y: 50, w: 4, h: 20 },
+    { type: 'fill', mat: 'WATER', x: 12, y: 86, w: 38, h: 10 },
+    { type: 'pulley', id: 'P', bucket: { x: 122, y: 166, w: 34, h: 16 }, gate: { x: 50, y: 70, w: 3, h: 26 }, need: 180, drop: 14 },
+    { type: 'gutter', x1: 54, y1: 100, x2: 72, y2: 114, cap: false },
+    // everything else comes down one gutter, through the weeds, to a flap
+    { type: 'shelf', x: 200, y: 58, w: 36 },
+    { type: 'bucket', id: 'b', x: 207, y: 58, dir: -1, mat: 'STONE', amount: 70 },
+    { type: 'pin', id: '2', holds: 'b', x: 220, y: 50 },
+    { type: 'shelf', x: 240, y: 64, w: 40 },
+    { type: 'bottle', id: 'f', x: 250, y: 64, dir: -1, mat: 'FOOD', amount: 0, carry: true },
+    { type: 'pin', id: '3', holds: 'f', x: 272, y: 56 },
+    { type: 'shelf', x: 266, y: 40, w: 28 },
+    { type: 'bottle', id: 'k', x: 276, y: 40, dir: -1, mat: 'WEEDKILLER', amount: 30 },
+    { type: 'pin', id: '1', holds: 'k', x: 290, y: 32 },
+    { type: 'plate', x: 240, y: 76, w: 4, h: 10 },
+    { type: 'gutter', x1: 243, y1: 83, x2: 150, y2: 104, cap: false },
+    { type: 'weeds', x: 192, y: 86, w: 9, h: 8 },
+    { type: 'flap', id: 'A', x: 128, y: 106, w: 22, hinge: 'left' },
+    { type: 'gutter', x1: 128, y1: 108, x2: 86, y2: 118, cap: false },
+    { type: 'funnel', x: 76, y: 124, top: 26, neck: 5, h: 10 },
+    { type: 'plant', x: 76, y: 212 },
+  ] });

@@ -1,0 +1,35 @@
+L.push({ solution: '3214', name: 'Grit for the counterweight', kind: 'machine', makes: 'FOOD', need: 400, well: 520, best: 600,
+  tip: 'Plant food.',
+  spine: 306,
+  pieces: [
+    { type: 'chamber', x: 4, y: 2, w: 50, h: 34, label: 'Rain' },
+    { type: 'chamber', x: 64, y: 40, w: 40, h: 46, label: 'Grit' },
+    { type: 'chamber', x: 198, y: 2, w: 60, h: 30, label: 'Water' },
+    { type: 'chamber', x: 198, y: 32, w: 60, h: 100, label: 'Mixing' },
+    { type: 'chamber', x: 256, y: 36, w: 42, h: 28, label: 'Feed' },
+    { type: 'gauge', x: 306, y: 30, r: 9, kind: 'clock' },
+    // rain over the wheel that drives the belt; the rain runs away to the drain
+    { type: 'plate', x: 6, y: 10, w: 4, h: 24 }, { type: 'plate', x: 48, y: 10, w: 4, h: 24 },
+    { type: 'fill', mat: 'WATER', x: 10, y: 20, w: 38, h: 12 },
+    { type: 'plate', x: 10, y: 34, w: 18, h: 2 }, { type: 'plate', x: 30, y: 34, w: 18, h: 2 },
+    { type: 'pin', id: '1', x: 28, y: 34, len: 2, vertical: true, end: 1 },
+    { type: 'wheel', id: 'Wh', x: 29, y: 48, r: 6, drives: 'B', gear: 4 },
+    { type: 'chute', x1: 20, y1: 62, x2: 4, y2: 70 },
+    { type: 'drain', x: 2, w: 20 },
+    // the grit hopper over the belt; the belt tips the grit into the pulley's bucket
+    { type: 'plate', x: 66, y: 50, w: 4, h: 38 }, { type: 'plate', x: 104, y: 50, w: 4, h: 38 },
+    { type: 'fill', mat: 'STONE', x: 70, y: 80, w: 34, h: 6 },
+    { type: 'pin', id: '2', x: 70, y: 88, len: 34 },
+    { type: 'plate', x: 56, y: 92, w: 4, h: 10 },
+    { type: 'belt', id: 'B', x: 60, y: 102, w: 92, dir: 1, pace: 1 },
+    { type: 'pulley', id: 'P', bucket: { x: 146, y: 150, w: 36, h: 16 }, gate: { x: 204, y: 30, w: 48, h: 3 }, need: 240, drop: 14 },
+    // the water tank sits on the pulley's gate, over the mixing chamber
+    { type: 'plate', x: 200, y: 8, w: 4, h: 124 }, { type: 'plate', x: 252, y: 8, w: 4, h: 42 }, { type: 'plate', x: 252, y: 60, w: 4, h: 72 },
+    { type: 'fill', mat: 'WATER', x: 204, y: 16, w: 48, h: 14 },
+    // the feed tank beside it, with a door into the mixing chamber
+    { type: 'plate', x: 256, y: 60, w: 40, h: 3 }, { type: 'plate', x: 294, y: 42, w: 4, h: 21 },
+    { type: 'fill', mat: 'FEED', x: 256, y: 52, w: 38, h: 8 },
+    { type: 'pin', id: '3', x: 252, y: 50, len: 10, vertical: true, end: -1 },
+    { type: 'pin', id: '4', x: 204, y: 132, len: 48 },
+    { type: 'jar', x: 194, y: 182, w: 70, h: 30 },
+  ] });

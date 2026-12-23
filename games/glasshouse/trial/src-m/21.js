@@ -1,0 +1,13 @@
+L.push({solution: "BA",name: "Which pocket?",kind: "machine",makes: "FOOD",need: 250,well: 320,best: 360,tip: "Plant food, with no grit.",spine: 280,pieces: [{type: "chamber",x: 100,y: 14,w: 104,h: 104,label: "Grit, feed and water",lx: 152,ly: 22},
+    {type: "plate",x: 100,y: 20,w: 4,h: 100},
+    {type: "plate",x: 100,y: 140,w: 4,h: 36},
+    {type: "plate",x: 200,y: 20,w: 4,h: 156},
+    {type: "pin",id: "A",x1: 104,y1: 30,x2: 199,y2: 110},
+    {type: "pin",id: "B",x1: 199,y1: 30,x2: 104,y2: 110},
+    {type: "fill",mat: "FEED",x: 140,y: 44,w: 24,h: 8},
+    {type: "fill",mat: "WATER",x: 172,y: 72,w: 27,h: 13},{type: "fill",mat: "WATER",x: 186,y: 85,w: 13,h: 13},
+    {type: "fill",mat: "STONE",x: 105,y: 76,w: 20,h: 12},
+    {type: "pin",id: "R",x1: 157,y1: 115,x2: 96,y2: 138},
+    {type: "drain",x: 50,w: 50},
+    {type: "plate",x: 158,y: 94,w: 4,h: 82},
+    {type: "jar",x: 100,y: 182,w: 104,h: 30}]});

@@ -1,0 +1,22 @@
+L.push({ solution: '2341', name: 'The grit box', tip: 'Water and plant food both go through the box above the plant.', need: 250, well: 700, feed: 495,
+  pieces: [
+    { type: 'shelf', x: 10, y: 22, w: 40 },
+    { type: 'can', id: 'c', x: 28, y: 22, dir: 1, mat: 'WATER', amount: 340 },
+    { type: 'pin', id: '4', holds: 'c', x: 16, y: 14 },
+    { type: 'shelf', x: 84, y: 20, w: 34 },
+    { type: 'bottle', id: 's', x: 100, y: 20, dir: 1, mat: 'FOOD', amount: 0, carry: true },
+    { type: 'pin', id: '1', holds: 's', x: 90, y: 12 },
+    { type: 'gutter', x1: 20, y1: 52, x2: 192, y2: 70, cap: false },
+    { type: 'post', x: 90, y: 62, w: 5, h: 150 },
+    // the grit box: a sloping pin floor, and a door in its right side
+    { type: 'wall', x: 176, y: 78, w: 4, h: 56 },
+    { type: 'wall', x: 238, y: 78, w: 4, h: 36 },
+    { type: 'fill', mat: 'STONE', x: 180, y: 106, w: 58, h: 13 },
+    { type: 'pin', id: '3', x1: 180, y1: 120, x2: 237, y2: 132 },
+    { type: 'pin', id: '2', x: 238, y: 114, len: 20, vertical: true, end: -1 },
+    { type: 'plate', x: 238, y: 134, w: 4, h: 5 },
+    { type: 'chute', x1: 240, y1: 137, x2: 304, y2: 152 },
+    { type: 'drain', x: 298, w: 16 },
+    { type: 'funnel', x: 209, y: 142, top: 26, neck: 6, h: 14 },
+    { type: 'plant', x: 209, y: 212 },
+  ] });

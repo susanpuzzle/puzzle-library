@@ -920,7 +920,8 @@ function floret(g, x, y, s, k) {
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
 /* ================= Water, feed and pebbles ================= */
-const LIQ = { 5: [96, 156, 205], 6: [176, 92, 18], 7: [154, 176, 70], 11: [128, 62, 150], 15: [70, 150, 140] };
+const LIQ = { 5: [96, 156, 205], 6: [212, 38, 30], 7: [78, 170, 66],   // neat feed is bright red; plant food, once dilute enough, is green
+  11: [128, 62, 150], 15: [70, 150, 140] };
 const isLiq = m => (m >= 5 && m <= 7) || m === 11 || m === 15;
 function makeSprites(dpr) {
   const out = { 8: [], 9: [], 10: [], 12: [], 13: [] };
@@ -960,6 +961,9 @@ function makeSprites(dpr) {
   }
   return out;
 }
+// plant food still touching neat feed is only part-mixed: it shows orange until the feed around it is gone
+const MIXING = [228, 124, 34];
+const nearFeed = (t, k) => t[k - 1] === 6 || t[k + 1] === 6 || t[k - W] === 6 || t[k + W] === 6;
 function drawMatter(g, w, buf, bctx, sprites) {
   const t = w.t, tone = w.tone;
   // liquids: a smooth surface sampled between cell centres, two pixels per cell, then scaled up
@@ -974,7 +978,7 @@ function drawMatter(g, w, buf, bctx, sprites) {
       const v = (la ? wa : 0) + (lb ? wb : 0) + (lc ? wc : 0) + (le ? we : 0);
       if (v < .3) continue;
       let R = 0, Gc = 0, B = 0, ws = 0;
-      for (const [on, m, ww] of [[la, a, wa], [lb, b, wb], [lc, c, wc], [le, e, we]]) if (on) { const col = LIQ[m]; R += col[0] * ww; Gc += col[1] * ww; B += col[2] * ww; ws += ww; }
+      for (const [on, m, ww, k] of [[la, a, wa, i], [lb, b, wb, i + 1], [lc, c, wc, i + W], [le, e, we, i + W + 1]]) if (on) { const col = m === 7 && nearFeed(t, k) ? MIXING : LIQ[m]; R += col[0] * ww; Gc += col[1] * ww; B += col[2] * ww; ws += ww; }
       const sh = (tone[i] - 128) / 128 * 6, rim = v < .6 ? 38 : 0;
       const o = ((cy * 2 + 1 + sy) * BW + cx * 2 + 1 + sx) * 4;
       d[o] = R / ws + sh + rim; d[o + 1] = Gc / ws + sh + rim; d[o + 2] = B / ws + sh + rim;
@@ -1172,7 +1176,7 @@ function paintMachine(g, level) {
   // --- glass chambers behind the tanks
   for (const p of level.pieces) if (p.type === 'chamber') domedGlass(g, p.x * C, p.y * C, p.w * C, p.h * C, r);
   for (const u of gaugeLayout(level)) if (!u.spine) gaugeFace(g, u.x, u.y, u.R, r, 'gauge');
-  for (const p of level.pieces) if (p.type === 'chamber' && p.label) plaque(g, (p.x + p.w / 2) * C, (p.y + p.w * .32) * C + 20, p.label);
+  for (const p of level.pieces) if (p.type === 'chamber' && p.label) plaque(g, (p.lx !== undefined ? p.lx : p.x + p.w / 2) * C, p.ly !== undefined ? p.ly * C : (p.y + p.w * .32) * C + 20, p.label);   // lx, ly move the plaque clear of what's inside
   // --- the floor: worn flagstones
   const fy = FLOOR * C;
   g.fillStyle = lin(g, 0, fy, 0, SH, [[0, '#6a5a44'], [1, '#3a3024']]); g.fillRect(0, fy, SW, SH - fy);
@@ -1208,6 +1212,15 @@ function drawJar(g, w) {
   g.strokeStyle = 'rgba(210,235,230,.75)'; g.lineWidth = 3; rr(g, x + 2, y, wd - 4, h - 2, 10); g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 12, y + 16); g.lineTo(x + 12, y + h - 18); g.stroke();
   band(g, x - 4, y - 6, wd + 8, 10);
+  if (j.hole) {   // the scorched hole that neat feed burnt through the bottom, with cracks running from it
+    const hx = j.hole.x * C, hy = y + h - 4, age = Math.min(1, (w.tick - j.hole.at) / 30);
+    g.fillStyle = '#2a1608'; g.beginPath(); g.ellipse(hx, hy, 22, 8, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(120,70,20,.9)'; g.lineWidth = 4; g.beginPath(); g.ellipse(hx, hy, 27, 11, 0, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(235,245,240,.85)'; g.lineWidth = 1.5; g.beginPath();
+    for (const [dx, dy] of [[-48, -30], [-22, -56], [8, -48], [36, -34], [54, -10], [-56, -6]]) { g.moveTo(hx + dx * .3, hy - 3); g.lineTo(hx + dx * age, hy + dy * age); }
+    g.stroke();
+    if (age < 1) { g.fillStyle = `rgba(200,190,170,${.6 * (1 - age)})`; g.beginPath(); g.arc(hx, hy - 20 - 30 * age, 10 + 16 * age, 0, 7); g.fill(); }   // a puff of smoke
+  }
   const c = w.jarCount(), L = w.level;
   // the label: cream card, copperplate lettering, and a fill line for "enough"
   const lw = Math.min(wd - 30, 120), lx = x + (wd - lw) / 2, ly = y + h * .42;

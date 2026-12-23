@@ -261,6 +261,7 @@ function frame(now) {
   if (p.harm) return finish(p.harm);
   const r = world.result();
   if (r.state === 'spoiled') return finish('spoiled');
+  if (r.state === 'holed') { world.holeAt = world.holeAt || world.tick; if (world.tick - world.holeAt > 150) return finish('holed'); return; }   // let the leak be seen first
   // full marks end the level shortly after, without waiting for the last drips to stop
   if (r.state === 'saved' && r.leaves === 3) {
     world.fullAt = world.fullAt || world.tick;
@@ -301,10 +302,14 @@ function finish(why) {
       $('wtext').textContent = `You made ${r.made} ${what}. That’s enough for the next glasshouse` + (capped ? '. You used a hint, so 2 leaves this time.' : r.leaves < 3 ? (compost && world.level.rich && r.leaves === 2 ? ', though soaking it in plant food would make it richer.' : ', and more would make it easier.') : '.') + (save.made[n] > r.made ? ` (You keep your best jar: ${save.made[n]}.)` : '');
       $('wleaves').innerHTML = [0, 1, 2].map(k => leafSVG(k < r.leaves)).join('');
       $('wnext').hidden = n >= LEVELS.length; $('wnext').textContent = 'Take it to the glasshouse'; $('wagain').textContent = 'Make it again';
+    } else if (why === 'holed') {
+      $('wtitle').textContent = 'A hole in the jar';
+      $('wtext').textContent = 'Neat feed hit the bare glass and burnt straight through it, so the jar leaked. Feed must be mixed with water before it touches the jar.';
+      $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Redo';
     } else if (why === 'spoiled') {
       const c = world.jarCount();
       $('wtitle').textContent = 'Spoiled';
-      $('wtext').textContent = 'Something got into the jar that shouldn’t be there: grit, compost or neat feed. Tip it away and try again.';
+      $('wtext').textContent = 'Something got into the jar that shouldn’t be there: grit, ash or compost. Tip it away and try again.';
       $('wleaves').innerHTML = ''; $('wnext').hidden = true; $('wagain').textContent = 'Redo';
     } else if (why === 'saved') {
       $('wnext').textContent = 'Next level';

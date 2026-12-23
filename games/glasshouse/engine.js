@@ -140,6 +140,8 @@ function World(level) {
     if (!j) throw new Error('Machine level "' + level.name + '" has no jar');
     this.jar = { ...j, cells: Shapes.rect(j.x + 2, j.y - 6, j.w - 4, j.h - 2 + 6).map(([x, y]) => y * W + x), neat: 0 };
     this.jarMask = new Uint8Array(W * H); for (const i of this.jar.cells) this.jarMask[i] = 1;
+    // the jar's glass: neat feed that touches it bare burns a hole through the bottom, and the jar leaks
+    this.jarGlass = new Uint8Array(W * H); for (const [x, y] of Pieces.jar(j)) this.jarGlass[y * W + x] = 1;
     this.mouth = []; this.leaf = []; this.saucer = [];
   } else if (!pot) throw new Error('Level "' + level.name + '" has no plant');
   if (pot) {   // the plant in its pot: the soil surface takes in whatever lands on it; the foliage is fragile
@@ -467,11 +469,11 @@ World.prototype.step = function () {
         if (freeFor(m, b)) { swap(i, b); continue; }
         const d = r() < 0.5 ? -1 : 1;
         let moved = false;
-        for (const s of [d, -d]) if (freeFor(m, i + s) && freeFor(m, b + s)) { swap(i, b + s); moved = true; break; }
+        for (const s of [d, -d]) if (freeFor(m, i + s) && freeFor(m, b + s) && (m !== M.COMPOST || freeFor(m, b + s + W))) { swap(i, b + s); moved = true; break; }   // compost is clumpy: it only tumbles off a steep edge
         // A pebble lying on a sloping gutter, cane or spade rolls downhill to the next step.
         // It is on a slope when the surface steps up just behind it (a low step, not a wall or post);
-        // on a flat shelf it stays put.
-        if (!moved && (t[b] === M.SOLID || t[b] === M.PIN || t[b] === M.FLAP || net[b] || grain(t[b]))) {
+        // on a flat shelf it stays put. Pebbles on other pebbles only tumble diagonally, so heaps keep their shape.
+        if (!moved && m !== M.COMPOST && (t[b] === M.SOLID || t[b] === M.PIN || t[b] === M.FLAP || net[b])) {   // only on a surface: a heap keeps its slope and doesn't flatten out
           for (const s of [d, -d]) {
             let n = 1;
             for (; n <= 40 && freeFor(m, i + s * n) && !freeFor(m, b + s * n); n++);
@@ -547,8 +549,9 @@ World.prototype.step = function () {
   // or a little way off through plant food). Feed with no water left to take stays neat.
   for (let i = W; i < W * (H - 1); i++) {
     if (t[i] !== M.FEED) continue;
-    // in the machine, neat feed that reaches the jar spoils it, even if it would mix there
-    if (this.machine && this.jarMask[i]) this.jar.neat++;
+    // in the machine, neat feed touching the jar's bare glass burns a hole in it (feed landing in liquid just mixes)
+    if (this.machine && !this.jar.hole) for (const j of [i + W, i + 1, i - 1]) if (t[j] === M.SOLID && this.jarGlass[j]) { this.burnJar(i % W); t[i] = M.EMPTY; act++; break; }
+    if (t[i] !== M.FEED) continue;
     // in the machine, neat feed burns compost into useless ash
     if (this.machine) { let burnt = false; for (const j of [i + W, i - W, i + 1, i - 1]) if (t[j] === M.COMPOST) { t[j] = M.ASH; t[i] = M.ASH; act++; burnt = true; break; } if (burnt) continue; }
     // it needs a drop of water close by: next to it, or a short way off through plant food
@@ -628,6 +631,7 @@ World.prototype.result = function () {
   const L = this.level, p = this.plant;
   if (this.machine) {   // what is in the jar: the thing to make, anything that spoils it, and plain water
     const want = M[L.makes || 'FOOD'], c = this.jarCount();
+    if (this.jar.hole) return { state: 'holed', leaves: 0, made: c.good };   // neat feed burnt through the glass
     if (c.bad > 4) return { state: 'spoiled', leaves: 0, made: c.good, bad: c.bad };
     if (c.good < L.need) return { state: 'short', leaves: 0, made: c.good };
     const third = L.rich ? c.food >= L.rich : c.good >= L.best;   // rich compost: soaked in plant food
@@ -641,11 +645,17 @@ World.prototype.result = function () {
   return { state: 'saved', leaves: 1 + (p.water >= L.well ? 1 : 0) + (p.fed >= (L.feed || 30) ? 1 : 0) };
 };
 
+// A hole burnt through the jar's bottom: the glass and the floor under it open, and what is inside leaks away.
+World.prototype.burnJar = function (x) {
+  const j = this.jar, cx = Math.round(j.x + j.w / 2);   // it burns through the middle of the bottom
+  j.hole = { x: cx, at: this.tick };
+  for (let xx = cx - 2; xx <= cx + 2; xx++) for (let y = j.y + j.h - 2; y < H; y++) { const i = y * W + xx; if (this.t[i] === M.SOLID) this.t[i] = M.EMPTY; this.jarGlass[i] = 0; }
+};
 World.prototype.jarCount = function () {
   const want = M[this.level.makes || 'FOOD'];
   let good = 0, water = 0, food = 0;
   const wet = want === M.COMPOST;   // compost may be wet with water or plant food
-  let bad = this.jar.neat;   // every drop of neat feed that ever reached the jar
+  let bad = 0;
   for (const i of this.jar.cells) { const m = this.t[i]; if (m === want) good++; else if (m === M.WATER) water++; else if (m === M.FOOD && wet) food++; else if (m >= 5 && m !== M.FEED) bad++; }
   if (wet) good = Math.round(good / 4);   // compost is counted in scoops of four cells
   return { good, bad, water, food };
